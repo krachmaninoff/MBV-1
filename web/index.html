@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mbv-1 / first light • krachmaninoff</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px;max-width:1096px;background:#100713;color:#fff4ea;font:14px/1.5 system-ui,sans-serif;--pink:#ff75a1;--ice:#7bf4ed}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 2%}h1{font:900 48px/1 Arial;letter-spacing:-.08em;margin:0;text-shadow:2px 0 #f02672,-2px 1px #389895}small{font:12px monospace;letter-spacing:2px;color:var(--pink)}header div{flex:1}button{cursor:pointer;color:inherit;font:inherit;border:1px solid var(--pink);border-radius:24px;padding:8px 20px;background:#220a1d}button:hover,button:focus-visible{color:var(--ice)}#start{background:var(--pink);color:#16061d;font-weight:bold}
+main{position:relative;aspect-ratio:1060/640;user-select:none;--ink:#ffe4e4;isolation:isolate}main:before{content:'';position:absolute;inset:3% 2% 4%;background:linear-gradient(100deg,#140617c7,#15041b61,#1a071adb),url(data:image/jpeg;base64,@@ART@@) center 52%/cover;border-radius:4%;z-index:-1}
+svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.55;pointer-events:none}text{fill:var(--ink);stroke:none;text-anchor:middle;font:700 14px system-ui}.case{position:absolute;inset:0;stroke-width:2}.tray{fill:#130b19db;stroke:#ab627a}.case text{letter-spacing:4px}main button{position:absolute;touch-action:none;padding:0;border:none;background:none}main button svg{height:100%;overflow:visible}main button rect,main button circle{fill:#1e0a1b}main button:is(:hover,:active,:focus-visible,.on){--ink:var(--ice)}main button.on rect{fill:#8c1a54}main button.on .led{fill:var(--ice)}.dial{cursor:ns-resize}.pointer{stroke:var(--pink);stroke-width:3;stroke-linecap:round;transform-origin:42px 55px;transform:rotate(var(--angle,0deg));transition:transform 90ms ease-out}.cap{font:11px monospace;fill:var(--pink)}canvas{position:absolute;top:9.6%;left:30%;width:22.64%;outline:6px solid #120611;border-radius:3px;image-rendering:pixelated;background:#140817;box-shadow:0 0 0 8px #fbc0cf;cursor:zoom-in}main.large canvas{width:min(90%,68vh);left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;box-shadow:0 0 0 100vmax #100713bb;cursor:zoom-out}footer{font:13px/1.6 monospace;color:#f8bcce}b{color:var(--ice)}#status{color:var(--ice)}details{border-top:1px solid #804562;padding:14px 2%;margin-top:12px}summary{cursor:pointer;color:var(--pink)}a{color:inherit}
+@media(max-width:740px){body{padding:10px}main{margin-top:270px}canvas{top:-256px;left:calc(50% - 120px);width:240px}small{display:none}header{margin-bottom:20px}button{padding:6px 12px}.case text{font-size:25px}main.large canvas{top:-50%}}
+@media(max-width:540px){header{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:4px 2% 12px}header div{display:none}h1{font-size:36px}header button{font-size:13px;padding:7px 10px}#status{grid-area:2/1/3/4;font:12px monospace;text-align:center;overflow-wrap:anywhere}main.large canvas{top:-136px}footer{font-size:12px}}
+#listening{margin:8px 2% 12px;border-block:1px solid #874160;padding:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr) repeat(4,auto);align-items:center;gap:8px}
+#listening select,#listening button{font:600 14px system-ui;color:#fff4ea;background:#290e24;border:1px solid #935271;border-radius:6px;min-width:0;padding:9px 12px}
+#listening #listen{background:var(--ice);color:#110617;border-color:var(--ice)}#listening :disabled{opacity:.55}
+#now{grid-column:1/-1;color:var(--pink);font:12px/1.45 monospace}
+@media(max-width:740px){#listening{grid-template-columns:repeat(4,1fr);margin:8px 2% 0}#listening select{grid-column:span 2}#listening button,#listening select{font-size:12px;padding:8px 4px}#listening #item{grid-column:1/-1}#listening #kind{grid-column:1/-1}}
+</style>
+<header><h1>mbv-1</h1><div><small>01 / FIRST LIGHT<br>krachmaninoff</small></div><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
+<!-- FM-1 case, dial and key geometry adapted from krachmaninoff / AMASS-20 host (MPL-2.0). -->
+<main><svg class="case" viewBox="0 0 1060 640" aria-hidden="true">
+<rect x="18" y="18" width="1024" height="601" rx="29"/><path d="M35 35l6 6M1019 35l6 6M35 596l6 6M1019 596l6 6"/>
+<rect class="tray" x="52" y="373" width="956" height="209" rx="14"/><text x="438" y="342">M-VAVE FM-1</text><text x="530" y="605">M B V - 1</text></svg>
+<canvas width="240" height="240" aria-label="FM-1 screen"></canvas></main>
+<footer><span><b>Space</b> play / stop &nbsp; <b>A W S E D …</b> keys &nbsp; <b>Drag ↑↓</b> or scroll dials</span><nav><a href="first-light.mp4" target="_blank" rel="noopener">Watch · 0:58</a> &nbsp; <a href="MBV-1.pdf" target="_blank" rel="noopener">Controls PDF</a></nav></footer>
+<section id="listening" aria-label="Listening room">
+  <select id="kind" aria-label="Demo bank" disabled><option>32 songs</option><option>256 patches</option><option>36 kits</option></select>
+  <select id="item" aria-label="Choose a demonstration" disabled><option>Listening room</option></select>
+  <button id="prev" disabled>Previous</button><button id="listen" disabled>Listen</button><button id="next" disabled>Next</button><button id="all" disabled>Play all</button>
+  <output id="now">Power on to browse the demo library.</output>
+</section>
+<details><summary>PLAY band · LFO drums · SEQ steps · REC loop</summary>
+<p><b>PLAY</b> starts the band. <b>LFO</b> opens 16 drum pads on the white keys. PRESET picks a kit. LFO again opens the film. To start empty, stop and use SAVE → K1 Blank → SEL twice. This replaces unsaved edits.</p>
+<p><b>REC</b> records the selected part. Wait four clicks when stopped, or until the next bar during playback. Play a phrase. One pass loops automatically. REC finishes early, PLAY stops, SEL undoes while shown. Change part with ALGO.</p>
+<p><b>SEQ</b> loops the scene. SELECT picks a band row, white keys toggle steps, SEL mutes. K1 pitch, K2 length, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. On drums you start in detail: SELECT picks a lane, K1 browses beats, SEQ applies, SEL cancels. SEL in detail opens locks.</p>
+<p><b>ARP</b> plays held keys. K1 direction, K2 rate, K3 gate, K4 octaves. SEL holds or resumes a song cue. Press ARP again to leave. <b>Escape</b> stops voices and clears FX.</p><p><b>FX</b> reads left to right. SELECT picks a pedal, SEL bypasses, K1 sets wet, K2 inserts anywhere. OCT sets the parallel split. White 15 switches between a local and shared board. FX again edits modulation and echo.</p><p><b>HOME</b> alternates band and live. In live, white keys 1–8 cue scenes; 9–14 mute parts. <b>EDIT → SEL</b> returns to the song. Stop before saving: <b>SAVE</b>, K2 for slot, SEL twice. Browser saves are local to this origin.</p></details>
+<details><summary>Shape a sound / 256 patches · 36 kits · 200 beats</summary><p><b>Pitched parts:</b> ENV then turn SELECT right for colour, air, drift and edge. 50 is neutral. ENV three times from HOME opens guitar, bass, pad, drone, noise and lead. SELECT type, PRESET voice.</p><p><b>Edit any demo:</b> Stop the transport, SAVE → K1 demo → K2 song → SEL twice. This replaces working edits. The listening room above keeps them.</p><p><b>Drums:</b> turn ALGO fully right. Press ENV repeatedly for tune, shell and channel. Tap a pad to edit it. Shell sets model, wire, snap and grit. Channel sets level, tone, pan and send. Model 0 follows the kit; send 50 follows the mixer.</p></details>
+<script id="processor" type="text/plain">@@WORKLET@@</script>
+<script>
+const $=s=>document.querySelector(s),panel=$('main'),canvas=$('canvas'),ctx=canvas.getContext('2d'),image=ctx.createImageData(240,240),statusLine=$('#status');
+if(location.protocol==='file:')for(const a of document.querySelectorAll('footer a'))a.href=new URL(a.getAttribute('href'),'https://krachmaninoff.github.io/MBV-1/');
+const keys='awsedftgyhujkolp;zxcvbnm,./', pads=[],buttons=[];
+let port,audio,volume=1300;
+let catalog,previewing=false,playlist=0;
+const kind=$('#kind'),item=$('#item'),nowPlaying=$('#now');
+function showBank(){
+  const k=kind.selectedIndex;
+  item.replaceChildren(...catalog[k].map((name,i)=>new Option(`${String(i+1).padStart(2,'0')}  ${name}${k===0?' / '+catalog[3][i]:''}`,i)));
+}
+function preview(playAll=false){
+  if(audio.state!=='running')return;
+  playlist=playAll?item.length-1:0;previewing=true;
+  $('#listen').textContent='Stop';
+  send('audition',kind.selectedIndex,item.selectedIndex);
+}
+function advance(d){item.selectedIndex=(item.selectedIndex+d+item.length)%item.length;preview()}
+$('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1);
+$('#all').onclick=()=>preview(true);
+$('#listen').onclick=()=>{if(previewing){playlist=0;send('audition',-1)}else preview()};
+kind.onchange=()=>{showBank();if(previewing)preview()};item.onchange=()=>preview();
+function previewState(data){
+  if(data.audition==='ended'&&playlist>0){
+    playlist--;item.selectedIndex=(item.selectedIndex+1)%item.length;
+    send('audition',kind.selectedIndex,item.selectedIndex);return;
+  }
+  previewing=data.audition==='playing';
+  $('#listen').textContent=previewing?'Stop':'Listen';
+  nowPlaying.textContent=previewing?`${item.selectedOptions[0].text} · ${data.tempo} BPM · ${playlist?playlist+' more · ':''}Stop to return to your session.`:'Your session is active. Listen previews one; Play all cycles the selected bank once.';
+}
+function send(...m){if(port)port.postMessage(m);else statusLine.textContent='Power on first'}
+function control(label,x,y,w,h,body){
+  const b=document.createElement('button');panel.append(b);b.title=label;b.setAttribute('aria-label',label);
+  Object.assign(b.style,{left:x/10.6+'%',top:y/6.4+'%',width:w/10.6+'%',height:h/6.4+'%'});
+  b.innerHTML=`<svg aria-hidden="true" viewBox="0 0 ${w} ${h}">${body}</svg>`;return b;
+}
+function hold(b,op,n){
+  b.onpointerdown=e=>{if(e.button)return;b.setPointerCapture(e.pointerId);send(op,n,100)};
+  b.onlostpointercapture=()=>send(op,n,0);
+  b.onclick=e=>{if(!e.detail){send(op,n,100);send(op,n,0)}};
+}
+['MASTER','SELECT','PRESET','ALGO','K1','K2','K3','K4'].forEach((label,i)=>{
+  const ticks=Array.from({length:7},(_,i)=>`<path d="M42 20v4" transform="rotate(${45*i-135} 42 55)"/>`).join('');
+  const b=control(label,(i<4?110+i%2*110:642+(i-4)*106)-42,i===2||i===3?169:51,84,94,`<text x="42" y="15">${label}</text><g>${ticks}</g><circle cx="42" cy="55" r="27"/><path class="pointer" d="M42 36v11"/>`);
+  let angle=0,y;b.className='dial';
+  function turn(d){if(!d)return;angle+=15*d;if(!i){volume=Math.min(4096,Math.max(0,volume+40*d));send('vol',volume);angle=volume/4096*280-140}else send('dial',[-1,0,2,1,3,4,5,6][i],d);b.style.setProperty('--angle',angle+'deg')}
+  b.onpointerdown=e=>{y=e.clientY;b.setPointerCapture(e.pointerId)};
+  b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return;const d=Math.trunc((y-e.clientY)/5);turn(d);y-=d*5};
+  b.onwheel=e=>{e.preventDefault();turn(-Math.sign(e.deltaY))};b.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();turn(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)}};
+});
+'FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC OCT- OCT+'.split(' ').forEach((label,i)=>{
+  const oct=i>=12,w=oct?79:51,h=oct?31:43;
+  const b=control(label,oct?73+(i-12)*105:608+i%6*64,oct?285:181+68*Math.floor(i/6),w,h,`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="7"/><circle class="led" cx="${w-8}" cy="8" r="1.9"/><text x="${w/2}" y="${h/2+5}">${label}</text>`);
+  buttons.push(b);hold(b,'btn',i);
+});
+let whites=0;
+Array.from(keys,(c,i)=>{
+  const black=[1,3,5,8,10].includes(i%12),h=black?55:114,n=['F','F♯','G','G♯','A','A♯','B','C','C♯','D','D♯','E'][i%12];
+  const b=control(n+' · '+c,69+56.9*(black?whites-.5:whites++),black?388:454,44,h,`<rect x="1" y="1" width="42" height="${h-2}" rx="21"/><text x="22" y="${h-25}">${n}</text><text class="cap" x="22" y="${h-10}">${c.toUpperCase()}</text>`);
+  pads.push(b);hold(b,'note',i);
+});
+const down=new Set();
+onkeydown=e=>{if(e.key==='Escape'){playlist=0;send('panic');return}if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('#listening'))return;const i=keys.indexOf(e.key.toLowerCase());if(i>=0){down.add(i);send('note',i,100)}else if(e.key===' '){e.preventDefault();if(previewing){$('#listen').click();return}send('btn',10,1);send('btn',10,0)}};
+onkeyup=e=>{const i=keys.indexOf(e.key.toLowerCase());if(down.delete(i))send('note',i,0)};
+onblur=()=>{for(const n of down)send('note',n,0);down.clear()};
+$('#zoom').onclick=canvas.onclick=()=>panel.classList.toggle('large');
+function screen({data}){
+  if(data.catalog){catalog=data.catalog;showBank();previewState({});document.querySelectorAll('#listening button,#listening select').forEach(e=>e.disabled=false);return}
+  if(data.audition){previewState(data);return}
+  if(data.tapes){try{localStorage.setItem('mbv1-tapes',JSON.stringify(data.tapes.map(t=>t?[...t]:null)))}catch{statusLine.textContent='Storage unavailable'}return}
+  for(let i=0;i<57600;i++){const v=data.pixels[i],c=(v>>>8)|((v&255)<<8),j=i*4;image.data[j]=c>>11<<3;image.data[j+1]=(c>>5&63)<<2;image.data[j+2]=(c&31)<<3;image.data[j+3]=255}
+  ctx.putImageData(image,0,0);buttons.forEach((b,i)=>b.classList.toggle('on',!!(data.buttons>>i&1)));pads.forEach((b,i)=>b.classList.toggle('on',!!(data.keys>>i&1)));
+}
+$('#start').onclick=async function(){
+  this.disabled=true;
+  try{
+    if(!port){
+      audio=new AudioContext({sampleRate:44100});await audio.resume();
+      const module=await WebAssembly.compile(Uint8Array.from(atob('@@WASM@@'),c=>c.charCodeAt(0)));
+      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent($('#processor').textContent);
+      await audio.audioWorklet.addModule(url);
+      let tapes=[];
+      try{const saved=JSON.parse(localStorage.getItem('mbv1-tapes'));if(Array.isArray(saved))tapes=saved.slice(0,28)}catch{}
+      const node=new AudioWorkletNode(audio,'first-light',{outputChannelCount:[2],processorOptions:{module,tapes}});
+      node.onprocessorerror=()=>statusLine.textContent='Audio failed — reload';port=node.port;port.onmessage=screen;node.connect(audio.destination);
+    }else if(audio.state==='running')await audio.suspend();else await audio.resume();
+    this.textContent=audio.state==='running'?'Pause':'Resume';statusLine.textContent=audio.state;
+    document.querySelectorAll('#listening button,#listening select').forEach(e=>e.disabled=!catalog||audio.state!=='running');
+  }catch(e){statusLine.textContent=e.message}finally{this.disabled=false}
+};
+</script></html>

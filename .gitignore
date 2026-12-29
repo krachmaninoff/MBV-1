@@ -1,0 +1,9 @@
+/build/
+/app/build/
+/app/web/words/
+# Local boot performances and private exports
+/midi-classics/
+/*.[mM][iI][dD]
+/*.[mM][iI][dD][iI]
+__pycache__/
+*.pyc

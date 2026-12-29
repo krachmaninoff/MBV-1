@@ -1,0 +1,23 @@
+name = "MBV1"
+title = "MBV-1"
+author = "krachmaninoff"
+id_prefix = "FM-1_9173"
+# Fixed FM-1_917300: use build.py (never append six version digits to this prefix).
+usb_product = "MBV-1 FM-1"
+usb_manufacturer = "krachmaninoff"
+usb_serial = true
+toolchain = "open"
+# Render away from the DMA buffer; allow a single block of headroom for chord attacks.
+audio_ahead = true
+o2 = ["sound.c"]
+gen = ["print.py {gen}"]
+font_full = ["L", "M", "B"]
+repo = "https://github.com/krachmaninoff/MBV-1"
+install = "https://github.com/krachmaninoff/MBV-1/releases"
+site = "https://krachmaninoff.github.io/MBV-1/"
+licence = "GPL-3.0-only"
+tagline = "A pocket shoegaze band and reverse reverb rack"
+description = "Write scenes on the keys, cue a backing band, or turn a USB feed into a wall of sound. Original synthesized drums, wind and feedback voices, a gated organ and an animated offset guitar."
+tags = ["groovebox", "drum-machine", "sequencer", "synth", "arranger", "ambient"]
+credits = "Built with fm1-base, felucca-bsp and thement's MidiVerb emulator."
+screenshot = "docs/card.png"

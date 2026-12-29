@@ -1,0 +1,254 @@
+wav band.wav
+wait 525
+shot tear.png
+wait 1420
+shot sleeve.png
+wait 1230
+shot title.png
+wait 2290
+shot hold.png
+wait 405
+shot ready.png
+tap PLAY
+wait 1200
+shot band.png
+expect playing 1
+tap HOME
+tapkey w2
+wait 1800
+expect scene 2
+shot live.png
+spin ALGO 5
+tap SEQ
+wait 400
+shot kit.png
+expect kick 14
+tapkey w0
+expect kick 0
+tap FX
+spin K2 1
+wait 360
+expect firstfx 1
+shot rack.png
+tap EDIT
+wait 400
+shot song.png
+tap SEL
+spin SELECT 1
+tap SEL
+expect position 1
+tap HOME
+wait 400
+tap SEL
+wait 2200
+expect position 2
+tap PLAY
+expect playing 0
+spin SELECT 13
+expect bpm 123
+tap SAVE
+tap SEL
+tap SEL
+expect valid 1
+spin SELECT -10
+reboot
+expect bpm 123
+expect firstfx 1
+wavstop
+tap HOME
+spin SELECT 6
+flash_fail 1
+tap SAVE
+tap SEL
+tap SEL
+flash_fail 0
+reboot
+expect bpm 123
+tap FX
+tapkey w0
+tapkey w13
+expect route 134562
+tap SEL
+expect bypass 2
+spin PRESET 3
+tap OCT+
+tap OCT+
+expect split 2
+tap HOME
+tap HOME
+tapkey w2
+tap FX
+tapkey w14
+tapkey w1
+spin K2 3
+expect route 145632
+expect valid 1
+tap HOME
+tap HOME
+tapkey w3
+expect route 134562
+tapkey w2
+expect route 145632
+tap SAVE
+tap SEL
+tap SEL
+reboot
+expect scene 2
+expect route 145632
+tap HOME
+tapkey w0
+expect route 134562
+tapkey w2
+expect route 145632
+expect bypass 2
+expect split 2
+tap ENV
+tap ENV
+spin SELECT -32
+spin PRESET -8
+spin SELECT 4
+spin PRESET 2
+tap SEL
+expect patch 50
+expect split 2
+expect valid 1
+wait 1100
+shot sleeves.png
+spin SELECT 40
+spin PRESET 4
+expect patch 159
+tap ENV
+spin SELECT -6
+expect patch 160
+spin SELECT 1
+expect patch 172
+spin PRESET 11
+expect patch 183
+wait 300
+shot sounds.png
+spin SELECT 5
+spin PRESET 11
+expect patch 231
+tap ENV
+spin SELECT 1
+spin K4 38
+expect edge 38
+wait 350
+shot shape.png
+spin ALGO 5
+spin PRESET 40
+expect kit 35
+tap SEQ
+spin K1 220
+expect beat 0
+tap SEL
+expect beat 0
+spin K1 220
+tap SEQ
+expect beat 199
+wait 350
+shot roll.png
+tap ENV
+tapkey w1
+tap ENV
+spin K1 7
+expect snareModel 7
+wait 350
+shot shell.png
+tap ENV
+spin K3 -50
+expect snarePan 0
+spin K4 -50
+wait 350
+shot channel.png
+tap SAVE
+tap SEL
+tap SEL
+reboot
+expect valid 1
+expect snareModel 7
+expect snarePan 0
+tap HOME
+tapkey w2
+expect edge 38
+expect beat 199
+expect kit 35
+spin ALGO 5
+tap HOME
+wait 550
+wav snare.wav
+tapkey w1
+wait 200
+wavstop
+tap SAVE
+spin K1 4
+spin K2 31
+wait 350
+shot demos.png
+tap SEL
+tap HOME
+expect bpm 123
+tap SAVE
+spin K1 4
+tap SEL
+tap SEL
+expect valid 1
+expect playing 1
+expect bpm 89
+tap PLAY
+reboot
+expect bpm 123
+tap EDIT
+tap SEL
+tap ARP
+key 0 down
+key 7 down
+wait 100
+expect arp 53
+wait 180
+expect arp 60
+shot arp.png
+tap SEL
+expect hold 1
+tap SEL
+expect hold 0
+key 0 up
+key 7 up
+wait 30
+expect arp -1
+tap ARP
+expect page 3
+tap HOME
+expect page 0
+spin ALGO 5
+tap SEQ
+tap SEL
+tapkey w4
+expect lock 1
+tap SEL
+expect lock 0
+tap PLAY
+wait 1000
+press OCT-
+press OCT+
+wait 300
+expect playing 0
+release OCT+
+release OCT-
+wav panic.wav
+wait 700
+wavstop
+tap HOME
+spin ALGO -5
+spin PRESET -256
+spin PRESET 244
+tap ENV
+tap ENV
+tap ENV
+tap SEL
+expect patch 220
+tap ENV
+tap ENV
+tap ENV
+spin SELECT -5
+expect patch 160

@@ -1,0 +1,35 @@
+# First Light / maker handoff
+
+**Candidate:** `v1.0.0` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. This is a staged candidate, not an announcement of publication. The version and SHA-256 in `release.json` identify the public package. `app/app.h` sets the visible version. The build always uses the same product ID: `build.py device` uses the declared prefix plus `00`. Do not add a platform version suffix to this prefix; the [Hub checker](https://thefirmwarehub.com/submit/#check) permits three to eight digits.
+
+## Evidence and remaining checks
+
+* The maker reported that PLAY was clean on the FM-1 after the DSP changes in `0.2.1-dev`. This confirms the symptom retest on that unit. The 1.0 candidate also corrects the instrument browser's initial category when entering from a band sound.
+* Windows built the public 1.0 candidate twice with matching SHA-256. M-Flasher's pinned offline parser and simulated plan checked the product, application, OTA loader, flash boundaries, repeat install and corrupt input. Browser tests exercised the listening room, playback, local storage and return to session. The stress and pitch tests exercise software, not flash hardware.
+* On 2026-12-28 the Hub's catalogue had no exact or range match for the product among 624 listings and seven pending reservations. Recheck at submission. The compiled platform supports flash IDs `856014` and `B36014`; this does not assert physical test coverage of both.
+* The maker confirmed FM-1 operation after the groovebox revision. The standard build now matches the previous MIDI-intro package byte for byte. `build/release/MBV-1-v1.0.0.fwsc` is the release copy of `app/build/mbv1.fwsc`.
+* Record installed-from V15, installed-from another custom firmware, USB identity, save to A → cold boot → reload, then return to another firmware. Check that PLAY remains clean and GLO twice shows no increase in drops. Write the actual devices, paths and results here before setting the corresponding switches in `release.json`.
+* Confirm distribution terms for the MIDI-derived startup cues, derived MidiVerb programs and packaging inputs against [the notices](../THIRD_PARTY.md). Set `distribution_reviewed` only once confirmed. Keep source MIDI files and the extended walkthrough with six external performances out of release assets.
+
+## Assemble locally
+
+Use the [README](../README.md) commands in order, from a recursive checkout. On Windows the compiler reads the same generated headers the device build rewrites; do not run the two compilers at once. Run the independent planner against a clean M-Flasher checkout at `018e3de02f7395f576a5b49f183102e045d09535`. Nothing in these commands talks to an FM-1.
+
+```sh
+node tests/package.mjs build/m-flasher
+python tools/release.py check
+python tools/release.py package
+python tools/release.py pages
+```
+
+Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages five files plus local `SHA256SUMS`. The screens ZIP has 24 native captures and eight press images. `pages` copies only the public player, words, notices, guide and selected media; unexpected files in `build/pages` stop staging. `tools/press.py --video` refreshes the gallery, guide, boot clip and alternate tour in `build/`. The [Ride showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg); use it under GitHub Settings → Social preview.
+
+## First public history and tag
+
+1. The first release is a single parentless commit on `main`. Verify the preview build against `release.json`. Check `git submodule status --recursive` and confirm `git ls-files -- '*.mid' '*.midi' 'midi-classics/*' 'build/*'` is empty.
+2. Select **GitHub Actions** under Settings → Pages. Run **Player and Firmware Hub media** on public `main`. Check the player, PDF and 58-second video using the URLs in `fmhub.json`.
+3. Use the actual hardware evidence for [The Firmware Hub](https://thefirmwarehub.com/submit/). When assigned, add the MBV-1 ownership code as `verify` in `fmhub.json`. Keep the test record in this file and the matching approvals in `release.json`.
+4. Tag the tested root `v1.0.0` only after review. From that commit, `python tools/release.py approved --review-main` checks the current `origin/main` for the recorded approvals. Only the test record, approval switches and the addition of the ownership code may differ. The tagged firmware digest must match the candidate.
+5. The release workflow runs rehearsal, reserves a draft, calls `zvenson/fm1-build@v1` and checks the draft with SHA-256 and GitHub attestations. Inspect the draft before publishing. The Hub needs a public release with a `.fwsc` attached to complete listing.
+
+Workflow files can be reviewed and validated locally; a successful GitHub-hosted run, publication and Hub acknowledgement require the actual remote.

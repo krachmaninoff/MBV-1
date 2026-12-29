@@ -1,0 +1,142 @@
+"""Check release inputs and stage only public assets. No device or network access."""
+import argparse, hashlib, json, os, re, shutil, subprocess, zipfile
+from pathlib import Path
+
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+plan=json.loads(Path('release.json').read_text())
+tag=plan['tag']
+maker='krachmaninoff'
+site=f'https://{maker}.github.io/MBV-1/'
+out=Path('build/release')
+notices=['LICENSE','THIRD_PARTY.md','midiverb/LICENSE','base/LICENSE','base/LICENSING.md',
+         'base/bsp/LICENSE','base/bsp/NOTICE','base/bsp/LICENSING.md','base/bsp/LICENSES/Apache-2.0.txt',
+         'base/assets/fonts/Barlow-OFL.txt']
+pins={'base':'f5a9d4f89765a285c2d32b9acdf99bae33dc76ec',
+      'base/bsp':'3b42718c7987da38df2fa1f74c78d764a286e0ab',
+      'midiverb':'b92e133c5c7db8d7a2fcbbffe4eed41945a3da2b'}
+
+def check(ok,why):
+    if not ok:raise SystemExit(why)
+
+def git(*args):return subprocess.check_output(['git',*args],encoding='utf8').strip()
+def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def metadata():
+    import tomllib
+    from PIL import Image
+    app=tomllib.loads(Path('app/fm1.toml').read_text())
+    hub=json.loads(Path('fmhub.json').read_text())
+    fw=json.loads(Path('firmware.json').read_text())
+    version=re.search(r'#define APP_VERSION "([^"]+)"',Path('app/app.h').read_text())[1]
+    check(tag=='v'+version and re.fullmatch(r'v\d+\.\d+\.\d+',tag),'tag / version mismatch')
+    check(plan['identity']==app['id_prefix']+'00' and re.fullmatch(r'FM-1_\d{3,8}',plan['identity']),'identity mismatch')
+    check(hub['author']==fw['author']==app['author']==maker,'maker mismatch')
+    check(hub['play']==fw['site']==app['site']==site and fw['name']=='MBV-1','site or name mismatch')
+    check(hub['kinds']==['groove'] and hub['devices']==['m-vave-fm-1'],'wrong device or kind')
+    check(set(hub)<=set('what author kinds devices play cheat image color sounds verify video'.split()),'unsupported Hub keys')
+    check(20<=len(hub['what'])<=300 and not re.search(r'[<>{}`]|https?://',hub['what']),'invalid description')
+    check(hub['sounds'].startswith('own: ') and len(hub['sounds'])<=300,'review sound provenance')
+    check(re.fullmatch('#[A-Fa-f0-9]{6}',hub['color']),'invalid colour')
+    if 'verify' in hub:check(re.fullmatch(r'hub-[0-9a-f]+',hub['verify']),'invalid ownership code')
+    card=Path('docs/card.png');check(hub['image']==fw['screenshot']==card.as_posix(),'card mismatch')
+    with Image.open(card) as im:
+        check(im.format=='PNG' and im.size==(240,240) and card.stat().st_size<=300000,'invalid card')
+        im.verify()
+    screens=list(Path('docs/screens').glob('*.png'))
+    check(len(screens)==24 and len({digest(p) for p in screens})==24,'expected 24 distinct captures')
+    for p in screens:
+        with Image.open(p) as im:
+            check(im.size==(240,240) and im.format=='PNG',f'bad screenshot: {p}')
+            im.verify()
+    check(digest(card)==digest(Path('docs/screens/boot.png')),'stale Hub card')
+    for key,name in [('cheat','MBV-1.pdf'),('video','first-light.mp4')]:
+        check(hub[key]==site+name and (Path('docs')/name).is_file(),f'bad {key} link')
+    for directory,rev in pins.items():
+        check(git('-C',directory,'rev-parse','HEAD')==rev and not git('-C',directory,'status','--porcelain'),f'check {directory} pin and working tree')
+    blocked=[p for p in git('ls-files').splitlines() if p.lower().endswith(('.mid','.midi','.fwsc','.wav','.syx','.rom','.sf2','.env','.pem')) or p.startswith(('build/','midi-classics/'))]
+    check(not blocked,f'Private or generated files tracked: {blocked}')
+    check(fw['hardware']['flash']==['856014','B36014'],'flash parts need review')
+    check(fw['source']==app['repo']==f'https://github.com/{maker}/MBV-1','source link mismatch')
+    print(tag,plan['identity'],'Hub metadata, local links, dependencies and privacy checks passed')
+
+def approved(review_main=False):
+    required=['tested_from_v15','tested_from_custom','tested_return','tested_save_reboot','distribution_reviewed']
+    record=plan
+    if review_main:
+        # The Hub issues its ownership code after the release tree is public.
+        # Keep the first tag on that root and accept only the later evidence.
+        main=git('rev-parse','refs/remotes/origin/main')
+        git('merge-base','--is-ancestor','HEAD',main)
+        if main!=git('rev-parse','HEAD'):
+            check(tag=='v1.0.0','release tag must match main')
+            changed=set(git('diff','--no-renames','--name-only','HEAD',main).splitlines())
+            check(changed<={'fmhub.json','release.json','docs/RELEASE.md'},'main differs from the tagged release')
+            record=json.loads(git('show',main+':release.json'))
+            check(set(record)==set(plan) and all(record[k]==v for k,v in plan.items() if k not in required),
+                  'candidate identity, tag or digest changed')
+            hub=json.loads(git('show',main+':fmhub.json'))
+            original=json.loads(Path('fmhub.json').read_text())
+            if hub!=original:
+                check('verify' not in original and re.fullmatch('hub-[0-9a-f]+',hub.pop('verify','')) and hub==original,
+                      'only the Hub verification code may be added')
+    missing=[k for k in required if record.get(k) is not True]
+    check(not missing,'Pending release checks: '+', '.join(missing))
+    check(re.fullmatch('[a-f0-9]{64}',plan['sha256']),'missing tested SHA-256')
+    check(os.environ.get('GITHUB_REF_NAME',tag)==tag,'unexpected release tag')
+    check(git('rev-list','--count','HEAD')=='1' or tag!='v1.0.0','initial public release needs one root commit')
+    check(git('show','-s','--format=%an/%cn','HEAD')==maker+'/'+maker,'unexpected Git identity')
+
+def package():
+    firmware=Path('app/build/mbv1.fwsc')
+    check(digest(firmware)==plan['sha256'],'Package differs from approved candidate; test the new hash before changing release.json')
+    check(Path('app/build/firmware.json').read_bytes()==Path('firmware.json').read_bytes(),'stale metadata')
+    out.mkdir(parents=True,exist_ok=True)
+    prefix='MBV-1-'+tag
+    names={prefix+'.fwsc':firmware,'firmware.json':Path('firmware.json'),prefix+'-controls.pdf':Path('docs/MBV-1.pdf')}
+    archive=prefix+'-notices.zip';gallery=prefix+'-screens.zip'
+    check(not {p.name for p in out.iterdir()}-set(names)-{archive,gallery,'SHA256SUMS'},'unexpected file in build/release')
+    for name,p in names.items():shutil.copyfile(p,out/name)
+    with zipfile.ZipFile(out/archive,'w') as z:
+        for name in notices:
+            z.writestr(zipfile.ZipInfo(name),Path(name).read_bytes().replace(b'\r\n',b'\n'),compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(out/gallery,'w') as z:
+        for path in sorted(Path('docs/screens').glob('*.png')):
+            z.writestr(zipfile.ZipInfo('screens/'+path.name),path.read_bytes())
+        for name in ['card.png','release.jpg','contact.png','pages.png','player.png','phone.png','listening.png','walkthrough.jpg']:
+            z.writestr(zipfile.ZipInfo(name),(Path('docs')/name).read_bytes())
+    lines=[f'{digest(out/name)}  {name}\n' for name in sorted([*names,archive,gallery])]
+    (out/'SHA256SUMS').write_text(''.join(lines),encoding='ascii',newline='\n')
+    print(''.join(lines))
+
+def pages():
+    # Deploy only the named site assets, never a general build directory.
+    dest=Path('build/pages');dest.mkdir(parents=True,exist_ok=True)
+    media=('MBV-1.pdf','first-light.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
+    allowed={'index.html',*media,*('notices/'+p for p in notices)}
+    allowed.update('screens/'+p.name for p in Path('docs/screens').glob('*.png'))
+    allowed.update('words/'+p.name for p in Path('build/site/words').glob('*.json'))
+    for path in dest.rglob('*'):
+        check(not path.is_symlink() and (path.is_dir() or path.relative_to(dest).as_posix() in allowed),f'unexpected Pages entry: {path}')
+    shutil.copyfile('build/site/index.html',dest/'index.html')
+    for name in media:
+        shutil.copyfile(Path('docs')/name,dest/name)
+    (dest/'screens').mkdir(exist_ok=True)
+    for src in Path('docs/screens').glob('*.png'):shutil.copyfile(src,dest/'screens'/src.name)
+    for name in notices:
+        target=dest/'notices'/name;target.parent.mkdir(exist_ok=True,parents=True)
+        shutil.copyfile(name,target)
+    for p in Path('build/site/words').glob('*.json'):
+        check(re.fullmatch(r'[0-9a-f]+\.json',p.name),'unexpected reader data')
+        (dest/'words').mkdir(exist_ok=True);shutil.copyfile(p,dest/'words'/p.name)
+
+if __name__=='__main__':
+    args=argparse.ArgumentParser()
+    args.add_argument('task',choices=('check','package','pages','approved'))
+    args.add_argument('--review-main',action='store_true',help='check first-release evidence from origin/main at tag time')
+    opts=args.parse_args();op=opts.task
+    if op=='approved':approved(opts.review_main)
+    else:
+        metadata()
+        if op=='package':package()
+        if op=='pages':pages()

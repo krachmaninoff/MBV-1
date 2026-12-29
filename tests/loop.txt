@@ -1,0 +1,104 @@
+tap SEQ
+expect detail 0
+expect song 0
+tapkey b3
+expect track 3
+spin SELECT 2
+expect track 5
+tap SEQ
+expect detail 1
+tap EDIT
+tap SEL
+expect song 1
+tap SAVE
+spin K1 3
+tap SEL
+tap SEL
+spin ALGO -5
+spin SELECT 10
+expect bpm 120
+expect kick 0
+tap LFO
+expect page 14
+tap SEL
+wait 1000
+wav count.wav
+tap REC
+expect playing 1
+expect countIn 4
+tapkey w0
+expect kick 0
+wait 1640
+wavstop
+wait 210
+expect countIn 0
+tapkey w0
+expect kick 13
+wait 410
+tapkey w1
+expect snare5 13
+spin ALGO -5
+expect track 5
+wait 1450
+expect rec 0
+expect playing 1
+expect undo 1
+wait 1150
+wav repeat.wav
+wait 4500
+wavstop
+tap SEL
+expect undo 0
+expect kick 0
+expect snare5 0
+wait 1200
+wav undone.wav
+wait 2300
+wavstop
+tap PLAY
+tap HOME
+expect track 0
+tap REC
+tap SEL
+expect playing 0
+expect rec 0
+tap REC
+wait 1940
+key 7 down
+wait 475
+key 7 up
+expect note 60
+expect gate 4
+wait 1550
+expect rec 0
+expect playing 1
+tap PLAY
+tap SAVE
+tap SEL
+tap SEL
+reboot
+expect note 60
+expect gate 4
+expect song 0
+tap PLAY
+wait 1200
+wav pitched.wav
+wait 4500
+wavstop
+tap EDIT
+tap SEL
+expect song 1
+tap REC
+expect rec 1
+wait 1960
+expect countIn 0
+expect song 0
+tapkey w1
+tap REC
+expect rec 0
+expect playing 1
+expect undo 1
+tap SEL
+expect note 60
+expect gate 4
+expect valid 1

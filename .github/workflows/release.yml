@@ -1,0 +1,91 @@
+name: Attested MBV-1 release
+on:
+  push:
+    tags: ['v[0-9]*']
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == 'krachmaninoff/MBV-1' && !github.event.repository.private && !github.event.deleted
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the reviewed commit on main and the maker's test record
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          python3 tools/release.py approved --review-main
+  rehearsal:
+    needs: gate
+    permissions:
+      contents: read
+    uses: ./.github/workflows/preview.yml
+  draft:
+    needs: rehearsal
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reserve a new draft before the shared builder attaches files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "MBV-1 • First Light $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
+  build:
+    needs: draft
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      sdk: true
+      tests-block: true
+      build: bash tools/ci-device.sh
+      test: |
+        set -euo pipefail
+        CC=clang python3 -B build.py host
+        python3 -B tests/run.py
+        python3 -B tests/layout.py
+        node tests/package.mjs
+        python3 -B tools/release.py package
+        # The shared builder creates its own SHA256SUMS for all uploaded assets.
+        mv build/release/SHA256SUMS build/candidate-sums.txt
+      packages: build/release/*
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # draft downloads require push access
+      attestations: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the actual draft assets before manual publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          gh release download "$GITHUB_REF_NAME" --dir build/release
+          sha256sum -c build/release/SHA256SUMS
+          echo "$(jq -r .sha256 release.json)  build/release/MBV-1-$GITHUB_REF_NAME.fwsc" | sha256sum -c -
+          cmp firmware.json build/release/firmware.json
+          cmp docs/MBV-1.pdf "build/release/MBV-1-$GITHUB_REF_NAME-controls.pdf"
+          test -s "build/release/MBV-1-$GITHUB_REF_NAME-screens.zip"
+          test -s "build/release/MBV-1-$GITHUB_REF_NAME-notices.zip"
+          test "$(ls -1 build/release | wc -l)" = 6
+          for file in build/release/MBV-1-* build/release/firmware.json; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
+              --signer-workflow zvenson/fm1-build/.github/workflows/build.yml \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF"
+          done

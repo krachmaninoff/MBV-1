@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "mbv1",
+  "name": "MBV-1",
+  "author": "krachmaninoff",
+  "license": "GPL-3.0-only",
+  "tagline": "A pocket shoegaze band and reverse reverb rack",
+  "description": "Write scenes on the keys, cue a backing band, or turn a USB feed into a wall of sound. Original synthesized drums, wind and feedback voices, a gated organ and an animated offset guitar.",
+  "tags": ["groovebox", "drum-machine", "sequencer", "synth", "arranger", "ambient"],
+  "install": "https://github.com/krachmaninoff/MBV-1/releases",
+  "site": "https://krachmaninoff.github.io/MBV-1/",
+  "source": "https://github.com/krachmaninoff/MBV-1",
+  "screenshot": "docs/card.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "screen-reader"]
+  },
+  "credits": "Built with fm1-base, felucca-bsp and thement's MidiVerb emulator."
+}

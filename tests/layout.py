@@ -1,0 +1,31 @@
+"""Check the ink on final RGB565 captures, including the narrow and wide BPM cases."""
+import os,subprocess
+from pathlib import Path
+from PIL import Image,ImageChops
+
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+host=root/'app/build/host/mbv1_host'
+out=root/'build/check'
+out.mkdir(parents=True,exist_ok=True)
+script=out/'layouts.txt'
+cases=['spin SELECT -90','tap HOME','tap PLAY\ntap SEQ','tap EDIT','tap ARP\ntap ENV',
+       'tap ENV\nspin SELECT -32\nspin SELECT 19','tap FX\ntap OCT+','tap FX','tap GLO',
+       'tap GLO','tap PLAY\ntap SAVE','tap HOME\nspin SELECT 200',
+       'tap ENV\nspin SELECT 1','spin ALGO 5\nspin PRESET 30\ntapkey w1',
+       'tap ENV\nspin K1 7','tap ENV\nspin K4 50',
+       'tap LFO\nexpect page 14','tap REC\nexpect rec 1','wait 720','tap PLAY\ntap SEQ\nexpect detail 1']
+script.write_text(''.join(f'{action}\nwait 380\nshot page{i}.png\n' for i,action in enumerate(cases)))
+subprocess.run([host,script,out],executable=host,check=True)
+sheet=Image.new('RGB',(960,240*((len(cases)+3)//4)))
+for i in range(len(cases)):
+    img=Image.open(out/f'page{i}.png').convert('RGB')
+    header=img.crop((0,0,240,24))
+    ink=ImageChops.difference(header,Image.new('RGB',header.size,header.getpixel((0,0))))
+    bounds=[ink.crop((x,0,x+80,24)).getbbox() for x in (0,80,160)]
+    print(i,bounds)
+    assert bounds[0][0]==80-bounds[2][2]==10
+    assert abs(bounds[1][0]+bounds[1][2]-80)<=1
+    assert all(abs(t+b-24)<=1 for _,t,_,b in bounds)
+    sheet.paste(img,(i%4*240,i//4*240))
+sheet.save(out/'layouts.png')

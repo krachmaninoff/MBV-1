@@ -1,0 +1,6 @@
+[submodule "base"]
+	path = base
+	url = https://github.com/charlesvestal/fm1-base.git
+[submodule "midiverb"]
+	path = midiverb
+	url = https://github.com/thement/midiverb_emulator.git

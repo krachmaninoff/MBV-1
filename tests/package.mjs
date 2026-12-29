@@ -1,0 +1,37 @@
+// Offline only. Parse and plan with the real M-Flasher modules, without a transport.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const checkout=process.argv[2]||'build/m-flasher';
+const git=(...args)=>execFileSync('git',['-C',checkout,...args],{encoding:'utf8'}).trim();
+assert.equal(git('rev-parse','HEAD'),'018e3de02f7395f576a5b49f183102e045d09535');
+assert.equal(git('status','--porcelain','--','web/lib'),'');
+const lib=n=>import(pathToFileURL(resolve(checkout,'web/lib',n+'.js')).href);
+const {parsePackage,packageFlash,crc16,FLASH_SIZE,BOOT_AREA,appFilesStatus,AppStatus}=await lib('formats');
+const {planFirmware,FM1,CHIP_KEY}=await lib('unit');
+const plan=JSON.parse(readFileSync('release.json','utf8'));
+const bytes=new Uint8Array(readFileSync(process.argv[3]||'app/build/mbv1.fwsc'));
+const pkg=parsePackage(bytes);
+assert.equal(pkg.identity,plan.identity);
+assert.equal(pkg.model,'FM-1');assert.equal(pkg.resources.length,0);
+const ota=pkg.files['ota.bin'];
+assert.equal(ota.type,100);assert.equal(crc16(ota.data),ota.crc);
+assert.ok(ota.data.length>0&&readFileSync('app/build/loader/ota.bin').equals(ota.data));
+const image=packageFlash(pkg);
+assert.equal(image.length,0x93000);assert.equal(BOOT_AREA,0x4000);
+const flash=new Uint8Array(FLASH_SIZE).fill(0xa6);
+flash.set(image.subarray(BOOT_AREA),BOOT_AREA);
+flash[BOOT_AREA+128]^=1;flash[image.length-17]^=1;
+const session={key:CHIP_KEY,flash,analysis:{board:FM1,firmwareModels:['FM-1']}};
+const change=planFirmware(session,bytes);
+assert.deepEqual(change.sectors,[BOOT_AREA,image.length-4096]);
+assert.deepEqual(change.target.slice(0,BOOT_AREA),flash.slice(0,BOOT_AREA));
+assert.deepEqual(change.target.slice(image.length),flash.slice(image.length));
+assert.equal(appFilesStatus(change.target,CHIP_KEY),AppStatus.OK);
+assert.equal(planFirmware({...session,flash:change.target},bytes).sectors.length,0);
+const damaged=bytes.slice();damaged[0x5600]^=1;
+assert.throws(()=>packageFlash(parsePackage(damaged)),/CRC/);
+console.log(pkg.identity,'M-Flasher: package, OTA, application, simulated write boundaries and corrupt input passed');
