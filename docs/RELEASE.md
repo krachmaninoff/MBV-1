@@ -2,14 +2,14 @@
 
 **Candidate:** `v1.0.0` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. This is a staged candidate, not an announcement of publication. The version and SHA-256 in `release.json` identify the public package. `app/app.h` sets the visible version. The build always uses the same product ID: `build.py device` uses the declared prefix plus `00`. Do not add a platform version suffix to this prefix; the [Hub checker](https://thefirmwarehub.com/submit/#check) permits three to eight digits.
 
-## Evidence and remaining checks
+## Test evidence
 
 * The maker reported that PLAY was clean on the FM-1 after the DSP changes in `0.2.1-dev`. This confirms the symptom retest on that unit. The 1.0 candidate also corrects the instrument browser's initial category when entering from a band sound.
 * Windows built the public 1.0 candidate twice with matching SHA-256. M-Flasher's pinned offline parser and simulated plan checked the product, application, OTA loader, flash boundaries, repeat install and corrupt input. Browser tests exercised the listening room, playback, local storage and return to session. The stress and pitch tests exercise software, not flash hardware.
 * On 2026-12-28 the Hub's catalogue had no exact or range match for the product among 624 listings and seven pending reservations. Recheck at submission. The compiled platform supports flash IDs `856014` and `B36014`; this does not assert physical test coverage of both.
 * The maker confirmed FM-1 operation after the groovebox revision. The standard build now matches the previous MIDI-intro package byte for byte. `build/release/MBV-1-v1.0.0.fwsc` is the release copy of `app/build/mbv1.fwsc`.
-* Record installed-from V15, installed-from another custom firmware, USB identity, save to A → cold boot → reload, then return to another firmware. Check that PLAY remains clean and GLO twice shows no increase in drops. Write the actual devices, paths and results here before setting the corresponding switches in `release.json`.
-* Confirm distribution terms for the MIDI-derived startup cues, derived MidiVerb programs and packaging inputs against [the notices](../THIRD_PARTY.md). Set `distribution_reviewed` only once confirmed. Keep source MIDI files and the extended walkthrough with six external performances out of release assets.
+* The maker confirmed installation on a physical M-VAVE FM-1 via M-Flasher from stock V15 and custom firmware, successful return to another firmware, and slot A save and reload after a cold boot. The switching tests included TALA, AMASS-20 and Radio To Drone.
+* The maker reviewed distribution of the startup cues, effects, SDK inputs and Ride showcase. See [the notices](../THIRD_PARTY.md).
 
 ## Assemble locally
 
