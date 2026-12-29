@@ -1,5 +1,7 @@
 """Two A4 faces: typeset controls and illustrated playing instructions."""
 from io import BytesIO
+import json
+from pathlib import Path
 from PIL import Image,ImageOps
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
@@ -12,10 +14,11 @@ W,H=A4
 ink='#1b0c1c';red='#9f124b';muted='#604251';paper='#fffaf6';ice='#91f9ec'
 
 def sheet():
+    version=json.loads(Path('release.json').read_text())['tag']
     for role,weight in [('book','Medium'),('bold','Bold')]:
         pdfmetrics.registerFont(TTFont(role,f'base/assets/fonts/BarlowSemiCondensed-{weight}.ttf'))
     doc=Canvas('docs/MBV-1.pdf',pagesize=A4,invariant=1,pageCompression=1)
-    doc.setTitle('MBV-1 / First Light • Panel and playing guide');doc.setAuthor('krachmaninoff')
+    doc.setTitle(f'MBV-1 {version} • Panel and playing guide');doc.setAuthor('krachmaninoff')
     def rect(x,y,w,h,c):
         doc.setFillColor(HexColor(c));doc.rect(x,H-y-h,w,h,stroke=0,fill=1)
     def text(x,y,s,size=10,c=ink,font='book',limit=540):
@@ -27,7 +30,7 @@ def sheet():
         photo=ImageOps.fit(Image.open(plate+'.png').convert('L'),(1420,208),centering=(.5,.46))
         buf=BytesIO();ImageOps.colorize(photo,ink,'#8e1146','#531034').save(buf,'JPEG',quality=90)
         doc.drawImage(ImageReader(buf),0,H-87,W,87)
-        text(27,30,'M B V - 1    /    FIRST LIGHT                                     M-VAVE  FM-1',10,ice,'bold')
+        text(27,30,f'MBV-1    /    {version}                                     M-VAVE  FM-1',10,ice,'bold')
         text(26,69,title,33,paper,'bold');text(516,65,f'0{page}    /    02',11,ice,'bold')
         rect(27,798,W-54,.7,red)
         text(27,817,'MBV-1    /    krachmaninoff',10,red,'bold')
@@ -101,12 +104,12 @@ def sheet():
         'For a roll: SEL, tap a snare step, set K1 roll and K2 odds. SEL exits.']),
         ('sequence','04   Write the band',[
         'From a pitched part, SEQ loops the scene. SELECT picks a row; SEL mutes it.',
-        'K1 pitch, K2 gate, K3 part length 1–64, K4 swing. White keys write or erase.',
-        'SEQ again zooms in. Hold a step while turning K1 or K2 to edit it. OCT changes bars.',
-        'ARP plays held keys. REC captures pulses. EDIT then SEL returns to the song.']),
+        'Black 10 doubles a part up to 64 steps. Black 11 undoes one edit before leaving SEQ.',
+        'Tap a white step to write or erase. Hold it: K1 pitch, K2 gate or hit strength.',
+        'K3 length, K4 swing. SEQ zooms in. OCT changes bars. EDIT then SEL returns to the song.']),
         ('sleeves','05   Find a sound',[
         'On a pitched part press ENV twice. SELECT family, PRESET voice.',
-        'Try Ride 5, Slowdive 6 or Curve 5. SEL applies the matching board.',
+        'Try Slowdive 6 or Curve 5. SEL applies the matching board.',
         'A third ENV opens guitar, bass, pad, drone, noise and lead. Twelve per type.',
         'On drums, tap ENV to cycle Tune, Shell and Channel. Play a pad to select it.']),
         ('parallel','06   Rewire the rack',[

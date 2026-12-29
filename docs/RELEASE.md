@@ -1,8 +1,14 @@
-# First Light / maker handoff
+# MBV-1 / maker handoff
 
-**Candidate:** `v1.0.0` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. This is a staged candidate, not an announcement of publication. The version and SHA-256 in `release.json` identify the public package. `app/app.h` sets the visible version. The build always uses the same product ID: `build.py device` uses the declared prefix plus `00`. Do not add a platform version suffix to this prefix; the [Hub checker](https://thefirmwarehub.com/submit/#check) permits three to eight digits.
+**Candidate:** `v1.0.1` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
 
-## Test evidence
+## 1.0.1 test plan
+
+Check a saved v1.0.0 pattern after upgrade. Hold a note and adjust K2, then check its pitch. Double the bass or drums with black 10 in the six-row grid. Change the second bar, undo with black 11, and verify playback through a cold boot. Distribution review was confirmed. Record the physical installation, return and save checks against this candidate before publication.
+
+If the tag precedes the test results, the workflow runs rehearsal but holds the release. Update only the test evidence and switches on `main`, then rerun all jobs on the original tag. The release workflow checks that the code and candidate digest still match.
+
+## 1.0.0 test evidence
 
 * The maker reported that PLAY was clean on the FM-1 after the DSP changes in `0.2.1-dev`. This confirms the symptom retest on that unit. The 1.0 candidate also corrects the instrument browser's initial category when entering from a band sound.
 * Windows built the public 1.0 candidate twice with matching SHA-256. M-Flasher's pinned offline parser and simulated plan checked the product, application, OTA loader, flash boundaries, repeat install and corrupt input. Browser tests exercised the listening room, playback, local storage and return to session. The stress and pitch tests exercise software, not flash hardware.

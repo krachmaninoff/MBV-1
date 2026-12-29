@@ -1,12 +1,12 @@
-# MBV-1 • First Light
+# MBV-1
 
-**krachmaninoff / M-VAVE FM-1 / First Light 1.0**
+**krachmaninoff / M-VAVE FM-1 / v1.0.1**
 
 Write a backing track, push a reverse swell through fuzz, then hold a section while you play over it. MBV-1 is a six-track shoegaze groovebox for the M-VAVE FM-1 with 256 sounds, 36 kits, 200 beats and 32 editable songs.
 
-[![Watch MBV-1 • First Light](docs/release.jpg)](https://krachmaninoff.github.io/MBV-1/first-light.mp4)
+[![Watch MBV-1](docs/release.jpg)](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)
 
-[Play in the browser](https://krachmaninoff.github.io/MBV-1/) · [Watch MBV-1 • First Light · 0:58](https://krachmaninoff.github.io/MBV-1/first-light.mp4) · [Controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) · [Firmware](https://github.com/krachmaninoff/MBV-1/releases) · [Sound library](docs/SOUNDS.md) · [Walkthrough](docs/WALKTHROUGH.md)
+[Play in the browser](https://krachmaninoff.github.io/MBV-1/) · [Watch MBV-1 · 0:58](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4) · [Controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) · [Firmware](https://github.com/krachmaninoff/MBV-1/releases) · [Sound library](docs/SOUNDS.md) · [Walkthrough](docs/WALKTHROUGH.md)
 
 | Play along | Program a break | Split the pedals | Build a song |
 |:---:|:---:|:---:|:---:|
@@ -22,7 +22,7 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 
 ## Installation and return
 
-Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download `MBV-1-v1.0.0.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.0.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer once listed. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
+Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download `MBV-1-v1.0.1.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.1.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
 
 ## Quick start
 
@@ -50,7 +50,7 @@ The device renders one 256-frame block ahead (5.8 ms additional latency). The gu
 
 Power on the [browser player](https://krachmaninoff.github.io/MBV-1/) and scroll below the keys. **Listen** auditions one item. **Play all** plays the selected bank once, starting at your selection. **Stop** returns to the working session. The three banks are 32 songs, 256 dry patch auditions and 36 kits playing the same four-bar groove. The listening room pauses the main instrument and runs a separate copy of the synth.
 
-**To edit a demo on the FM-1 or in the player:** stop, press SAVE, turn K1 fully right to Demo, then turn K2 or PRESET to choose a song. SEL twice replaces unsaved edits and starts the arrangement. Each demo runs 12 bars, with eight editable scenes and looping off. HOME cancels before confirmation. Use Save separately to keep a take. [Full demo index](docs/SOUNDS.md#first-light--32-original-demos).
+**To edit a demo on the FM-1 or in the player:** stop, press SAVE, turn K1 fully right to Demo, then turn K2 or PRESET to choose a song. SEL twice replaces unsaved edits and starts the arrangement. Each demo runs 12 bars, with eight editable scenes and looping off. HOME cancels before confirmation. Use Save separately to keep a take. [Full demo index](docs/SOUNDS.md#32-original-demos).
 
 [![The listening room playing Still Tides](docs/listening.png)](docs/listening.png)
 
@@ -65,6 +65,10 @@ Open the locally built `build/MBV-1.html` in Edge or Chrome and choose **Power o
 3. Use **HOME** to reach live. White 1–8 cue scenes A–H at the next bar, leaving the automatic arrangement. White 9–14 mute the six parts; 15 copies and 16 pastes, including a local board. Black 1–8 change voicing, 9 toggles panel latch. SEL toggles the fill. **EDIT → SELECT → SEL** returns to the arrangement at the selected cue.
 
 ### Write a song
+
+**Make a second ending.** Start with a 16-step bass line. On the six-row SEQ screen, select bass and press the second-last black key (10). The line repeats across 32 steps and the editor shows the copy. Hold a note in the second bar and turn K1 for pitch or K2 for gate. A quick tap erases; holding for a third of a second lets you inspect a note without erasing it. On drums, K2 edits velocity.
+
+**Black 10 doubles, black 11 undoes.** These shortcuts work on the six-row overview. Double any part of 1–32 steps. All 16 drum lanes, rolls and probabilities copy together; scene-wide macro motion stays in place. If there are hidden events beyond a shortened loop, press 10 again while prompted to replace them. The last black key restores one grid edit, including a pattern replacement. Switching between detail and overview keeps undo; leaving SEQ clears it.
 
 * **SAVE** with transport stopped: K1 chooses Save, Load, Factory, Blank or Demo. K2 picks A–D or a demo. SEL twice confirms; HOME cancels. Only Save writes. Boot reads A. Factory A–D starts a Madchester, Bristol, broken beat or Oxford arrangement. Blank clears the notes and percussion. Browser slots use local storage for this origin; moving the HTML or clearing browser data can make them unavailable.
 * **SEQ**: each part loops 1–64 sixteenths. OCT changes page. White keys toggle steps. K1 note, K2 gate, K3 part length, K4 global swing. Hold a step while turning K1/K2 to set it. Chords sequences a four-note voicing per trigger. The drum row shows all hits until selected, then shows the current lane. Press SEQ for detail.
@@ -111,7 +115,7 @@ uv run --no-project --python 3.14 --with pillow==13.0.0 python tools/walkthrough
 uv run --no-project --python 3.14 --with pillow==13.0.0 python build.py device
 ```
 
-`web` also builds the host. Browser checks use Edge on Windows. The press script uses ffmpeg and the preceding test captures. Use Node 20+, ffmpeg and ffprobe for the optional chaptered album (`build/MBV-1-First-Light.m4a`, individual tracks and playlist in `build/mixtape/`). Device output is `app/build/mbv1.fwsc` with the platform update loader. The GitHub workflow builds previews; manual hardware validation, attested releases and Hub ownership verification are separate release steps. The links in `fmhub.json` target the future published site and main branch.
+`web` also builds the host. Browser checks use Edge on Windows. The press script uses ffmpeg and the preceding test captures. Use Node 20+, ffmpeg and ffprobe for the optional chaptered album (`build/MBV-1.m4a`, individual tracks and playlist in `build/mixtape/`). Device output is `app/build/mbv1.fwsc` with the platform update loader. The GitHub workflow builds previews; manual hardware validation, attested releases and Hub ownership verification are separate release steps.
 
 ### Startup percussion
 

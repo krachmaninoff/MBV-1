@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>mbv-1 / first light • krachmaninoff</title>
+<title>MBV-1 • krachmaninoff</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:18px;max-width:1096px;background:#100713;color:#fff4ea;font:14px/1.5 system-ui,sans-serif;--pink:#ff75a1;--ice:#7bf4ed}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 2%}h1{font:900 48px/1 Arial;letter-spacing:-.08em;margin:0;text-shadow:2px 0 #f02672,-2px 1px #389895}small{font:12px monospace;letter-spacing:2px;color:var(--pink)}header div{flex:1}button{cursor:pointer;color:inherit;font:inherit;border:1px solid var(--pink);border-radius:24px;padding:8px 20px;background:#220a1d}button:hover,button:focus-visible{color:var(--ice)}#start{background:var(--pink);color:#16061d;font-weight:bold}
@@ -14,13 +14,13 @@ svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.55;point
 #now{grid-column:1/-1;color:var(--pink);font:12px/1.45 monospace}
 @media(max-width:740px){#listening{grid-template-columns:repeat(4,1fr);margin:8px 2% 0}#listening select{grid-column:span 2}#listening button,#listening select{font-size:12px;padding:8px 4px}#listening #item{grid-column:1/-1}#listening #kind{grid-column:1/-1}}
 </style>
-<header><h1>mbv-1</h1><div><small>01 / FIRST LIGHT<br>krachmaninoff</small></div><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
+<header><h1>mbv-1</h1><div><small>M-VAVE FM-1<br>krachmaninoff</small></div><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
 <!-- FM-1 case, dial and key geometry adapted from krachmaninoff / AMASS-20 host (MPL-2.0). -->
 <main><svg class="case" viewBox="0 0 1060 640" aria-hidden="true">
 <rect x="18" y="18" width="1024" height="601" rx="29"/><path d="M35 35l6 6M1019 35l6 6M35 596l6 6M1019 596l6 6"/>
 <rect class="tray" x="52" y="373" width="956" height="209" rx="14"/><text x="438" y="342">M-VAVE FM-1</text><text x="530" y="605">M B V - 1</text></svg>
 <canvas width="240" height="240" aria-label="FM-1 screen"></canvas></main>
-<footer><span><b>Space</b> play / stop &nbsp; <b>A W S E D …</b> keys &nbsp; <b>Drag ↑↓</b> or scroll dials</span><nav><a href="first-light.mp4" target="_blank" rel="noopener">Watch · 0:58</a> &nbsp; <a href="MBV-1.pdf" target="_blank" rel="noopener">Controls PDF</a></nav></footer>
+<footer><span><b>Space</b> play / stop &nbsp; <b>A W S E D …</b> keys &nbsp; <b>Drag ↑↓</b> or scroll dials</span><nav><a href="MBV-1.mp4" target="_blank" rel="noopener">Watch · 0:58</a> &nbsp; <a href="MBV-1.pdf" target="_blank" rel="noopener">Controls PDF</a></nav></footer>
 <section id="listening" aria-label="Listening room">
   <select id="kind" aria-label="Demo bank" disabled><option>32 songs</option><option>256 patches</option><option>36 kits</option></select>
   <select id="item" aria-label="Choose a demonstration" disabled><option>Listening room</option></select>
@@ -30,7 +30,8 @@ svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.55;point
 <details><summary>PLAY band · LFO drums · SEQ steps · REC loop</summary>
 <p><b>PLAY</b> starts the band. <b>LFO</b> opens 16 drum pads on the white keys. PRESET picks a kit. LFO again opens the film. To start empty, stop and use SAVE → K1 Blank → SEL twice. This replaces unsaved edits.</p>
 <p><b>REC</b> records the selected part. Wait four clicks when stopped, or until the next bar during playback. Play a phrase. One pass loops automatically. REC finishes early, PLAY stops, SEL undoes while shown. Change part with ALGO.</p>
-<p><b>SEQ</b> loops the scene. SELECT picks a band row, white keys toggle steps, SEL mutes. K1 pitch, K2 length, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. On drums you start in detail: SELECT picks a lane, K1 browses beats, SEQ applies, SEL cancels. SEL in detail opens locks.</p>
+<p><b>SEQ</b> loops the scene. SELECT picks a band row, white keys toggle steps, SEL mutes. Hold an existing step to inspect it. K1 changes pitch, K2 gate or hit strength, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. On drums you start in detail: SELECT picks a lane, K1 browses beats, SEQ applies, SEL cancels. SEL in detail opens locks.</p>
+<p><b>Make a variation:</b> On the six-row SEQ grid the second-last black key doubles the selected loop, up to 64 steps. Edit the new half. The last black key undoes the last grid edit. If the destination already contains events, press the double key again to replace them.</p>
 <p><b>ARP</b> plays held keys. K1 direction, K2 rate, K3 gate, K4 octaves. SEL holds or resumes a song cue. Press ARP again to leave. <b>Escape</b> stops voices and clears FX.</p><p><b>FX</b> reads left to right. SELECT picks a pedal, SEL bypasses, K1 sets wet, K2 inserts anywhere. OCT sets the parallel split. White 15 switches between a local and shared board. FX again edits modulation and echo.</p><p><b>HOME</b> alternates band and live. In live, white keys 1–8 cue scenes; 9–14 mute parts. <b>EDIT → SEL</b> returns to the song. Stop before saving: <b>SAVE</b>, K2 for slot, SEL twice. Browser saves are local to this origin.</p></details>
 <details><summary>Shape a sound / 256 patches · 36 kits · 200 beats</summary><p><b>Pitched parts:</b> ENV then turn SELECT right for colour, air, drift and edge. 50 is neutral. ENV three times from HOME opens guitar, bass, pad, drone, noise and lead. SELECT type, PRESET voice.</p><p><b>Edit any demo:</b> Stop the transport, SAVE → K1 demo → K2 song → SEL twice. This replaces working edits. The listening room above keeps them.</p><p><b>Drums:</b> turn ALGO fully right. Press ENV repeatedly for tune, shell and channel. Tap a pad to edit it. Shell sets model, wire, snap and grit. Channel sets level, tone, pan and send. Model 0 follows the kit; send 50 follows the mixer.</p></details>
 <script id="processor" type="text/plain">@@WORKLET@@</script>
@@ -118,7 +119,7 @@ $('#start').onclick=async function(){
       await audio.audioWorklet.addModule(url);
       let tapes=[];
       try{const saved=JSON.parse(localStorage.getItem('mbv1-tapes'));if(Array.isArray(saved))tapes=saved.slice(0,28)}catch{}
-      const node=new AudioWorkletNode(audio,'first-light',{outputChannelCount:[2],processorOptions:{module,tapes}});
+      const node=new AudioWorkletNode(audio,'mbv-1',{outputChannelCount:[2],processorOptions:{module,tapes}});
       node.onprocessorerror=()=>statusLine.textContent='Audio failed — reload';port=node.port;port.onmessage=screen;node.connect(audio.destination);
     }else if(audio.state==='running')await audio.suspend();else await audio.resume();
     this.textContent=audio.state==='running'?'Pause':'Resume';statusLine.textContent=audio.state;

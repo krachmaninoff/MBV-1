@@ -1,4 +1,4 @@
-# MBV-1 • first light to last train
+# MBV-1
 
 **Instrument brief.** Make a whole set on a train. Plug into the rehearsal PA, start the song, pick up a guitar and take an extra eight bars whenever the drummer wants. Then turn the backing band into one sustained chord. The test for every new page is whether it gets in the way of that sequence. Stock M-VAVE FM-1, no card, no remote editor required. The v0.2 interaction pass uses PEBBLE's context hints, clear routing and panic gesture as design references.
 

@@ -1,6 +1,12 @@
-# MBV-1 • First Light 1.0
+# MBV-1 v1.0.1
 
-A six-track shoegaze groovebox for the **M-VAVE FM-1**, by krachmaninoff. Try [the player](https://krachmaninoff.github.io/MBV-1/) or watch [MBV-1 • First Light (0:58)](https://krachmaninoff.github.io/MBV-1/first-light.mp4).
+**Turn one bar into two.** On the six-row SEQ grid, press the second-last black key to double the selected part. The editor jumps to the copy so you can change the ending. The last black key undoes one grid edit. Drum copies include all lanes, rolls and probabilities.
+
+**Edit recorded notes in place.** Hold a step to inspect it. Turning K2 changes its gate without replacing the pitch. K1 keeps the gate intact, and drum velocity edits start from the existing hit strength. Quick taps still erase.
+
+The v1.0.0 project format is supported. The source now includes the full GPLv3 license at the repository root.
+
+A six-track shoegaze groovebox for the **M-VAVE FM-1**, by krachmaninoff. Try [the player](https://krachmaninoff.github.io/MBV-1/) or watch [MBV-1 (0:58)](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4).
 
 ![Band](https://krachmaninoff.github.io/MBV-1/screens/band.png) ![Drums](https://krachmaninoff.github.io/MBV-1/screens/drums.png) ![Pedals](https://krachmaninoff.github.io/MBV-1/screens/pedals.png)
 

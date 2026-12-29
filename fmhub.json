@@ -6,7 +6,7 @@
   "devices": ["m-vave-fm-1"],
   "play": "https://krachmaninoff.github.io/MBV-1/",
   "cheat": "https://krachmaninoff.github.io/MBV-1/MBV-1.pdf",
-  "video": "https://krachmaninoff.github.io/MBV-1/first-light.mp4",
+  "video": "https://krachmaninoff.github.io/MBV-1/MBV-1.mp4",
   "image": "docs/card.png",
   "sounds": "own: MBV-1 synthesized voices and percussion, original demo songs. Startup timing and velocities from a supplied MIDI arrangement of My Bloody Valentine's Only Shallow.",
   "color": "#FF6199"

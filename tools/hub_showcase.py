@@ -1,4 +1,4 @@
-"""Render MBV-1 • First Light from the supplied MIDI and the actual host board.
+"""Render MBV-1 from the supplied MIDI and the actual host board.
 
 Run after build.py web. Only the continuous MIDI pass feeds the audio track.
 Panel cutaways run separately so count-in clicks and pattern playback never
@@ -77,7 +77,7 @@ def capture(tmp):
         timeline(cmds,events,round((end-start)*BAR*1000),shots)
         frames[a:b]=shots
         return cmds
-    run(tmp,'start',insert(0,1,[],[]))
+    run(tmp,'start',insert(0,1,['wait 1320'],[]))
     cmds=['tap SAVE','spin K1 3','tap SEL','tap SEL','spin SELECT -19','expect bpm 91',
           'tap SEQ','spin K4 -60','tap HOME','spin ALGO 5','spin PRESET 3','tap LFO','wait 450']
     # Record one bar from each supplied part. Use the same user controls as
@@ -91,8 +91,8 @@ def capture(tmp):
     ms=lambda b:round(b*BAR*1000)
     edits=[(0,'tap REC'),(ms(2),'tap SEQ'),(ms(2.08),'spin SELECT 1'),(ms(2.48),'tapkey w10'),
            (ms(3),'tap SEL'),(ms(3.13),'tapkey w4'),(ms(3.33),'spin K1 2'),(ms(3.65),'spin K2 -1'),
-           (ms(4),'tap SEQ'),(ms(4.09),'spin SELECT -3'),(ms(4.82),'spin SELECT 1'),
-           (ms(5.15),'tap SEL'),(ms(5.68),'tap SEL')]
+           (ms(4),'tap SEQ'),(ms(4.09),'spin SELECT -2'),(ms(4.22),'tapkey b9'),
+           (ms(5.05),'key w0 down'),(ms(5.2),'spin K2 2'),(ms(5.43),'key w0 up'),(ms(5.65),'tapkey b10')]
     run(tmp,'write',insert(4,10,cmds,kit+edits)+['expect page 2','expect detail 0','expect valid 1'])
     clips=['spin SELECT -19','tap PLAY','tap ARP','wait 320']
     keys=[(i*38,f'key {k} down') for i,k in enumerate([0,7,12,16])]
@@ -110,14 +110,15 @@ def capture(tmp):
     return frames,peaks
 
 # Start bar, plate, headline, controls and short screen caption.
-CUTS=[(0,'offset','mbv-1','FIRST LIGHT','Shoegaze groovebox'),
+CUTS=[(0,'offset','mbv-1','M-VAVE FM-1','Shoegaze groovebox'),
       (1,'stomp','drum pads','LFO','16 pads  /  36 kits'),
       (2,'wash','the band','GLO   +   ALGO','Mix six parts. Send drums to FX.'),
       (4,'negative','one take','REC','Four clicks to count you in.'),
       (5,'negative','one take','REC','Play a bar. It loops back.'),
       (6,'stomp','the break','SEQ   +   SELECT','Pick a lane. Tap in a hit.'),
       (7,'stomp','step locks','SEL   +   K1 / K2','Set rolls and probability.'),
-      (8,'petals','six tracks','SEQ   +   SEL','See the whole band. Mute a part.'),
+      (8,'petals','six tracks','SEQ   /   BLACK 10','Double the bass line.'),
+      (9,'petals','variation','K2   /   BLACK 11','Edit the copy. Undo with one tap.'),
       (10,'wash','twin guitars','ENV','256 patches  /  32 band families'),
       (12,'offset','pick & wire','ENV   +   SELECT','Shape drift and attack.'),
       (13,'stomp','pedalboard','FX   +   K1','Six pedals. Bring up Reverse.'),
@@ -128,7 +129,7 @@ CUTS=[(0,'offset','mbv-1','FIRST LIGHT','Shoegaze groovebox'),
       (18,'negative','live scenes','HOME','Cue the next scene on the bar.'),
       (19,'negative','song mode','EDIT','Duplicate a cue. Shift its key.'),
       (20,'petals','32 demos','SAVE   +   K1','Every arrangement is editable.'),
-      (21,'wash','mbv-1','FIRST LIGHT','by krachmaninoff')]
+      (21,'wash','mbv-1','M-VAVE FM-1','by krachmaninoff')]
 
 @functools.cache
 def face(px,weight='Bold'):
@@ -156,7 +157,7 @@ def render_frame(i,screens,peaks):
     shift=math.exp(-age*12) if start not in (0,5) else 0
     x=round(90+80*math.sin(t*.51));y=round(60+56*math.cos(t*.65))
     card=plate(art).crop((x,y,x+1920,y+1080));d=ImageDraw.Draw(card)
-    label(d,106,82,'M B V - 1    /    F I R S T   L I G H T',36,PAPER)
+    label(d,106,82,'M B V - 1',36,PAPER)
     label(d,106,146,'M-VAVE FM-1',36,CYAN)
     size=228 if title=='mbv-1' else 182
     tx=106+round(44*shift);ty=320 if size==182 else 272
@@ -182,7 +183,7 @@ def render_frame(i,screens,peaks):
         xx=106+6*j
         d.line((xx,835-h,xx,835+h),CYAN if j/len(peaks)<=i/FRAMES else '#ad395d',3)
     pos=106+round(6*(len(peaks)-1)*i/FRAMES);d.line((pos,764,pos,906),PAPER,3)
-    label(d,106,947,'MBV-1  /  First Light',40,PAPER)
+    label(d,106,947,'MBV-1',40,PAPER)
     label(d,1084,951,'MIDI IN     /     MBV-1 AUDIO',29,CYAN)
     label(d,1627,951,'krachmaninoff',29,PAPER)
     return card
@@ -196,12 +197,12 @@ def film(tmp,screens,peaks):
                           capture_output=True,text=True,check=True).stderr
     stats,_=json.JSONDecoder().raw_decode(report[report.rindex('{'):]);print(stats,flush=True)
     af+=':linear=true'+''.join(f':measured_{x}={stats["input_"+x.lower()]}' for x in ('I','LRA','TP','thresh'))+':offset='+stats['target_offset']
-    dest=OUT/'first-light.mp4'
+    dest=OUT/'MBV-1.mp4'
     proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-s','1920x1080','-pix_fmt','rgb24',
         '-framerate',str(FPS),'-i','-','-i',tmp/'performance.wav','-af',af,'-ar','44100','-c:a','aac','-b:a','224k',
         '-vf','scale=out_color_matrix=bt709,format=yuv420p,fade=out:st=57.56:d=0.44','-colorspace','bt709',
         '-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-crf','19',
-        '-movflags','+faststart','-metadata','title=MBV-1 • First Light',
+        '-movflags','+faststart','-metadata','title=MBV-1',
         '-metadata','artist=krachmaninoff',tmp/'showcase.mp4'],stdin=subprocess.PIPE)
     proof=Image.new('RGB',(1440,270*((len(CUTS)+2)//3)),INK)
     for n,shot in enumerate(CUTS):

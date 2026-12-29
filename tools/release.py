@@ -50,7 +50,7 @@ def metadata():
             check(im.size==(240,240) and im.format=='PNG',f'bad screenshot: {p}')
             im.verify()
     check(digest(card)==digest(Path('docs/screens/boot.png')),'stale Hub card')
-    for key,name in [('cheat','MBV-1.pdf'),('video','first-light.mp4')]:
+    for key,name in [('cheat','MBV-1.pdf'),('video','MBV-1.mp4')]:
         check(hub[key]==site+name and (Path('docs')/name).is_file(),f'bad {key} link')
     for directory,rev in pins.items():
         check(git('-C',directory,'rev-parse','HEAD')==rev and not git('-C',directory,'status','--porcelain'),f'check {directory} pin and working tree')
@@ -60,16 +60,15 @@ def metadata():
     check(fw['source']==app['repo']==f'https://github.com/{maker}/MBV-1','source link mismatch')
     print(tag,plan['identity'],'Hub metadata, local links, dependencies and privacy checks passed')
 
-def approved(review_main=False):
+def approved(review_main=False,report=False):
     required=['tested_from_v15','tested_from_custom','tested_return','tested_save_reboot','distribution_reviewed']
     record=plan
     if review_main:
-        # The Hub issues its ownership code after the release tree is public.
-        # Keep the first tag on that root and accept only the later evidence.
+        # A tagged build can be tested before sign-off. Only evidence and
+        # the initial Hub verification code can follow the tag on main.
         main=git('rev-parse','refs/remotes/origin/main')
         git('merge-base','--is-ancestor','HEAD',main)
         if main!=git('rev-parse','HEAD'):
-            check(tag=='v1.0.0','release tag must match main')
             changed=set(git('diff','--no-renames','--name-only','HEAD',main).splitlines())
             check(changed<={'fmhub.json','release.json','docs/RELEASE.md'},'main differs from the tagged release')
             record=json.loads(git('show',main+':release.json'))
@@ -81,16 +80,21 @@ def approved(review_main=False):
                 check('verify' not in original and re.fullmatch('hub-[0-9a-f]+',hub.pop('verify','')) and hub==original,
                       'only the Hub verification code may be added')
     missing=[k for k in required if record.get(k) is not True]
-    check(not missing,'Pending release checks: '+', '.join(missing))
     check(re.fullmatch('[a-f0-9]{64}',plan['sha256']),'missing tested SHA-256')
     check(os.environ.get('GITHUB_REF_NAME',tag)==tag,'unexpected release tag')
     check(git('rev-list','--count','HEAD')=='1' or tag!='v1.0.0','initial public release needs one root commit')
     check(git('show','-s','--format=%an/%cn','HEAD')==maker+'/'+maker,'unexpected Git identity')
+    if report:
+        with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
+            print('approved='+('false' if missing else 'true'),file=out)
+        if missing:print('::warning::Release on hold. Pending release checks: '+', '.join(missing))
+    else:check(not missing,'Pending release checks: '+', '.join(missing))
 
 def package():
     firmware=Path('app/build/mbv1.fwsc')
     check(digest(firmware)==plan['sha256'],'Package differs from approved candidate; test the new hash before changing release.json')
-    check(Path('app/build/firmware.json').read_bytes()==Path('firmware.json').read_bytes(),'stale metadata')
+    # Windows generators write CRLF; compare normalized line endings and ship the tracked file.
+    check(Path('app/build/firmware.json').read_text(encoding='utf-8')==Path('firmware.json').read_text(encoding='utf-8'),'stale metadata')
     out.mkdir(parents=True,exist_ok=True)
     prefix='MBV-1-'+tag
     names={prefix+'.fwsc':firmware,'firmware.json':Path('firmware.json'),prefix+'-controls.pdf':Path('docs/MBV-1.pdf')}
@@ -112,8 +116,15 @@ def package():
 def pages():
     # Deploy only the named site assets, never a general build directory.
     dest=Path('build/pages');dest.mkdir(parents=True,exist_ok=True)
-    media=('MBV-1.pdf','first-light.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
+    media=('MBV-1.pdf','MBV-1.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
     allowed={'index.html',*media,*('notices/'+p for p in notices)}
+    # Keep the link in the original release and cached Hub cards playable.
+    legacy=None
+    if git('tag','--list','v1.0.0'):
+        old=json.loads(git('show','v1.0.0:fmhub.json'))['video']
+        legacy=old.removeprefix(site)
+        check(re.fullmatch(r'[A-Za-z0-9_-]+\.mp4',legacy),'unexpected legacy video path')
+        allowed.add(legacy)
     allowed.update('screens/'+p.name for p in Path('docs/screens').glob('*.png'))
     allowed.update('words/'+p.name for p in Path('build/site/words').glob('*.json'))
     for path in dest.rglob('*'):
@@ -121,6 +132,7 @@ def pages():
     shutil.copyfile('build/site/index.html',dest/'index.html')
     for name in media:
         shutil.copyfile(Path('docs')/name,dest/name)
+    if legacy:shutil.copyfile('docs/MBV-1.mp4',dest/legacy)
     (dest/'screens').mkdir(exist_ok=True)
     for src in Path('docs/screens').glob('*.png'):shutil.copyfile(src,dest/'screens'/src.name)
     for name in notices:
@@ -133,9 +145,10 @@ def pages():
 if __name__=='__main__':
     args=argparse.ArgumentParser()
     args.add_argument('task',choices=('check','package','pages','approved'))
-    args.add_argument('--review-main',action='store_true',help='check first-release evidence from origin/main at tag time')
+    args.add_argument('--review-main',action='store_true',help='check release evidence from origin/main at tag time')
+    args.add_argument('--report-status',action='store_true',help='report approval as a GitHub Actions step output')
     opts=args.parse_args();op=opts.task
-    if op=='approved':approved(opts.review_main)
+    if op=='approved':approved(opts.review_main,opts.report_status)
     else:
         metadata()
         if op=='package':package()

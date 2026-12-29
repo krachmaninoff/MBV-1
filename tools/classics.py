@@ -1,5 +1,6 @@
 """Local walkthrough inserts. Source MIDI supplies every note and timestamp."""
 from pathlib import Path
+import os
 from mido import MidiFile, tempo2bpm
 
 # Source channel -> FM-1 part and velocity trim. GM percussion to the kit's
@@ -7,7 +8,7 @@ from mido import MidiFile, tempo2bpm
 drum={35:0,36:0,37:4,38:1,40:1,41:7,42:2,43:7,44:2,45:6,46:3,47:6,48:6,49:8,51:9,54:10,70:5}
 
 def excerpt(token,beat,routing,duration=15.92):
-    paths=[path for path in Path('midi-classics').glob('*.mid') if token.casefold() in path.name.casefold()]
+    paths=[path for path in Path(os.environ.get('MBV_MIDI_DIR','midi-classics')).glob('*.mid') if token.casefold() in path.name.casefold()]
     if len(paths)!=1:raise ValueError(f'Expected one supplied MIDI matching {token}')
     source=MidiFile(paths[0]);tempo=500000;seconds=0;quarters=0;events=[];active={};start=None
     for msg in source:

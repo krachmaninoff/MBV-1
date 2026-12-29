@@ -60,7 +60,7 @@ def render():
     for x,c in [(59,ice),(70,'#fa175b'),(64,cream)]:d.text((x,117),'mbv-1',c,font(182),anchor='lt')
     d.text((68,64),'K R A C H M A N I N O F F     /     01',ice,font(26),anchor='lt')
     d.text((68,330),'Shoegaze groovebox',cream,font(68),anchor='lt')
-    d.text((70,418),'M-VAVE FM-1    /    FIRST LIGHT',pink,font(34),anchor='lt')
+    d.text((70,418),'M-VAVE FM-1',pink,font(34),anchor='lt')
     d.text((70,537),'6 TRACKS     +     256 SOUNDS     +     32 SONGS',cream,font(23),anchor='lt')
     d.rectangle((700,60,1220,580),ink,outline=pink,width=2)
     banner.paste(art('pedals').resize((480,480),Image.Resampling.NEAREST),(720,80))

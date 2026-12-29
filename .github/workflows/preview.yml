@@ -1,4 +1,4 @@
-name: First Light preview
+name: MBV-1 preview
 on:
   workflow_dispatch:
   push:

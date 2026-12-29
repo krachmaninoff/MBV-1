@@ -57,17 +57,17 @@ for(let i=0;i<32;i++){
   assert.ok(rms>.005&&peak<1,`${title} rms ${rms} peak ${peak}`);
   const track=String(i+1).padStart(2,'0');
   encode(['-f','f32le','-ar',String(rate),'-ac','2','-i','pipe:0',
-    '-af',`afade=t=out:st=${expected+.6}:d=1`,'-metadata',`title=${title}`,'-metadata','album=MBV-1 / First Light',
+    '-af',`afade=t=out:st=${expected+.6}:d=1`,'-metadata',`title=${title}`,'-metadata','album=MBV-1',
     '-metadata','artist=krachmaninoff','-metadata',`track=${track}`,'-c:a','aac','-b:a','192k',filename],Buffer.from(pcm.buffer));
   console.log(track,title,family,tempo,'BPM',expected.toFixed(1)+'s',Math.round(20*Math.log10(rms))+' dBFS');
   songs.push({title,family,filename,tempo,frames});
 }
-writeFileSync(`${out}/First Light.m3u8`,'#EXTM3U\n'+songs.map(s=>`#EXTINF:${Math.round(s.frames/rate)},${s.title} / ${s.family}\n${s.filename}`).join('\n')+'\n');
+writeFileSync(`${out}/MBV-1.m3u8`,'#EXTM3U\n'+songs.map(s=>`#EXTINF:${Math.round(s.frames/rate)},${s.title} / ${s.family}\n${s.filename}`).join('\n')+'\n');
 writeFileSync(`${out}/tracks.txt`,songs.map(s=>`file '${s.filename}'`).join('\n'));
 let start=0;
-writeFileSync(`${out}/chapters.txt`,';FFMETADATA1\ntitle=First Light / MBV-1\nartist=krachmaninoff\n'+songs.map(s=>{
+writeFileSync(`${out}/chapters.txt`,';FFMETADATA1\ntitle=MBV-1\nartist=krachmaninoff\n'+songs.map(s=>{
   const from=start;start+=s.frames;
   return `[CHAPTER]\nTIMEBASE=1/${rate}\nSTART=${from}\nEND=${start}\ntitle=${s.title} / ${s.family}\n`;
 }).join(''));
-encode(['-f','concat','-safe','0','-i','tracks.txt','-f','ffmetadata','-i','chapters.txt','-map','0:a','-map_metadata','1','-map_chapters','1','-c:a','copy','../MBV-1-First-Light.m4a']);
+encode(['-f','concat','-safe','0','-i','tracks.txt','-f','ffmetadata','-i','chapters.txt','-map','0:a','-map_metadata','1','-map_chapters','1','-c:a','copy','../MBV-1.m4a']);
 console.log(`32 demos, ${(start/rate/60).toFixed(1)} minutes`);

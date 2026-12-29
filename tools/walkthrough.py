@@ -19,7 +19,7 @@ def load(n):return f'tap SAVE;spin K1 4;spin K2 {n-1};tap SEL;tap SEL'
 # Each entry: chapter heading, graphic stock, setup, three guided steps.
 # Commands within a step are scheduled in milliseconds from its start.
 chapters=[
- ('first light','wash','',[
+ ('mbv-1','wash','',[
     (0,'MBV-1    /    M-VAVE FM-1','Four hits into a wall of sound.',[]),
     (5800,'PLAY','Start the six-part backing band.',[(0,'tap PLAY')]),
     (10300,'K1  HAZE     K2  GLIDE','Push the strings out of tune.',[(0,'spin K1 38'),(1400,'spin K2 48')])]),
@@ -149,7 +149,7 @@ def text(d,x,y,s,size,col,limit=790):
 
 def panel(i,title,bg,step):
     img=bg.copy();d=ImageDraw.Draw(img)
-    text(d,90,90,'M B V - 1    /    FIRST LIGHT',39,pink)
+    text(d,90,90,'M B V - 1',39,pink)
     text(d,90,153,f'M-VAVE FM-1     •     {i+1:02} / {len(chapters):02}',29,cream)
     for dx,dy,col in [(-5,3,'#27bebf'),(7,-2,'#d51458'),(0,0,cream)]:text(d,90+dx,229+dy,title,142,col)
     text(d,90,409,step[1],42,ice)
@@ -221,7 +221,7 @@ def finish():
     text(d,100,108,'M-VAVE FM-1     /     FULL DEMO',46,ice,1100)
     thumb.paste(Image.open('docs/screens/pedals.png').resize((672,672),Image.Resampling.NEAREST),(1150,204))
     thumb.save(out/'cover.jpg' if private else 'docs/walkthrough.jpg',quality=93)
-    contact=Image.new('RGB',(1440,270*((len(chapters)+2)//3)),ink);meta=[';FFMETADATA1','title=MBV-1 / First Light','artist=krachmaninoff'];subs=[];index=[]
+    contact=Image.new('RGB',(1440,270*((len(chapters)+2)//3)),ink);meta=[';FFMETADATA1','title=MBV-1','artist=krachmaninoff'];subs=[];index=[]
     def stamp(ms):return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
     for i,(title,_,_,steps) in enumerate(chapters):
         contact.paste(Image.open(out/f'{i:02}.png'),(i%3*480,i//3*270));start=i*16000

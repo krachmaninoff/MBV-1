@@ -27,7 +27,7 @@ actions={5800:'tap PLAY',6030:'key 14 down',6700:'key 14 up',7100:'key 21 down',
     44800:'tap ENV',44900:'spin SELECT -32',44920:'spin PRESET -8',44940:'spin SELECT 1',44960:'spin PRESET 4',45000:'tap SEL',45200:'key 17 down',46800:'key 17 up',47100:'spin SELECT 5',47400:'key 19 down',48600:'key 19 up',
     49000:'tap HOME',49300:'tap PLAY',49600:'tap SAVE',49900:'spin K1 4',50300:'spin K2 7',
     51200:'tap SEL',52000:'tap SEL',53400:'tap LFO',53500:'tap LFO',55000:'spin SELECT 2',56600:'spin SELECT -3',57200:'tap PLAY'}
-titles=[(0,'first light','Power on  /  four impacts'),(5800,'the band','PLAY  /  wind over chopped organ'),
+titles=[(0,'mbv-1','Power on  /  four impacts'),(5800,'the band','PLAY  /  wind over chopped organ'),
         (8250,'drum pads','LFO  /  play the white keys'),(9240,'cut a beat','SEQ  /  tap the snare row'),(12300,'three strikes','SEL  /  roll and probability'),
         (15300,'second bar','OCT+  /  a different break'),(16300,'spring snare','ENV twice  /  K1 model'),(17800,'take the stage','HOME  /  scene D and a live fill'),
         (24500,'reverse first','FX  /  move through the chain'),(29900,'bloom 49','PRESET  /  let it open slowly'),
@@ -55,11 +55,11 @@ def film(run):
     bg=ImageOps.colorize(bg,'#100615','#731539','#360d24');bg=bg.convert('RGB')
     proc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-s','1280x720','-pix_fmt','rgb24','-framerate','25','-i','-',
         '-i',run/'take.wav','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-af','volume=9dB,alimiter=limit=0.93:level=false,afade=t=out:st=59:d=1',
-        '-c:a','aac','-b:a','192k','-movflags','+faststart',root/'build/first-light-tour.mp4'],stdin=subprocess.PIPE)
+        '-c:a','aac','-b:a','192k','-movflags','+faststart',root/'build/MBV-1-tour.mp4'],stdin=subprocess.PIPE)
     for i,name in enumerate(frames):
         ms=i*40;start,title,subtitle=max(row for row in titles if row[0]<=ms)
         card=bg.copy();d=ImageDraw.Draw(card)
-        d.text((66,63),'MBV-1     /     FIRST LIGHT',pink,font=face(28))
+        d.text((66,63),'MBV-1',pink,font=face(28))
         d.text((66,107),'M-VAVE FM-1     +     krachmaninoff',cream,font=face(24,'Medium'))
         fade=min(1,(ms-start+40)/240)
         d.text((71,262),title,'#cb1051',font=face(86))
@@ -70,7 +70,7 @@ def film(run):
         frame=Image.open(run/name).convert('RGB');card.paste(frame.resize((600,600),Image.Resampling.NEAREST),(620,60))
         proc.stdin.write(card.tobytes())
     proc.stdin.close();assert proc.wait()==0
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',root/'build/first-light-tour.mp4','-t','8','-vf','crop=600:600:620:60',
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',root/'build/MBV-1-tour.mp4','-t','8','-vf','crop=600:600:620:60',
         '-af','afade=t=out:st=7:d=1','-pix_fmt','yuv420p','-movflags','+faststart',docs/'boot.mp4'],check=True)
 
 if __name__=='__main__':

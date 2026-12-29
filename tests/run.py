@@ -47,6 +47,13 @@ for name in ['repeat.wav','pitched.wav']:
     # Two distinct second passes with hands off the panel at 120 BPM.
     for i in [0,176400]:assert max(map(abs,replay[i:i+176400]))>250
 assert max(map(abs,analyze('undone.wav')))<30
+run('tests/variations.txt')
+loop=analyze('variation.wav')
+# Only drums are audible here. Both copies and the wrap must hit on time
+# after reboot, with the same backbeat in the two different bars.
+for ms in (0,500,2000,2500,4000):
+    onset=loop[ms*882//10:(ms+65)*882//10]
+    assert max(map(abs,onset))>300,ms
 
 # Simulate a damaged sheet after two complete saves. A subsequent failed
 # save must not overwrite the only valid side.

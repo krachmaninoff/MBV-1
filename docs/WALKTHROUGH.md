@@ -1,8 +1,8 @@
-# MBV-1 / First Light — video guide
+# MBV-1 — video guide
 
-[![MBV-1: the shoegaze groovebox](walkthrough.jpg)](https://krachmaninoff.github.io/MBV-1/first-light.mp4)
+[![MBV-1: the shoegaze groovebox](walkthrough.jpg)](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)
 
-**[MBV-1 • First Light · 0:58](https://krachmaninoff.github.io/MBV-1/first-light.mp4)** · [Control sheet](MBV-1.pdf) · [All 32 demos](SOUNDS.md#first-light--32-original-demos) · [Screen gallery](contact.png)
+**[MBV-1 · 0:58](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)** · [Control sheet](MBV-1.pdf) · [All 32 demos](SOUNDS.md#32-original-demos) · [Screen gallery](contact.png)
 
 | Add a snare roll | Hold a chord | Cue the next scene |
 |:---:|:---:|:---:|
@@ -18,7 +18,7 @@ The 5:04 walkthrough uses the FM-1 simulator's screen and stereo output, with co
 **Description:** Go from a pulsing organ and a washed-out picked guitar to a programmed break and a complete backing track. Hear what changes when reverse reverb moves behind fuzz, then split the board into two parallel paths. MBV-1 by krachmaninoff includes 32 editable demo arrangements, 256 patches, 36 drum kits and 200 beats. This walkthrough was captured from the firmware simulator. Headphones recommended for the stereo comparisons.
 
 ```text
-00:00 First Light — power on, haze and glide
+00:00 MBV-1 — power on, haze and glide
 00:16 The demo tapes — choose one of 32 songs
 00:32 The organ — tremolo depth and pulse rate
 00:48 Soft Focus, Lush Strings and Bloom 49
@@ -41,7 +41,7 @@ The 5:04 walkthrough uses the FM-1 simulator's screen and stereo output, with co
 
 ## Render locally
 
-For the 58-second MBV-1 showcase, build the web simulator, put the supplied MIDI in `midi-classics/`, then run `uv run --no-project --python 3.14 --with pillow==13.0.0 --with mido==1.3.3 python tools/hub_showcase.py`. The video and contact sheet go to `build/showcase/`. One continuous MIDI performance drives MBV-1's stereo output. Separate panel captures demonstrate recording, sequencing and arrangement without adding sounds to that track. Pages serves the reviewed copy in `docs/first-light.mp4`.
+For the 58-second MBV-1 showcase, build the web simulator, put the supplied MIDI in `midi-classics/`, then run `uv run --no-project --python 3.14 --with pillow==13.0.0 --with mido==1.3.3 python tools/hub_showcase.py`. The video and contact sheet go to `build/showcase/`. One continuous MIDI performance drives MBV-1's stereo output. Separate panel captures demonstrate recording, sequencing and arrangement without adding sounds to that track. Pages serves the reviewed copy in `docs/MBV-1.mp4`.
 
 After the public web build and simulator tests in the [README](../README.md), run `uv run --no-project --python 3.14 --with pillow==13.0.0 python tools/walkthrough.py`. Requires ffmpeg with libx264 and ffprobe. The 1080p master, `MBV-1.srt`, `chapters.txt`, each intermediate clip and `review.jpg` are in `build/walkthrough/`. The large master is local; the thumbnail is `docs/walkthrough.jpg`. To resume and redo particular chapters, append e.g. `--resume 2 10`. For a new firmware build, render all chapters. The public media scripts always run the standard host.
 

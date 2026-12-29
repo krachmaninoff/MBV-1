@@ -9,6 +9,8 @@ concurrency:
 jobs:
   gate:
     if: github.repository == 'krachmaninoff/MBV-1' && !github.event.repository.private && !github.event.deleted
+    outputs:
+      approved: ${{ steps.review.outputs.approved }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -18,16 +20,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Require the reviewed commit on main and the maker's test record
+        id: review
         run: |
           git merge-base --is-ancestor HEAD refs/remotes/origin/main
-          python3 tools/release.py approved --review-main
+          python3 tools/release.py approved --review-main --report-status
+          if grep -qx 'approved=false' "$GITHUB_OUTPUT"; then
+            echo 'Release on hold. Record the missing test results on main and rerun all jobs for this tag.' >> "$GITHUB_STEP_SUMMARY"
+          fi
   rehearsal:
     needs: gate
     permissions:
       contents: read
     uses: ./.github/workflows/preview.yml
   draft:
-    needs: rehearsal
+    needs: [gate, rehearsal]
+    if: needs.gate.outputs.approved == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -38,7 +45,7 @@ jobs:
       - name: Reserve a new draft before the shared builder attaches files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "MBV-1 • First Light $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "MBV-1 $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
   build:
     needs: draft
     uses: zvenson/fm1-build/.github/workflows/build.yml@v1

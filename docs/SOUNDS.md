@@ -39,7 +39,7 @@ Press **ENV three times** from HOME. SELECT changes type, PRESET chooses one of 
 
 The 32 core sounds and first four voices of all 32 band families occupy slots 1–160. The extra six sets above occupy 233–256. All are reachable from the regular PRESET encoder.
 
-## First Light / 32 original demos
+## 32 original demos
 
 Use the **32 songs** bank below the keyboard to preview without changing your project. To take a song apart: stop → SAVE → K1 Demo → K2 number → SEL twice. That replaces working edits. The arrangements use the sound families as instruments; the music is original. The time column indexes the locally rendered chaptered album.
 

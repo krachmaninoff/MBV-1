@@ -92,4 +92,4 @@ class Band extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('first-light',Band);
+registerProcessor('mbv-1',Band);

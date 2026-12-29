@@ -24,6 +24,11 @@ static struct {
     Shape copiedShape[PARTS];
     int layer,detail,padReturn;
     int proposed,proposedScene,returnPage,returnTrack,stagedBeat;
+    struct {
+        unsigned held,erase;
+        uint32_t down[16];
+        int edited,undo,scene,part,bar,lane;
+    } grid;
 } desk;
 static Tape scratch;
 #define PRESS(b) (1u<<(b))
@@ -39,6 +44,14 @@ int app_expect(const char *what,int *got){
     else if(mb_equal(what,"detail"))*got=desk.detail;
     else if(mb_equal(what,"note"))*got=tape.reel[deck.scene].seq[0][0].note;
     else if(mb_equal(what,"gate"))*got=tape.reel[deck.scene].seq[0][0].len;
+    else if(mb_equal(what,"length"))*got=tape.reel[deck.scene].length[deck.track];
+    else if(mb_equal(what,"bar"))*got=desk.bar;
+    else if(mb_equal(what,"barNote"))*got=tape.reel[deck.scene].seq[0][16*desk.bar].note;
+    else if(mb_equal(what,"barGate"))*got=tape.reel[deck.scene].seq[0][16*desk.bar].len;
+    else if(mb_equal(what,"barKick"))*got=hit(&tape.reel[deck.scene],0,16*desk.bar);
+    else if(mb_equal(what,"laneHit"))*got=hit(&tape.reel[deck.scene],desk.lane,16*desk.bar+desk.slot);
+    else if(mb_equal(what,"barSnare"))*got=hit(&tape.reel[deck.scene],1,16*desk.bar+4);
+    else if(mb_equal(what,"barRoll"))*got=(tape.reel[deck.scene].locks[16*desk.bar+4]>>4)&3;
     else if(mb_equal(what,"snare5"))*got=hit(&tape.reel[deck.scene],1,4);
     else if(mb_equal(what,"scene"))*got=deck.scene;
     else if(mb_equal(what,"bpm"))*got=tape.bpm;
@@ -65,11 +78,67 @@ int app_expect(const char *what,int *got){
     return 1;
 }
 void app_say(const char *a,const char *b){(void)b;desk.msg=a;desk.until=plat_ms()+1100;}
+static void release_steps(void){
+    desk.grid.held=desk.grid.erase=desk.grid.edited=0;
+}
+// Storage and library operations run outside SEQ. Borrow their scratch space
+// for one grid gesture, and discard the reference on every page change.
+static void remember_grid(Scene *s){
+    if(desk.grid.held&&desk.grid.edited)return;
+    scratch.reel[0]=*s;
+    desk.grid.edited=desk.grid.held!=0;
+    desk.grid.undo=1;desk.grid.scene=deck.scene;desk.grid.part=deck.track;
+    desk.grid.bar=desk.bar;desk.grid.lane=desk.lane;
+}
+static void undo_grid(Scene *s){
+    if(!desk.grid.undo||desk.grid.scene!=deck.scene){app_say("nothing to undo",0);return;}
+    int j=desk.grid.part;const Scene *old=scratch.reel;
+    // Restore only pattern data, leaving mutes, kit, patch and live controls alone.
+    s->length[j]=old->length[j];
+    if(j==DRUMS){
+        __builtin_memcpy(s->hit,old->hit,sizeof s->hit);s->beat=old->beat;
+    }else{
+        __builtin_memcpy(s->seq[j],old->seq[j],sizeof s->seq[j]);
+        if(j==1)s->root=old->root;
+    }
+    __builtin_memcpy(s->locks,old->locks,sizeof s->locks);
+    __builtin_memcpy(s->motion,old->motion,sizeof s->motion);
+    deck.track=j;desk.bar=desk.grid.bar;desk.lane=desk.grid.lane;
+    desk.grid.undo=0;app_say("edit undone",0);
+}
+static void double_part(Scene *s,int j){
+    int n=s->length[j];
+    if(n>32){app_say("64 step limit",0);return;}
+    // A shortened part can contain deliberately parked notes. Never silently
+    // overwrite them when extending it, even at an odd nibble boundary.
+    int occupied=0;
+    for(int k=n;k<2*n;k++){
+        if(j!=DRUMS)occupied|=s->seq[j][k].note;
+        else{
+            occupied|=s->locks[k];
+            for(int lane=0;lane<16;lane++)occupied|=hit(s,lane,k);
+        }
+    }
+    if(occupied&&(!desk.confirm||(int32_t)(desk.until-plat_ms())<=0)){
+        desk.confirm=1;app_say("replace? black 10 again",0);desk.until+=1500;return;
+    }
+    desk.confirm=0;remember_grid(s);
+    if(j==DRUMS){
+        for(int k=0;k<n;k++){
+            s->locks[n+k]=s->locks[k];
+            for(int lane=0;lane<16;lane++)punch(s,lane,n+k,hit(s,lane,k));
+        }
+    }else __builtin_memcpy(s->seq[j]+n,s->seq[j],n*sizeof(Event));
+    // Macro motion belongs to the whole scene, not to the doubled part.
+    s->length[j]=2*n;desk.bar=n/16;desk.slot=n%16;
+    app_say("doubled   11 undo",0);
+}
 static void page_to(int p){
     if(desk.page==ARPEGGIO){
         uint32_t f=plat_lock();arp_clear();deck.arpOn=0;plat_unlock(f);
         if(desk.returnTrack==DRUMS&&p!=SLEEVES&&p!=CRATES)deck.track=DRUMS;
     }
+    release_steps();desk.grid.undo=0;
     deck.undo=desk.stagedBeat=desk.lock=0;
     desk.changed=plat_ms();desk.page=p;desk.confirm=0;desk.msg=0;
     ann_say(pages[p],parts[deck.track],0);
@@ -134,6 +203,7 @@ static void browse_part(int part){
     desk.choice=inCrate?n%SOUNDS_PER_TYPE:0;
 }
 static void change_page(int b){
+    if(desk.page==GRID){release_steps();desk.confirm=0;}
     if(deck.rec&&b!=B_REC&&b!=B_PLAY&&b!=B_SEL&&b!=B_OCTUP&&b!=B_OCTDN){
         app_say("REC finish   SEL undo",0);return;
     }
@@ -163,7 +233,9 @@ static void change_page(int b){
     case B_SEQ:
         if(desk.page==GRID&&desk.stagedBeat){
             uint32_t f=plat_lock();
-            if(deck.scene==desk.proposedScene)pattern(tape.reel+deck.scene,desk.proposed);
+            if(deck.scene==desk.proposedScene){
+                remember_grid(tape.reel+deck.scene);pattern(tape.reel+deck.scene,desk.proposed);
+            }
             plat_unlock(f);desk.stagedBeat=0;
         }else if(desk.page==GRID){desk.lock=0;desk.detail=!desk.detail;}
         else{
@@ -243,6 +315,7 @@ static int move_by(int v,int d,int lo,int hi){return clamp(v+d,lo,hi);}
 static void edit_value(int role,int d){
     Scene *s=&tape.reel[deck.scene];int j=deck.track,k=role-EN_K1;
     Order *o=&tape.order[desk.order];desk.confirm=0;
+    if(desk.page==GRID&&(role==EN_ALGO||role==EN_SELECT))release_steps();
     if(deck.rec&&(role==EN_ALGO||(desk.page==PADS&&k==2)))return;
     if(deck.undo&&!deck.rec)deck.undo=0;
     if(desk.page==CRATES){
@@ -335,6 +408,7 @@ static void edit_value(int role,int d){
         break;
     case GRID:
         if(desk.lock){
+            remember_grid(s);
             int step=desk.bar*16+desk.slot;
             uint8_t *lock=&s->locks[step],*m=&s->motion[step];
             if(!k)*lock=(*lock&192)|desk.lane|(move_by((*lock>>4)&3,d,0,3)<<4);
@@ -343,20 +417,36 @@ static void edit_value(int role,int d){
             if(k==3)*m=(*m&192)|move_by(*m&63,d,0,63);
             break;
         }
+        if(desk.grid.held&&((j==DRUMS&&k==1)||(j!=DRUMS&&k<2))){
+            remember_grid(s);desk.grid.erase=0;
+            for(int i=0;i<16;i++)if(desk.grid.held&PRESS(i)){
+                int step=16*desk.bar+i;
+                if(j==DRUMS){
+                    desk.vel=move_by(hit(s,desk.lane,step),d,1,15);
+                    punch(s,desk.lane,step,desk.vel);
+                }else{
+                    Event *e=&s->seq[j][step];
+                    if(!k)ADJ(e->note,1,127);else ADJ(e->len,1,64);
+                    desk.pitch=e->note;desk.len=e->len;
+                    if(!k&&j==1)s->root=36+e->note%12;
+                }
+            }
+            break;
+        }
         if(!k){
             if(j==DRUMS){
+                release_steps();
                 desk.detail=1;
                 desk.proposed=move_by(desk.stagedBeat?desk.proposed:s->beat,d,0,BEATS-1);
                 desk.proposedScene=deck.scene;desk.stagedBeat=1;
             }else ADJ(desk.pitch,24,96);
         }
         if(k==1){if(j==DRUMS)ADJ(desk.vel,1,15);else ADJ(desk.len,1,64);}
-        if(k==2)ADJ(s->length[j],1,64);
-        if(k==3)ADJ(tape.swing,0,60);
-        for(int i=0;i<16;i++)if(desk.keys&PRESS(ivory[i])){
-            if(j==DRUMS&&k==1)punch(s,desk.lane,i+16*desk.bar,desk.vel);
-            if(j!=DRUMS&&k<2)s->seq[j][i+16*desk.bar]=(Event){desk.pitch,desk.len};
+        if(k==2){
+            int length=move_by(s->length[j],d,1,64);
+            if(length!=s->length[j]){release_steps();remember_grid(s);s->length[j]=length;}
         }
+        if(k==3)ADJ(tape.swing,0,60);
         break;
     case RACK:{
         Board *board=board_at(deck.scene);
@@ -432,21 +522,40 @@ static void key_down(int key){
     }
     if(desk.page==GRID){
         desk.stagedBeat=0;
-        if(!desk.detail&&b>=0){if(b<TRACKS)deck.track=b;return;}
-        if(b>=0){if(j==DRUMS)desk.lane=b;else desk.pitch=clamp(53+key+12*desk.oct,24,96);return;}
+        if(b!=9||desk.detail)desk.confirm=0;
+        if(b>=0){
+            release_steps();
+            if(!desk.detail){
+                if(b<TRACKS)deck.track=b;
+                else if(b==9||b==10){
+                    uint32_t f=plat_lock();
+                    if(b==9)double_part(s,j);else undo_grid(s);
+                    plat_unlock(f);
+                }
+            }else if(j==DRUMS)desk.lane=b;
+            else desk.pitch=clamp(53+key+12*desk.oct,24,96);
+            return;
+        }
         desk.slot=w;
         if(desk.lock)return;
+        desk.grid.held|=PRESS(w);desk.grid.down[w]=plat_ms();
         w+=desk.bar*16;
         uint32_t f=plat_lock();
+        // Existing events stay audible while held. Only an unedited tap erases.
+        if(w<s->length[j]&&(j==DRUMS?hit(s,desk.lane,w):s->seq[j][w].note)){
+            desk.grid.erase|=PRESS(desk.slot);
+            if(j==DRUMS)desk.vel=hit(s,desk.lane,w);
+            else{desk.pitch=s->seq[j][w].note;desk.len=s->seq[j][w].len;}
+            plat_unlock(f);return;
+        }
+        remember_grid(s);
         if(w>=s->length[j])s->length[j]=(desk.bar+1)*16;
-        if(j==DRUMS)punch(s,desk.lane,w,hit(s,desk.lane,w)?0:desk.vel);
+        if(j==DRUMS)punch(s,desk.lane,w,desk.vel);
         else {
-            s->seq[j][w]=s->seq[j][w].note?(Event){0}:(Event){desk.pitch,desk.len};
-            if(j==1&&s->seq[j][w].note)s->root=36+(desk.pitch-24)%12;
+            s->seq[j][w]=(Event){desk.pitch,desk.len};
+            if(j==1)s->root=36+desk.pitch%12;
         }
-        if(!deck.playing&&(j==DRUMS?hit(s,desk.lane,w):s->seq[j][w].note)){
-            audition_step(desk.lane,desk.pitch,desk.vel*8);
-        }
+        if(!deck.playing)audition_step(desk.lane,desk.pitch,desk.vel*8);
         plat_unlock(f);
         return;
     }
@@ -461,6 +570,7 @@ void app_input_only(void){
     if(down||pressed)skip_film();
     const uint32_t panic=PRESS(B_OCTDN)|PRESS(B_OCTUP);
     if((now&panic)==panic){
+        release_steps();desk.confirm=0;
         if(down&panic){
             uint32_t f=plat_lock();app_panic();tape.input=0;plat_unlock(f);
             app_say("panic / USB muted",0);
@@ -480,6 +590,19 @@ void app_input_only(void){
     for(int i=0;i<NE;i++){
         int d=plat_enc(i);if(!d)continue;skip_film();
         uint32_t f=plat_lock();edit_value(i,clamp(d,-256,256));plat_unlock(f);
+    }
+    if(desk.grid.held){
+        int j=deck.track;Scene *s=tape.reel+deck.scene;
+        for(int i=0;i<16;i++)if((desk.grid.held&PRESS(i))&&!(keys&PRESS(ivory[i]))){
+            if((desk.grid.erase&PRESS(i))&&plat_ms()-desk.grid.down[i]<320){
+                uint32_t f=plat_lock();remember_grid(s);
+                int step=16*desk.bar+i;
+                if(j==DRUMS)punch(s,desk.lane,step,0);else s->seq[j][step]=(Event){0};
+                plat_unlock(f);
+            }
+            desk.grid.held&=~PRESS(i);desk.grid.erase&=~PRESS(i);
+        }
+        if(!desk.grid.held)desk.grid.edited=0;
     }
 }
 void app_init(void){

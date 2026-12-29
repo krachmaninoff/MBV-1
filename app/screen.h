@@ -274,7 +274,7 @@ static void band_grid(Scene *s,int j){
             if(deck.playing&&deck.cursor[r]==k)cv_rect(x,y+8,8,3,on?ROSE:MILK);
         }
     }
-    row_label(CENTER,167,0,SMALL,"SELECT part   White step   SEL mute",PETAL);
+    row_label(CENTER,167,0,SMALL,desk.grid.held?(j==DRUMS?"Hold + K2 velocity   Tap erase":"Hold + K1 note  K2 gate   Tap erase"):"SELECT part   White step   SEL mute",PETAL);
 }
 static void drum_pads(Scene *s){
     row_label(EDGE,38,-1,BOLD,kits[s->kit].name,MILK);
@@ -513,9 +513,11 @@ static void print_page(float dt){
         int beat=patternNo<128?patternNo%32:patternNo>=192?64+patternNo-192:32+patternNo%32;
         row_label(EDGE,35,-1,BOLD,desk.lock?"Step lock":parts[j],MILK);
         row_label(RIGHT,35,1,BOLD,j==DRUMS?pads[desk.lane]:name,ICE);
+        if(!desk.detail)cv_rect(0,45,240,18,INK);
         int end=cv_text(EDGE,46,SMALL,"OCT bar",PETAL);cv_text(end+4,46,SMALL,decimal(desk.bar+1),MILK);
         if(desk.detail){end=cv_text(83,46,SMALL,"step",PETAL);cv_text(end+5,46,SMALL,decimal(n+1),MILK);}
-        end_at(RIGHT,46,SMALL,desk.detail?"SEQ band":j==DRUMS?"SEQ drum lanes":"SEQ notes",PETAL);
+        if(!desk.detail)cv_text(72,46,SMALL,"Black 10 x2   11 undo",ICE);
+        end_at(RIGHT,46,SMALL,desk.detail?"SEQ band":j==DRUMS?"SEQ kit":"SEQ zoom",PETAL);
         if(desk.detail)graph(s,j);else band_grid(s,j);
         if(desk.stagedBeat){
             cv_rect(6,84,228,93,ROSE);cv_rect(7,85,226,91,INK);
