@@ -122,3 +122,7 @@ The FM-1, browser player and simulator use the same [startup cues](app/performan
 Run `python tools/prune.py` with Python 3.14 to preview removal of generated frames, temporary renders and cache files. Pass `--final` to include extracted toolchains, staged sources, simulator and debug objects. Add `--apply` after reviewing the list. Rebuild before testing again. The script only operates on ignored paths inside this checkout.
 
 The maker confirmed clean playback after the DSP update on an FM-1. Read the [release checklist](docs/RELEASE.md) for what has been tested on the current candidate.
+
+## License
+
+MBV-1 © 2026 krachmaninoff. The firmware is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). See [third-party notices](THIRD_PARTY.md) for individual component and artwork terms.
