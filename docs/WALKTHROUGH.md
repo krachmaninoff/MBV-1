@@ -2,7 +2,7 @@
 
 [![MBV-1: the shoegaze groovebox](walkthrough.jpg)](https://krachmaninoff.github.io/MBV-1/first-light.mp4)
 
-**[Ride — Leave Them All Behind · 0:58](https://krachmaninoff.github.io/MBV-1/first-light.mp4)** · [Control sheet](MBV-1.pdf) · [All 32 demos](SOUNDS.md#first-light--32-original-demos) · [Screen gallery](contact.png)
+**[MBV-1 • First Light · 0:58](https://krachmaninoff.github.io/MBV-1/first-light.mp4)** · [Control sheet](MBV-1.pdf) · [All 32 demos](SOUNDS.md#first-light--32-original-demos) · [Screen gallery](contact.png)
 
 | Add a snare roll | Hold a chord | Cue the next scene |
 |:---:|:---:|:---:|
@@ -41,7 +41,7 @@ The 5:04 walkthrough uses the FM-1 simulator's screen and stereo output, with co
 
 ## Render locally
 
-For the 58-second Ride showcase, build the web simulator, put the supplied “Leave Them All Behind” MIDI in `midi-classics/`, then run `uv run --no-project --python 3.14 --with pillow==13.0.0 --with mido==1.3.3 python tools/hub_showcase.py`. The video and contact sheet go to `build/showcase/`. One continuous MIDI performance drives MBV-1's stereo output. Separate panel captures demonstrate recording, sequencing and arrangement without adding sounds to that track. Pages serves the reviewed copy in `docs/first-light.mp4`.
+For the 58-second MBV-1 showcase, build the web simulator, put the supplied MIDI in `midi-classics/`, then run `uv run --no-project --python 3.14 --with pillow==13.0.0 --with mido==1.3.3 python tools/hub_showcase.py`. The video and contact sheet go to `build/showcase/`. One continuous MIDI performance drives MBV-1's stereo output. Separate panel captures demonstrate recording, sequencing and arrangement without adding sounds to that track. Pages serves the reviewed copy in `docs/first-light.mp4`.
 
 After the public web build and simulator tests in the [README](../README.md), run `uv run --no-project --python 3.14 --with pillow==13.0.0 python tools/walkthrough.py`. Requires ffmpeg with libx264 and ffprobe. The 1080p master, `MBV-1.srt`, `chapters.txt`, each intermediate clip and `review.jpg` are in `build/walkthrough/`. The large master is local; the thumbnail is `docs/walkthrough.jpg`. To resume and redo particular chapters, append e.g. `--resume 2 10`. For a new firmware build, render all chapters. The public media scripts always run the standard host.
 
@@ -51,6 +51,6 @@ After the public web build and simulator tests in the [README](../README.md), ru
 
 | Time | Arrangement | MBV-1 treatment |
 |---|---|---|
-| 00:48 | Ride — Leave Them All Behind | Leave Organ, Chrome Four, Oxford kit and a modest Bloom 45 return |
+| 00:48 | Leave Them All Behind | Leave Organ, Chrome Four, Oxford kit and a modest Bloom 45 return |
 | 01:36 | Slowdive — Alison | Neck Velvet, Lush Strings, Flat Neck, quieter Satin drums and Focus |
 | 03:44 | My Bloody Valentine — Soon | Glide EQ, Glide Bar, Only Air, P Bass, Baggy drums and Bloom 49 |

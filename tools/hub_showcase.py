@@ -1,4 +1,4 @@
-"""Render a local Hub cut from the supplied Ride MIDI and the actual host board.
+"""Render MBV-1 • First Light from the supplied MIDI and the actual host board.
 
 Run after build.py web. Only the continuous MIDI pass feeds the audio track.
 Panel cutaways run separately so count-in clicks and pattern playback never
@@ -36,7 +36,7 @@ def setup():
 def automation():
     # Non-blocking presses leave the MIDI clock free between press/release.
     moves=[(1,'LFO'),(2,'GLO'),(2.2,'spin ALGO -2'),(3.2,'spin ALGO -2'),
-           (9.84,'HOME'),(9.9,'spin ALGO -5'),(10,'ENV'),(10.08,'ENV'),
+           (9.84,'HOME'),(9.9,'spin ALGO -5'),(10,'ENV'),
            (12,'HOME'),(12.06,'spin ALGO 2'),(12.1,'ENV'),(12.17,'spin SELECT 1'),
            (12.52,'spin K3 14'),(12.74,'spin K4 8'),(13,'FX'),(13.4,'spin K1 23'),
            (14,'spin K2 1'),(14.88,'spin K2 -1'),(15,'OCT+'),(15.09,'OCT+'),(15.18,'OCT+'),
@@ -66,7 +66,7 @@ def timeline(cmds,events,ms,shots=None):
 
 def capture(tmp):
     frames=[tmp/f'f{i:04}.png' for i in range(FRAMES)]
-    cmds=setup()+['expect bpm 91','expect playing 0','wav ride.wav']
+    cmds=setup()+['expect bpm 91','expect playing 0','wav performance.wav']
     timeline(cmds,packets(24,22)+automation(),round(LENGTH*1000),frames)
     cmds+=['wavstop','expect playing 0','expect valid 1']
     run(tmp,'music',cmds)
@@ -102,7 +102,7 @@ def capture(tmp):
            (ms(2.64),'spin K3 5'),(ms(2.94),'tap PLAY'),(ms(3),'tap SAVE'),(ms(3.08),'spin K1 4'),
            (ms(3.39),'spin K2 1'),(ms(3.66),'spin K2 6')]
     run(tmp,'arrange',insert(17,21,clips,keys)+['expect page 9','expect valid 1'])
-    with wave.open(str(tmp/'ride.wav')) as f:
+    with wave.open(str(tmp/'performance.wav')) as f:
         assert f.getframerate()==44100 and f.getnchannels()==2 and abs(f.getnframes()/44100-LENGTH)<.01
         samples=array.array('h',f.readframes(f.getnframes()))
     peaks=[max(map(abs,samples[i*2940:(i+1)*2940])) for i in range(FRAMES)]
@@ -118,7 +118,7 @@ CUTS=[(0,'offset','mbv-1','FIRST LIGHT','Shoegaze groovebox'),
       (6,'stomp','the break','SEQ   +   SELECT','Pick a lane. Tap in a hit.'),
       (7,'stomp','step locks','SEL   +   K1 / K2','Set rolls and probability.'),
       (8,'petals','six tracks','SEQ   +   SEL','See the whole band. Mute a part.'),
-      (10,'wash','twin guitars','ENV   × 2','256 patches  /  32 band families'),
+      (10,'wash','twin guitars','ENV','256 patches  /  32 band families'),
       (12,'offset','pick & wire','ENV   +   SELECT','Shape drift and attack.'),
       (13,'stomp','pedalboard','FX   +   K1','Six pedals. Bring up Reverse.'),
       (14,'stomp','fuzz first','K2','Move Reverse behind Fuzz.'),
@@ -182,7 +182,7 @@ def render_frame(i,screens,peaks):
         xx=106+6*j
         d.line((xx,835-h,xx,835+h),CYAN if j/len(peaks)<=i/FRAMES else '#ad395d',3)
     pos=106+round(6*(len(peaks)-1)*i/FRAMES);d.line((pos,764,pos,906),PAPER,3)
-    label(d,106,947,'Ride  /  Leave Them All Behind',40,PAPER)
+    label(d,106,947,'MBV-1  /  First Light',40,PAPER)
     label(d,1084,951,'MIDI IN     /     MBV-1 AUDIO',29,CYAN)
     label(d,1627,951,'krachmaninoff',29,PAPER)
     return card
@@ -192,16 +192,16 @@ def film(tmp,screens,peaks):
     envelope=[max(3,round(56*(max(peaks[j:j+12])/maximum)**.74)) for j in range(0,FRAMES,12)]
     # Two-pass loudness measurement of the board's stereo output.
     af='afade=t=in:d=0.035,afade=t=out:st=56.62:d=1.38,loudnorm=I=-15:LRA=10:TP=-1.5'
-    report=subprocess.run(['ffmpeg','-hide_banner','-i',tmp/'ride.wav','-af',af+':print_format=json','-f','null','-'],
+    report=subprocess.run(['ffmpeg','-hide_banner','-i',tmp/'performance.wav','-af',af+':print_format=json','-f','null','-'],
                           capture_output=True,text=True,check=True).stderr
     stats,_=json.JSONDecoder().raw_decode(report[report.rindex('{'):]);print(stats,flush=True)
     af+=':linear=true'+''.join(f':measured_{x}={stats["input_"+x.lower()]}' for x in ('I','LRA','TP','thresh'))+':offset='+stats['target_offset']
-    dest=OUT/'MBV-1-Ride-Hub.mp4'
+    dest=OUT/'first-light.mp4'
     proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-s','1920x1080','-pix_fmt','rgb24',
-        '-framerate',str(FPS),'-i','-','-i',tmp/'ride.wav','-af',af,'-ar','44100','-c:a','aac','-b:a','224k',
+        '-framerate',str(FPS),'-i','-','-i',tmp/'performance.wav','-af',af,'-ar','44100','-c:a','aac','-b:a','224k',
         '-vf','scale=out_color_matrix=bt709,format=yuv420p,fade=out:st=57.56:d=0.44','-colorspace','bt709',
         '-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-crf','19',
-        '-movflags','+faststart','-metadata','title=MBV-1 • First Light / Ride — Leave Them All Behind',
+        '-movflags','+faststart','-metadata','title=MBV-1 • First Light',
         '-metadata','artist=krachmaninoff',tmp/'showcase.mp4'],stdin=subprocess.PIPE)
     proof=Image.new('RGB',(1440,270*((len(CUTS)+2)//3)),INK)
     for n,shot in enumerate(CUTS):

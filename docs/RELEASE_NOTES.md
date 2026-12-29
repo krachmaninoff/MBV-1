@@ -1,6 +1,6 @@
 # MBV-1 • First Light 1.0
 
-A six-track shoegaze groovebox for the **M-VAVE FM-1**, by krachmaninoff. Try [the player](https://krachmaninoff.github.io/MBV-1/) or watch [the 58-second Ride showcase](https://krachmaninoff.github.io/MBV-1/first-light.mp4).
+A six-track shoegaze groovebox for the **M-VAVE FM-1**, by krachmaninoff. Try [the player](https://krachmaninoff.github.io/MBV-1/) or watch [MBV-1 • First Light (0:58)](https://krachmaninoff.github.io/MBV-1/first-light.mp4).
 
 ![Band](https://krachmaninoff.github.io/MBV-1/screens/band.png) ![Drums](https://krachmaninoff.github.io/MBV-1/screens/drums.png) ![Pedals](https://krachmaninoff.github.io/MBV-1/screens/pedals.png)
 

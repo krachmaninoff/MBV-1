@@ -4,9 +4,9 @@
 
 Write a backing track, push a reverse swell through fuzz, then hold a section while you play over it. MBV-1 is a six-track shoegaze groovebox for the M-VAVE FM-1 with 256 sounds, 36 kits, 200 beats and 32 editable songs.
 
-[![Watch MBV-1 play Ride — Leave Them All Behind](docs/release.jpg)](https://krachmaninoff.github.io/MBV-1/first-light.mp4)
+[![Watch MBV-1 • First Light](docs/release.jpg)](https://krachmaninoff.github.io/MBV-1/first-light.mp4)
 
-[Play in the browser](https://krachmaninoff.github.io/MBV-1/) · [Watch the Ride showcase · 0:58](https://krachmaninoff.github.io/MBV-1/first-light.mp4) · [Controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) · [Firmware](https://github.com/krachmaninoff/MBV-1/releases) · [Sound library](docs/SOUNDS.md) · [Walkthrough](docs/WALKTHROUGH.md)
+[Play in the browser](https://krachmaninoff.github.io/MBV-1/) · [Watch MBV-1 • First Light · 0:58](https://krachmaninoff.github.io/MBV-1/first-light.mp4) · [Controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) · [Firmware](https://github.com/krachmaninoff/MBV-1/releases) · [Sound library](docs/SOUNDS.md) · [Walkthrough](docs/WALKTHROUGH.md)
 
 | Play along | Program a break | Split the pedals | Build a song |
 |:---:|:---:|:---:|:---:|

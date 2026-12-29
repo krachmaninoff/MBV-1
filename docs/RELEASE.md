@@ -9,7 +9,7 @@
 * On 2026-12-28 the Hub's catalogue had no exact or range match for the product among 624 listings and seven pending reservations. Recheck at submission. The compiled platform supports flash IDs `856014` and `B36014`; this does not assert physical test coverage of both.
 * The maker confirmed FM-1 operation after the groovebox revision. The standard build now matches the previous MIDI-intro package byte for byte. `build/release/MBV-1-v1.0.0.fwsc` is the release copy of `app/build/mbv1.fwsc`.
 * The maker confirmed installation on a physical M-VAVE FM-1 via M-Flasher from stock V15 and custom firmware, successful return to another firmware, and slot A save and reload after a cold boot. The switching tests included TALA, AMASS-20 and Radio To Drone.
-* The maker reviewed distribution of the startup cues, effects, SDK inputs and Ride showcase. See [the notices](../THIRD_PARTY.md).
+* The maker reviewed distribution of the startup cues, effects, SDK inputs and MBV-1 showcase. See [the notices](../THIRD_PARTY.md).
 
 ## Assemble locally
 
@@ -22,7 +22,7 @@ python tools/release.py package
 python tools/release.py pages
 ```
 
-Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages five files plus local `SHA256SUMS`. The screens ZIP has 24 native captures and eight press images. `pages` copies only the public player, words, notices, guide and selected media; unexpected files in `build/pages` stop staging. `tools/press.py --video` refreshes the gallery, guide, boot clip and alternate tour in `build/`. The [Ride showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg); use it under GitHub Settings → Social preview.
+Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages five files plus local `SHA256SUMS`. The screens ZIP has 24 native captures and eight press images. `pages` copies only the public player, words, notices, guide and selected media; unexpected files in `build/pages` stop staging. `tools/press.py --video` refreshes the gallery, guide, boot clip and alternate tour in `build/`. The [MBV-1 showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg); use it under GitHub Settings → Social preview.
 
 ## First public history and tag
 
