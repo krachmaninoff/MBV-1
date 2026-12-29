@@ -2,9 +2,9 @@
   "tag": "v1.0.1",
   "identity": "FM-1_917300",
   "sha256": "242feb53565e8f46fd5dee05937a61beecc7c7e2836b9847d2b570058b664d03",
-  "tested_from_v15": false,
-  "tested_from_custom": false,
-  "tested_return": false,
+  "tested_from_v15": true,
+  "tested_from_custom": true,
+  "tested_return": true,
   "tested_save_reboot": false,
   "distribution_reviewed": true
 }

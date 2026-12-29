@@ -2,9 +2,11 @@
 
 **Candidate:** `v1.0.1` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
 
-## 1.0.1 test plan
+## 1.0.1 test evidence
 
-Check a saved v1.0.0 pattern after upgrade. Hold a note and adjust K2, then check its pitch. Double the bass or drums with black 10 in the six-row grid. Change the second bar, undo with black 11, and verify playback through a cold boot. Distribution review was confirmed. Record the physical installation, return and save checks against this candidate before publication.
+The maker confirmed that MBV-1 v1.0.1 ran on a physical M-VAVE FM-1 after installation from stock V15 and from custom firmware. The maker also successfully installed another firmware from v1.0.1 and confirmed the distribution review.
+
+Pending: save a distinctive pattern to slot A on v1.0.1, turn the FM-1 fully off and back on, and verify that the saved pattern plays correctly.
 
 If the tag precedes the test results, the workflow runs rehearsal but holds the release. Update only the test evidence and switches on `main`, then rerun all jobs on the original tag. The release workflow checks that the code and candidate digest still match.
 
