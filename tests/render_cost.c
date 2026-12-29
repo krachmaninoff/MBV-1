@@ -94,9 +94,50 @@ static void check_recorder(void){
     }
     puts("Sample-clock count-in, held notes, wrap and undo passed");
 }
+static void render_frames(unsigned frames){
+    while(frames){unsigned n=frames>APP_BLOCK?APP_BLOCK:frames;app_render(audio,n,4096);frames-=n;}
+}
+static void check_launch_clock(void){
+    const unsigned tempos[]={45,91,120,137,210};
+    for(unsigned t=0;t<sizeof tempos/sizeof tempos[0];t++){
+        unsigned bpm=tempos[t];
+        deck=(Deck){0};factory(&tape,0);mbv_audio_init();skip_film();
+        tape.bpm=bpm;tape.swing=60;tape.order[0].shift=4;tape.order[0].mute=5;
+        transport(1);render_frames(1000);
+        for(unsigned b=1;b<=8;b++){
+            unsigned downbeat=(10584000u*b)/bpm;
+            int old=deck.scene,requested=(old+1)%4;
+            unsigned start=deck.stepStart,remaining=amp.remaining;
+            song_cue(2);song_cue(2);assert(deck.cue<0);
+            scene_jump(7);assert(tape.song&&deck.scene==old);
+            song_cue(requested);
+            assert(amp.remaining==remaining&&deck.stepStart==start&&deck.queue<0);
+            render_frames(downbeat-deck.clock);
+            assert(deck.scene==old&&deck.step==15&&deck.cue==requested);
+            if(b==1)assert(deck.sounding.shift==4&&deck.sounding.mute==5);
+            render_frames(1);
+            assert(deck.scene==requested&&deck.pos==requested&&deck.step==0&&deck.cue<0);
+            assert(deck.stepStart==downbeat&&deck.playing);
+            for(int j=0;j<TRACKS;j++)assert(deck.cursor[j]==0);
+        }
+        scene_jump(3);unsigned end=10584000u*9/bpm;
+        render_frames(end-deck.clock);assert(tape.song&&deck.queue==3);
+        render_frames(1);assert(!tape.song&&deck.scene==3&&deck.stepStart==end);
+        factory(stagingTape,1);deck.loadScene=0;
+        end=10584000u*10/bpm;
+        render_frames(end-deck.clock);assert(tape.bpm==bpm);
+        render_frames(1);assert(deck.playing&&deck.loaded&&deck.stepStart==end&&tape.bpm==78);
+        render_frames(10584000u/78);assert(deck.step==0&&deck.stepStart==end+10584000u/78);
+        song_cue(2);transport(0);assert(deck.cue<0&&deck.queue<0);
+        tape.loop=0;tape.order[tape.count-1].bars=1;song_cue(tape.count-1);transport(1);
+        render_frames(10584000u/78+1);
+        assert(!deck.playing&&deck.pos==0&&deck.scene==tape.order[0].scene);
+    }
+    puts("Cue, scene, project and end-of-song boundaries passed at 45-210 BPM with 60% swing");
+}
 int main(int argc,char **argv){
     (void)argv;factory(&tape,0);mbv_audio_init();
-    check_pitch();check_guard();check_recorder();
+    check_pitch();check_guard();check_recorder();check_launch_clock();
     if(argc>1)return 0;
     for(int repeat=0;repeat<3;repeat++){
         measure(-2);measure(-1);measure(0);measure(1);measure(2);measure(7);

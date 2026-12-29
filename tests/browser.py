@@ -54,5 +54,19 @@ with sync_playwright() as p:
     tab.wait_for_timeout(300)
     assert tab.locator('#start').bounding_box()['y']==tab.locator('#zoom').bounding_box()['y']
     tab.screenshot(path=site.parent/'phone.png')
+    # Save to C, reload the page, then save at the default destination.
+    # C's manifest must change sides while A's remains untouched.
+    tab.locator('[title=SAVE]').click()
+    tab.locator('[title=K2]').press('ArrowRight')
+    tab.locator('[title=K2]').press('ArrowRight')
+    for _ in range(2):tab.locator('[title=SEL]').click()
+    tab.wait_for_function("JSON.parse(localStorage.getItem('mbv1-tapes'))[29]?.[0]===2",timeout=5000)
+    first=tab.evaluate("JSON.parse(localStorage.getItem('mbv1-tapes'))")
+    assert first[2] and first[28] is None
+    tab.reload();tab.locator('#start').click()
+    tab.wait_for_function("document.querySelector('#status').textContent==='running'")
+    for label in ['SAVE','SEL','SEL']:tab.locator(f'[title={label}]').click()
+    tab.wait_for_function("JSON.parse(localStorage.getItem('mbv1-tapes'))[2][4]===1",timeout=5000)
+    assert first[0]==tab.evaluate("JSON.parse(localStorage.getItem('mbv1-tapes'))[0]")
     assert not errors,errors
     browser.close()

@@ -60,6 +60,8 @@ static inline void default_pads(Tape *t){
 typedef char fits_generation[(sizeof(Tape)<=3*3840)?1:-1];
 typedef struct {
     volatile int scene, step, repeat, playing, rec, queue, pos, hold, track, fill, latch, cursor[TRACKS];
+    volatile int cue,loopNext,loadScene,loaded,voicing;
+    volatile Order sounding;
     volatile int countIn, recorded, undo;
     volatile uint32_t film, clock, stepStart, duration, impact[16];
     volatile float meter[TRACKS];
@@ -71,7 +73,10 @@ typedef struct {
 typedef struct { const char *name; uint8_t engine, colour, air, drift, edge; } Patch;
 typedef struct { const char *name; uint8_t kick, snare, skin, wire, tail, dirt; } Kit;
 typedef struct { uint16_t ms; uint8_t lane, level; uint32_t sample; } Cue;
-extern Tape tape;
+// The editor prepares a replacement in the inactive tape. A bar change only
+// exchanges pointers; no flash access or project copies in the callback.
+extern Tape *currentTape,*stagingTape;
+#define tape (*currentTape)
 extern Deck deck;
 static inline Board *board_at(int sc){return (tape.local>>sc&1)?&tape.boards[sc]:&tape.shared;}
 extern const Kit kits[];
@@ -117,6 +122,9 @@ void undo_take(void);
 void play_key(int id,int note,int velocity);
 void skip_film(void);
 void next_order(void);
+void song_cue(int n);
+void loop_scene(void);
+void launch_tape(int scene);
 void scene_jump(int n);
 void arp_clear(void);
 void audition_step(int lane,int pitch,int vel);

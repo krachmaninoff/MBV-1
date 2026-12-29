@@ -1,6 +1,6 @@
 # MBV-1
 
-**krachmaninoff / M-VAVE FM-1 / v1.0.1**
+**krachmaninoff / M-VAVE FM-1 / v1.0.2**
 
 Write a backing track, push a reverse swell through fuzz, then hold a section while you play over it. MBV-1 is a six-track shoegaze groovebox for the M-VAVE FM-1 with 256 sounds, 36 kits, 200 beats and 32 editable songs.
 
@@ -22,7 +22,7 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 
 ## Installation and return
 
-Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download `MBV-1-v1.0.1.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.1.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
+Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.2.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
 
 ## Quick start
 
@@ -31,7 +31,7 @@ Back up the FM-1 and keep a known-good return package. MBV-1 does not import pro
 | ![Pads](docs/screens/pads.png) | ![Six parts](docs/screens/sequence.png) | ![Count](docs/screens/count.png) | ![Take](docs/screens/record.png) |
 | LFO | SEQ | REC from stop | REC while playing |
 
-1. **PLAY** starts the current project. Factory A opens with all six parts. A saved slot A takes priority on boot. To start fresh, stop and choose **SAVE → K1 Blank → SEL twice**. This replaces unsaved edits with an empty one-bar loop.
+1. **PLAY** starts the current project. **SAVE → white 1–4 → SEL twice** opens a saved song. **SAVE → white 5 → SELECT → SEL twice** loads a demo. Loading replaces unsaved edits. To start fresh, stop and choose **SAVE → K1 Blank → SEL twice**.
 2. **LFO** opens the drums. Play the 16 white keys, starting with kick, snare and hat. **SEQ** opens the lanes. Turn SELECT to choose one and tap white keys to toggle steps. Try kick on 1, 5, 9 and 13 and snare on 5 and 13. Tap SEQ again to see the whole band.
 3. **SEQ** from a pitched part opens the band grid and loops this scene. SELECT or black keys 1–6 choose lead, chords, guitar, bass, drone or drums. White keys edit the selected row. SEL mutes it. SEQ switches between overview and detail. **EDIT → SEL** returns to the arrangement.
 4. **REC** captures notes or hits on the selected part. From stop, wait four clicks. During playback, wait for the next bar. Play one pass: recording closes at the part length and the band keeps looping. REC finishes early; PLAY stops. **SEL cancels or undoes** while shown, before you change page, turn a dial or start another take. Use SAVE to keep the result.
@@ -50,7 +50,7 @@ The device renders one 256-frame block ahead (5.8 ms additional latency). The gu
 
 Power on the [browser player](https://krachmaninoff.github.io/MBV-1/) and scroll below the keys. **Listen** auditions one item. **Play all** plays the selected bank once, starting at your selection. **Stop** returns to the working session. The three banks are 32 songs, 256 dry patch auditions and 36 kits playing the same four-bar groove. The listening room pauses the main instrument and runs a separate copy of the synth.
 
-**To edit a demo on the FM-1 or in the player:** stop, press SAVE, turn K1 fully right to Demo, then turn K2 or PRESET to choose a song. SEL twice replaces unsaved edits and starts the arrangement. Each demo runs 12 bars, with eight editable scenes and looping off. HOME cancels before confirmation. Use Save separately to keep a take. [Full demo index](docs/SOUNDS.md#32-original-demos).
+**To edit a demo on the FM-1 or in the player:** press SAVE, tap white 5, turn SELECT to choose a song. SEL twice replaces unsaved edits and starts the arrangement, on the next bar if playing. Each demo runs 12 bars, with eight editable scenes and looping off. To open it again after power-off, stop and save it to a slot. [Full demo index](docs/SOUNDS.md#32-original-demos).
 
 [![The listening room playing Still Tides](docs/listening.png)](docs/listening.png)
 
@@ -70,12 +70,13 @@ Open the locally built `build/MBV-1.html` in Edge or Chrome and choose **Power o
 
 **Black 10 doubles, black 11 undoes.** These shortcuts work on the six-row overview. Double any part of 1–32 steps. All 16 drum lanes, rolls and probabilities copy together; scene-wide macro motion stays in place. If there are hidden events beyond a shortened loop, press 10 again while prompted to replace them. The last black key restores one grid edit, including a pattern replacement. Switching between detail and overview keeps undo; leaving SEQ clears it.
 
-* **SAVE** with transport stopped: K1 chooses Save, Load, Factory, Blank or Demo. K2 picks A–D or a demo. SEL twice confirms; HOME cancels. Only Save writes. Boot reads A. Factory A–D starts a Madchester, Bristol, broken beat or Oxford arrangement. Blank clears the notes and percussion. Browser slots use local storage for this origin; moving the HTML or clearing browser data can make them unavailable.
+* **SAVE** opens the song library. K1 chooses Save, Load, Factory, Blank or Demo. K2, SELECT or PRESET picks the slot or demo. SEL twice confirms; HOME cancels. Load, Factory and Demo can switch on the next bar; SEL cancels a queued switch. Stop before saving or making a blank project. The last saved or loaded slot becomes the startup song. After a live load, press PLAY to stop before powering off. Factory and Demo only become startup songs if saved. With no preference the instrument tries A, then Factory A. Browser slots use local storage for this origin.
 * **SEQ**: each part loops 1–64 sixteenths. OCT changes page. White keys toggle steps. K1 note, K2 gate, K3 part length, K4 global swing. Hold a step while turning K1/K2 to set it. Chords sequences a four-note voicing per trigger. The drum row shows all hits until selected, then shows the current lane. Press SEQ for detail.
 * **Drums**: LFO opens pads. Black keys play softer hits. K1 kit, K2 gain, K3 length, K4 swing. In drum detail, SELECT picks the lane, K1 browses replacement patterns and K2 sets strength. Press SEQ to replace drums and drum locks or SEL to cancel. Patterns 1–128 are 32 grooves with four treatments each: core, dub cut, sticks, blown-out fills. 129–192 add 32 grooves with cut and roll variations. 193–200 are industrial rhythms. PRESET picks one of 36 synthesized kits.
 * **SEL in detail**: white key or SELECT picks a lock step. K1 rolls 1–4, K2 probability 25–100%, K3 chooses a macro, K4 locks it for this step (1–63, zero releases). One drum lane and one macro per step. Drum locks follow the drum loop; macro locks repeat every 64 steps. Press SEL again to exit.
-* **EDIT**: up to 128 cues. SELECT navigates. K1 scene, K2 bars (0 holds), K3 transpose ±12, K4 cue count. White 1–8 assign scenes, 9–14 mute per cue, 15 deletes and 16 duplicates. SEL cues from here, restarting the bar if running. ARP then SEL holds, SEL on band advances at the next bar. The chord display gives scene-level guidance. Tempo 45–210 BPM on SELECT in band.
-* **GLO**: part gain, drum send, USB return, rack mix. SEL mutes. GLO again: boot (1 audible, 2 silent, 3 short, 4 skip), reduced motion, colour stock, loop song. Save to A to retain boot settings. **LFO twice** opens the full-screen film, SELECT changes colour. Macros on band/live/film: Haze, Glide, Bloom, Burn.
+* **EDIT** browses cues. NOW is playing, PICK is the cursor, NEXT is queued. SELECT or white 1–8 picks without triggering; OCT moves eight cues. During playback SEL queues the pick for the next bar. Press SEL on the same pick to cancel, or choose another and press SEL to replace it. Stopped, SEL readies a cue and PLAY starts the pick. Stop clears the queue.
+* **EDIT again** toggles the cue editor without moving the cursor. K1 scene, K2 bars (0 holds), K3 transpose ±12, K4 cue count. White 1–8 assign scenes, 9–14 mute per cue, 15 deletes and 16 duplicates. Changes to the playing cue take effect on a bar boundary. Stop to remove the active cue. ARP then SEL holds, SEL on Band advances at the next bar.
+* **GLO**: part gain, drum send, USB return, rack mix. SEL mutes. GLO again: boot (1 audible, 2 silent, 3 short, 4 skip), reduced motion, colour stock, loop song. Save the project to retain its settings. **LFO twice** opens the full-screen film, SELECT changes colour. Macros on band/live/film: Haze, Glide, Bloom, Burn.
 
 ### Shape a sound
 

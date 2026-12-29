@@ -76,7 +76,7 @@ chapters=[
     (4700,'SEQ    /    OCT−','Step back to the second bar.',[(0,'tap SEQ'),(1550,'tap OCT-')]),
     (9700,'K1  NOTE    /    K2  GATE','Set a pitch and write a longer event.',[(0,'spin K1 7'),(860,'spin K2 5'),(1760,'tapkey w13'),(3200,'tap HOME')])]),
  ('write a song','petals',load(2)+';tap EDIT',[
-    (0,'EDIT    /    SELECT','Choose a cue, then duplicate it.',[(300,'spin SELECT 3'),(1700,'tapkey w15')]),
+    (0,'EDIT    /    SELECT','Choose a cue, then EDIT to change it.',[(300,'spin SELECT 3'),(1100,'tap EDIT'),(1700,'tapkey w15')]),
     (4450,'K2  BARS    /    K3  SHIFT','Give it two bars and transpose it.',[(0,'spin K2 1'),(1000,'spin K3 5'),(2350,'tap SEL')]),
     (9000,'ARP + SEL    /    HOME + SEL','Hold this section. Cue the next by hand.',[(0,'tap ARP;tap SEL'),(3850,'tap HOME;tap SEL')])]),
  ('hands free','negative',load(5),[
@@ -90,7 +90,7 @@ chapters=[
  ('take it home','stomp',load(13)+';tap GLO',[
     (0,'GLO    /    K1  LEVEL','Rebalance the part and drum send.',[(600,'spin K1 -22'),(2100,'spin K2 36')]),
     (4200,'GLO AGAIN    /    K3  INK','Choose a colour and set song looping.',[(0,'tap GLO'),(600,'spin K3 1'),(1950,'spin K4 1')]),
-    (8950,'STOP    /    SAVE    /    SEL ×2','Only Save writes a slot. Boot recalls A.',[(0,'tap PLAY;tap SAVE'),(1100,'spin K2 1'),(2000,'tap SEL'),(3550,'tap SEL')])]),
+    (8950,'STOP    /    SAVE    /    SEL ×2','Boot recalls the saved slot.',[(0,'tap PLAY;tap SAVE'),(1100,'spin K2 1'),(2000,'tap SEL'),(3550,'tap SEL')])]),
   ('afterimage','wash',load(32)+';tap LFO;tap LFO',[
     (0,'LFO TWICE    /    SELECT','Watch the film react to the band.',[(2400,'spin SELECT 1')]),
     (5100,'K3  BLOOM    /    K4  BURN','Turn the last chord into a wall.',[(0,'spin K3 36'),(1100,'spin K4 21'),(3000,'spin SELECT 2')]),

@@ -62,9 +62,9 @@ def sheet():
         ('SEL','Context button: see the right column below.'),
         ('ENV','Voice. Tap again for bands, then instrument types.'),
         ('LFO','16 drum pads. Tap again for the film.'),
-        ('EDIT','Song timeline. Turn SELECT to browse cues.'),
+        ('EDIT','Browse cues. Press again to edit your pick.'),
         ('GLO','Mixer. Tap again for system and DSP readings.'),
-        ('SAVE','Tapes: save, load, factory, blank or demo.'),
+        ('SAVE','White 1–4 load slots. White 5 browses demos.'),
         ('ARP','Hold keys to arpeggiate. Tap again to leave.'),
         ('SEQ','Loop scene. Toggle band grid / part detail.'),
         ('BOTH OCT','Panic: stop, clear tails and mute USB input.')])
@@ -77,7 +77,7 @@ def sheet():
           ('Drums: channel','Level','Tone','Pan','Send','Mute kit'),('Steps','Note / beat','Gate / hit','Length','Swing','Locks / cancel beat'),
           ('Step lock','Roll','Odds','Macro','Depth','Back to steps'),('Rack','Wet','Move','Rise','Mix','Bypass effect'),
           ('Space','Rate','Chop','Time','Regen','—'),('Arp','Direction','Rate','Gate','Octaves','Hold / resume cue'),
-          ('Song','Scene','Bars','Shift','Cue count','Cue from here'),('Mixer','Part level','Drum FX','USB in','Mix','Mute part'),
+          ('Song: EDIT twice','Scene','Bars','Shift','Cue count','Queue / cancel'),('Mixer','Part level','Drum FX','USB in','Mix','Mute part'),
           ('System','Boot','Still','Colour','Loop','—'),('Tapes','Action','Slot / demo','—','—','Confirm twice')]
     for i,row in enumerate([('MODE','K1','K2','K3','K4','SEL BUTTON')]+rows):
         y=488+i*13.9
@@ -91,7 +91,7 @@ def sheet():
         'PLAY starts the band. Stop, SAVE → K1 Blank → SEL twice replaces edits with an empty loop.',
         'LFO for pads or ALGO for a part. REC counts four beats, or waits for the next bar if playing.',
         'Play one pass. It loops automatically. REC ends early; SEL undoes while shown.',
-        'Stop, SAVE → K2 slot → SEL twice to keep it. A loads at boot. K1 Demo browses songs.']),
+        'Stop, SAVE → K2 slot → SEL twice. Boot recalls the last saved or loaded slot.']),
         ('live','02   Play along',[
         'From Band press HOME. White 1–8 cue scenes A–H at the next bar.',
         '9–14 mute parts; 15 copies a scene and 16 pastes. SEL toggles the fill.',
@@ -118,14 +118,14 @@ def sheet():
         'White 15 forks a local board or discards it. White 16 resets order and split.',
         'PRESET: 40, 42, 45, 46, 47, 49, Focus, Strings. FX again edits pulse and echo.']),
         ('song','07   Arrange the set',[
-        'EDIT: SELECT cue, white 1–8 scene, 9–14 mute for this cue only.',
-        '15 cuts, 16 duplicates. K2 sets bars (0 holds); K3 transposes in semitones.',
-        'K4 sets up to 128 cues. SEL starts here if running. Otherwise press PLAY.',
-        'MIDI: channels 1–5 voices, 10 drums. CC64 hold, 65 next, 16–19 macros.']),
+        'EDIT: SELECT or white 1–8 browses. OCT pages. PLAY starts the pick if stopped.',
+        'SEL queues for the next bar. Same pick cancels. EDIT again edits that cue.',
+        'In edit: white 1–8 scene, 9–14 mute, 15 cut, 16 duplicate. K2 bars (0 holds).',
+        'SAVE → white 1–4 for slots or 5 for demos. SELECT, SEL twice. Replaces unsaved edits.']),
         ('system','08   Set up the stage',[
         'GLO: K3 brings in USB audio. Disable host monitoring first. K4 blends FX.',
         'GLO again: boot 1 sound, 2 silent, 3 short, 4 skip. K2 reduces motion.',
-        'K3 chooses film stock. K4 loops the song. Save to A for next power-on.',
+        'K3 chooses film stock. K4 loops the song. Stop after a live load to remember its slot.',
         'DSP marks heavy load. If sound runs away, press both OCT buttons together.'])]
     for i,(name,title,lines) in enumerate(lessons):
         top=101+i*86.5

@@ -6,7 +6,8 @@
 #include "rack.h"
 #include "courses.h"
 
-Tape tape;
+static Tape projects[2];
+Tape *currentTape=projects,*stagingTape=projects+1;
 Deck deck;
 typedef struct {
     int key,track,left,bandIndex,patch;
@@ -232,11 +233,41 @@ static Pair ident(uint32_t pos,float white){
     return (Pair){drum+.081f*early,drum+.081f*late};
 }
 void skip_film(void){deck.film=FILM_END;}
-void scene_jump(int n){
-    tape.song=0;
-    if(deck.playing)deck.queue=n;else{deck.scene=n;deck.queue=-1;}
+static void cancel_jump(void){deck.queue=deck.cue=-1;deck.loopNext=0;}
+static void enter_cue(int n){
+    tape.song=1;deck.pos=n;deck.scene=tape.order[n].scene;
+    deck.sounding=tape.order[n];deck.voicing=tape.reel[deck.scene].shape;deck.repeat=deck.hold=0;
 }
-void next_order(void){deck.hold=0;deck.repeat=255;}
+void song_cue(int n){
+    if(n<0||n>=tape.count||deck.rec||deck.loadScene>=0)return;
+    int cancel=deck.cue==n;cancel_jump();
+    if(!deck.playing)enter_cue(n);
+    else if(!cancel)deck.cue=n;
+}
+void scene_jump(int n){
+    if(deck.rec||deck.loadScene>=0)return;
+    int cancel=deck.queue==n;cancel_jump();
+    if(!deck.playing){tape.song=0;deck.scene=n;deck.hold=deck.repeat=0;}
+    else if(!cancel)deck.queue=n;
+}
+void loop_scene(void){
+    cancel_jump();
+    if(deck.playing&&tape.song)deck.loopNext=1;
+    else{tape.song=0;deck.hold=deck.repeat=0;}
+}
+void next_order(void){
+    if(!tape.song||deck.rec||deck.loopNext||deck.loadScene>=0)return;
+    int n=(deck.pos+1)%tape.count;
+    if(deck.cue!=n)song_cue(n);
+}
+void launch_tape(int scene){
+    Tape *old=currentTape;currentTape=stagingTape;stagingTape=old;
+    cancel_jump();deck.scene=scene;deck.pos=deck.repeat=deck.hold=deck.fill=deck.undo=deck.latch=0;
+    deck.sounding=tape.order[0];deck.voicing=tape.reel[scene].shape;deck.loadScene=-1;
+    amp.rolls=amp.motion=amp.barstep=amp.carry=0;
+    for(int k=0;k<POLY;k++)amp.v[k].target=0;
+    for(int k=0;k<16;k++)if(amp.d[k].env>.00014f)amp.d[k].decay=.985f;
+}
 void audition_step(int lane,int pitch,int vel){
     if(deck.track==DRUMS)strike(lane,vel);
     else note(deck.track,-3,pitch,.68f,0)->timed=6800;
@@ -300,7 +331,7 @@ void record_toggle(void){
     if(tr==DRUMS)__builtin_memcpy(take.before.pads,s->hit,sizeof s->hit);
     else __builtin_memcpy(take.before.notes,s->seq[tr],sizeof take.before.notes);
     take.skip=0;take.held=-1;take.lead=stopped?16:0;
-    deck.queue=-1;deck.fill=deck.undo=deck.recorded=0;
+    cancel_jump();deck.fill=deck.undo=deck.recorded=0;
     if(deck.latch){
         deck.latch=0;
         for(int i=0;i<POLY;i++)if(amp.v[i].key>=0&&amp.v[i].key<27)amp.v[i].target=0;
@@ -333,11 +364,12 @@ static void arpeggiate(void){
 }
 void transport(int on){
     finish_take();take.skip=0;
-    deck.playing=on;deck.queue=-1;deck.repeat=0;deck.step=0;
+    cancel_jump();deck.loadScene=-1;deck.playing=on;deck.repeat=0;deck.step=0;
+    for(int i=0;i<TRACKS;i++)deck.cursor[i]=0;
     amp.remaining=amp.carry=amp.barstep=amp.started=0;
     if(on){amp.gate=0;amp.arpWait=amp.arpCount=amp.arpCarry=0;}
     amp.motion=amp.rolls=0;amp.chance=0x1991;
-    if(tape.song)deck.scene=tape.order[deck.pos].scene;
+    if(tape.song){deck.sounding=tape.order[deck.pos];deck.scene=deck.sounding.scene;deck.voicing=tape.reel[deck.scene].shape;}
     if(!on){deck.rec=deck.latch=deck.fill=deck.hold=0;arp_clear();for(int i=0;i<POLY;i++)amp.v[i].target=0;}
 }
 void play_key(int id,int pitch,int vel){
@@ -350,8 +382,29 @@ void play_key(int id,int pitch,int vel){
     else note(deck.track,id,pitch,vel/127.f,0);
     capture(id,pitch,vel);
 }
+// A single owner for all downbeat transitions. Don't restart the clock or
+// retrigger live keys when changing cues. Release only old sequenced notes.
+static void boundary(void){
+    if(deck.loadScene>=0){launch_tape(deck.loadScene);deck.loaded=1;return;}
+    if(deck.loopNext){tape.song=0;deck.loopNext=deck.hold=deck.repeat=0;return;}
+    if(deck.queue>=0){
+        tape.song=0;deck.scene=deck.queue;deck.queue=-1;deck.hold=deck.repeat=0;
+    }else if(deck.cue>=0){
+        enter_cue(deck.cue);deck.cue=-1;
+    }else if(tape.song){
+        Order o=tape.order[deck.pos];
+        if(o.scene!=deck.scene)enter_cue(deck.pos);
+        else if(!deck.hold&&o.bars&&++deck.repeat>=o.bars){
+            if(deck.pos+1>=tape.count&&!tape.loop){deck.pos=0;transport(0);return;}
+            enter_cue((deck.pos+1)%tape.count);
+        }else{deck.sounding=o;deck.voicing=tape.reel[deck.scene].shape;return;}
+    }else return;
+    amp.barstep=0;
+    for(int k=0;k<POLY;k++)if(amp.v[k].key==-1)amp.v[k].target=0;
+}
 static void tick(void){
     int i=take.lead?16-take.lead:amp.barstep%16;
+    if(!i&&amp.started&&!deck.rec){boundary();if(!deck.playing)return;}
     int swing=i%2?-tape.swing:tape.swing;
     uint32_t n=661500u*(200+swing)+amp.carry,den=200*tape.bpm;
     amp.remaining=n/den;amp.carry=n%den;
@@ -371,29 +424,19 @@ static void tick(void){
             deck.recorded++;finish_take();
         }else deck.recorded++;
     }
-    if(i==0&&amp.started){
-        if(deck.queue>=0){deck.scene=deck.queue;deck.queue=-1;amp.barstep=0;}
-        else if(tape.song&&!deck.hold){
-            int bars=tape.order[deck.pos].bars;
-            if(deck.repeat==255||(bars&&++deck.repeat>=bars)){
-                if(deck.pos+1>=tape.count&&!tape.loop){transport(0);deck.pos=0;return;}
-                deck.pos=(deck.pos+1)%tape.count;deck.repeat=0;
-                deck.scene=tape.order[deck.pos].scene;amp.barstep=0;
-            }
-        }
-    }
     amp.started=1;
-    Scene *s=&tape.reel[deck.scene];Order o=tape.order[deck.pos];
+    Scene *s=&tape.reel[deck.scene];Order o=deck.sounding;
     int mute=s->mute|(tape.song?o.mute:0);
     for(int j=0;j<TRACKS;j++)deck.cursor[j]=amp.barstep%s->length[j];
     for(int j=0;j<POLY;j++){
         String *v=&amp.v[j]; if(v->left>0&&!--v->left)v->target=0;
     }
+    int shape=tape.song?deck.voicing:s->shape;
     for(int j=0;j<PARTS;j++)if(!(mute>>j&1)){
         if(take.skip&&take.track==j)continue;
         Event ev=s->seq[j][deck.cursor[j]];
         if(!ev.note)continue;
-        for(int k=0;k<(j==1?4:1);k++)note(j,-1,ev.note+(tape.song?o.shift:0)+harmony[s->shape][k],j==1?.44f:.82f,ev.len?ev.len:1);
+        for(int k=0;k<(j==1?4:1);k++)note(j,-1,ev.note+(tape.song?o.shift:0)+harmony[shape][k],j==1?.44f:.82f,ev.len?ev.len:1);
     }
     int cursor=deck.cursor[DRUMS];
     unsigned lock=s->locks[cursor];
@@ -768,7 +811,7 @@ void mbv_audio_init(void){
     __builtin_memset(&lines,0,sizeof lines);
     __builtin_memset(&logo,0,sizeof logo);
 #endif
-    amp.rng=1991;deck.queue=-1;deck.film=FILM_END;
+    amp.rng=1991;cancel_jump();deck.loadScene=-1;deck.sounding=tape.order[0];deck.film=FILM_END;
     for(unsigned i=0;i<POLY;i++)amp.slots[i]=i;
     for(int i=0;i<1024;i++)sine[i]=fm_sin_turns(i*(1.f/1024));
     deck.arpPitch=-1;deck.arpRate=1;deck.arpSpan=1;deck.arpGate=68;

@@ -6,6 +6,16 @@ typedef struct { uint32_t version,side,stamp; } Directory;
 // names a complete committed generation, never a guess at the other side.
 typedef struct { Directory dir; uint32_t scene; } Reference;
 typedef struct { Reference current,previous; } Catalogue;
+// Small, independent A/B record. Older installations have no preference.
+static int startup_slot(void){
+    uint32_t word;
+    if(plat_store_load(OBJ_START,&word,sizeof word)!=sizeof word||(word&~3u)!=0x4d425300u)return 0;
+    return word&3;
+}
+static int remember_slot(int slot){
+    uint32_t word=0x4d425300u+(unsigned)slot;
+    return plat_store_save(OBJ_START,&word,sizeof word)==0;
+}
 static uint32_t tape_stamp(const Tape *t,unsigned bytes){
     const uint8_t *p=(const uint8_t*)t;
     uint32_t stamp=0;

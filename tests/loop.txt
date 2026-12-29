@@ -87,6 +87,9 @@ wait 4500
 wavstop
 tap EDIT
 tap SEL
+expect queued 0
+expect song 0
+wait 200
 expect song 1
 tap REC
 expect rec 1

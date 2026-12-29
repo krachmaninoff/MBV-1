@@ -10,6 +10,7 @@ out.mkdir(exist_ok=True,parents=True)
 def run(name):
     subprocess.run([host,name,out],executable=host,check=True)
 run('tests/rehearsal.txt')
+run('tests/cues.txt')
 assert (out/'title.png').read_bytes()==(out/'hold.png').read_bytes()
 assert (out/'ready.png').read_bytes()!=(out/'hold.png').read_bytes()
 sheet=Image.new('RGB',(960,960),'#11051d')
@@ -47,6 +48,17 @@ for name in ['repeat.wav','pitched.wav']:
     # Two distinct second passes with hands off the panel at 120 BPM.
     for i in [0,176400]:assert max(map(abs,replay[i:i+176400]))>250
 assert max(map(abs,analyze('undone.wav')))<30
+
+# Compare real stereo output. An audition or clock reset before the requested
+# downbeat changes the prefix; a dropped launch leaves the suffix identical.
+def cue_audio(label,commit):
+    script=out/(label+'.txt')
+    script.write_text('spin SELECT 10\nwait 500\nwav '+label+'.wav\ntap PLAY\nwait 500\ntap EDIT\nspin SELECT 3\n'+
+                      ('tap SEL' if commit else 'wait 80')+'\nwait 1900\nwavstop\n')
+    run(script);return analyze(label+'.wav')
+straight=cue_audio('straight',False);jump=cue_audio('jump',True)
+assert straight[:175000]==jump[:175000], 'cue disturbed the playing bar'
+assert straight[178000:]!=jump[178000:], 'cue failed to launch'
 run('tests/variations.txt')
 loop=analyze('variation.wav')
 # Only drums are audible here. Both copies and the wrap must hit on time

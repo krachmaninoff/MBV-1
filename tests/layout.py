@@ -14,7 +14,10 @@ cases=['spin SELECT -90','tap HOME','tap PLAY\ntap SEQ','tap EDIT','tap ARP\ntap
        'tap GLO','tap PLAY\ntap SAVE','tap HOME\nspin SELECT 200',
        'tap ENV\nspin SELECT 1','spin ALGO 5\nspin PRESET 30\ntapkey w1',
        'tap ENV\nspin K1 7','tap ENV\nspin K4 50',
-       'tap LFO\nexpect page 14','tap REC\nexpect rec 1','wait 720','tap PLAY\ntap SEQ\nexpect detail 1']
+       'tap LFO\nexpect page 14','tap REC\nexpect rec 1','wait 720','tap PLAY\ntap SEQ\nexpect detail 1',
+       'tap EDIT\ntap EDIT\nspin K4 128\nspin SELECT 128\nexpect editing 1',
+       'tap EDIT\ntap PLAY\nspin SELECT -1\ntap SEL\nspin SELECT -1',
+       'tap SAVE\ntapkey w1','tapkey w4\nspin SELECT 31\ntap SEL']
 script.write_text(''.join(f'{action}\nwait 380\nshot page{i}.png\n' for i,action in enumerate(cases)))
 subprocess.run([host,script,out],executable=host,check=True)
 sheet=Image.new('RGB',(960,240*((len(cases)+3)//4)))

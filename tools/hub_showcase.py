@@ -36,7 +36,7 @@ def setup():
 def automation():
     # Non-blocking presses leave the MIDI clock free between press/release.
     moves=[(1,'LFO'),(2,'GLO'),(2.2,'spin ALGO -2'),(3.2,'spin ALGO -2'),
-           (9.84,'HOME'),(9.9,'spin ALGO -5'),(10,'ENV'),
+           (9.84,'HOME'),(9.9,'spin ALGO -5'),(11,'ENV'),
            (12,'HOME'),(12.06,'spin ALGO 2'),(12.1,'ENV'),(12.17,'spin SELECT 1'),
            (12.52,'spin K3 14'),(12.74,'spin K4 8'),(13,'FX'),(13.4,'spin K1 23'),
            (14,'spin K2 1'),(14.88,'spin K2 -1'),(15,'OCT+'),(15.09,'OCT+'),(15.18,'OCT+'),
@@ -98,8 +98,8 @@ def capture(tmp):
     keys=[(i*38,f'key {k} down') for i,k in enumerate([0,7,12,16])]
     keys+=[(ms(.89)+i*4,f'key {k} up') for i,k in enumerate([0,7,12,16])]
     keys+=[(ms(.5),'spin K1 2'),(ms(.95),'tap HOME'),(ms(1),'tap HOME'),(ms(1.17),'tapkey w3'),
-           (ms(1.66),'tap SEL'),(ms(2),'tap EDIT'),(ms(2.2),'spin SELECT 2'),(ms(2.42),'tapkey w15'),
-           (ms(2.64),'spin K3 5'),(ms(2.94),'tap PLAY'),(ms(3),'tap SAVE'),(ms(3.08),'spin K1 4'),
+           (ms(1.66),'tap SEL'),(ms(2),'tap EDIT'),(ms(2.2),'spin SELECT 2'),(ms(2.42),'tap SEL'),
+           (ms(2.64),'spin SELECT 1'),(ms(2.94),'tap PLAY'),(ms(3),'tap SAVE'),(ms(3.08),'spin K1 4'),
            (ms(3.39),'spin K2 1'),(ms(3.66),'spin K2 6')]
     run(tmp,'arrange',insert(17,21,clips,keys)+['expect page 9','expect valid 1'])
     with wave.open(str(tmp/'performance.wav')) as f:
@@ -119,7 +119,8 @@ CUTS=[(0,'offset','mbv-1','M-VAVE FM-1','Shoegaze groovebox'),
       (7,'stomp','step locks','SEL   +   K1 / K2','Set rolls and probability.'),
       (8,'petals','six tracks','SEQ   /   BLACK 10','Double the bass line.'),
       (9,'petals','variation','K2   /   BLACK 11','Edit the copy. Undo with one tap.'),
-      (10,'wash','twin guitars','ENV','256 patches  /  32 band families'),
+      (10,'wash','chord view','HOME','Follow the current and next chords.'),
+      (11,'wash','twin guitars','ENV','256 patches  /  32 band families'),
       (12,'offset','pick & wire','ENV   +   SELECT','Shape drift and attack.'),
       (13,'stomp','pedalboard','FX   +   K1','Six pedals. Bring up Reverse.'),
       (14,'stomp','fuzz first','K2','Move Reverse behind Fuzz.'),
@@ -127,7 +128,7 @@ CUTS=[(0,'offset','mbv-1','M-VAVE FM-1','Shoegaze groovebox'),
       (16,'wash','soft focus','FX   +   PRESET','One of eight stereo spaces.'),
       (17,'petals','arpeggio','ARP   +   K1','Hold keys. Change direction.'),
       (18,'negative','live scenes','HOME','Cue the next scene on the bar.'),
-      (19,'negative','song mode','EDIT','Duplicate a cue. Shift its key.'),
+      (19,'negative','song mode','EDIT   +   SEL','Queue a cue on the next bar.'),
       (20,'petals','32 demos','SAVE   +   K1','Every arrangement is editable.'),
       (21,'wash','mbv-1','M-VAVE FM-1','by krachmaninoff')]
 

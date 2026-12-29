@@ -28,6 +28,8 @@ svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.55;point
   <output id="now">Power on to browse the demo library.</output>
 </section>
 <details><summary>PLAY band · LFO drums · SEQ steps · REC loop</summary>
+<p><b>Change songs:</b> SAVE → white 1–4 selects a saved slot. For a demo, SAVE → white 5 → SELECT. SEL twice replaces unsaved edits, on the next bar if playing. SEL cancels a queued switch. Stop before powering off to remember the last loaded slot. Save a demo to a slot to keep it.</p>
+<p><b>EDIT:</b> SELECT or white 1–8 browses cues. SEL queues the pick for the next bar; the same pick cancels it. When stopped, PLAY starts the pick. EDIT again changes the selected cue without moving the cursor.</p>
 <p><b>PLAY</b> starts the band. <b>LFO</b> opens 16 drum pads on the white keys. PRESET picks a kit. LFO again opens the film. To start empty, stop and use SAVE → K1 Blank → SEL twice. This replaces unsaved edits.</p>
 <p><b>REC</b> records the selected part. Wait four clicks when stopped, or until the next bar during playback. Play a phrase. One pass loops automatically. REC finishes early, PLAY stops, SEL undoes while shown. Change part with ALGO.</p>
 <p><b>SEQ</b> loops the scene. SELECT picks a band row, white keys toggle steps, SEL mutes. Hold an existing step to inspect it. K1 changes pitch, K2 gate or hit strength, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. On drums you start in detail: SELECT picks a lane, K1 browses beats, SEQ applies, SEL cancels. SEL in detail opens locks.</p>
@@ -118,7 +120,7 @@ $('#start').onclick=async function(){
       const url='data:text/javascript;charset=utf-8,'+encodeURIComponent($('#processor').textContent);
       await audio.audioWorklet.addModule(url);
       let tapes=[];
-      try{const saved=JSON.parse(localStorage.getItem('mbv1-tapes'));if(Array.isArray(saved))tapes=saved.slice(0,28)}catch{}
+      try{const saved=JSON.parse(localStorage.getItem('mbv1-tapes'));if(Array.isArray(saved))tapes=saved.slice(0,30)}catch{}
       const node=new AudioWorkletNode(audio,'mbv-1',{outputChannelCount:[2],processorOptions:{module,tapes}});
       node.onprocessorerror=()=>statusLine.textContent='Audio failed — reload';port=node.port;port.onmessage=screen;node.connect(audio.destination);
     }else if(audio.state==='running')await audio.suspend();else await audio.resume();

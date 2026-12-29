@@ -13,7 +13,7 @@ class Band extends AudioWorkletProcessor {
     this.preview=makeBoard();
     const w=makeBoard();
     this.mem=new Uint8Array(w.memory.buffer);
-    tapes.forEach((s,i)=>{if(s&&s.length<=w.web_store_max()){
+    tapes.forEach((s,i)=>{if(i!==28&&s&&s.length<=w.web_store_max()){
       this.mem.set(s,w.web_store(i));w.web_store_set_len(i,s.length);
     }});
     w.web_boot();this.volume=1300;w.web_master(this.volume);
@@ -47,7 +47,14 @@ class Band extends AudioWorkletProcessor {
         if(!tempo){this.restore(false);return}
         this.tail=44100;this.age=0;this.port.postMessage({audition:'playing',tempo});return;
       }
-      if(this.w===this.live)this.pending.push(data);
+      if(this.w===this.live){
+        // Combine consecutive detents, never across button edges or direction
+        // changes: a fast scroll must not hold SEL behind a long dial queue.
+        const last=this.pending[this.pending.length-1];
+        if(op==='dial'&&last&&last[0]===op&&last[1]===n&&last[2]*d>0)
+          last[2]=Math.max(-256,Math.min(256,last[2]+d));
+        else this.pending.push(data);
+      }
     };
   }
   bind(w){
@@ -86,7 +93,8 @@ class Band extends AudioWorkletProcessor {
     }else if(this.saves!==w.web_store_writes()){
       this.saves=w.web_store_writes();
       const tapes=[];
-      for(let i=0;i<28;i++)if(w.web_store_len(i)>0){const p=w.web_store(i);tapes[i]=this.mem.slice(p,p+w.web_store_len(i))}
+      // Object 28 is device calibration. Object 29 remembers the boot slot.
+      for(let i=0;i<30;i++)if(i!==28&&w.web_store_len(i)>0){const p=w.web_store(i);tapes[i]=this.mem.slice(p,p+w.web_store_len(i))}
       this.port.postMessage({tapes});
     }
     return true;

@@ -1,0 +1,170 @@
+spin SELECT 10
+tap PLAY
+wait 480
+tap EDIT
+spin SELECT 3
+expect browse 3
+tap EDIT
+expect editing 1
+expect browse 3
+spin K3 5
+tap EDIT
+expect editing 0
+expect browse 3
+tap SEL
+expect queued 3
+expect position 0
+expect activeShift 0
+tap SEL
+expect queued -1
+tapkey w4
+expect browse 4
+tap SEL
+tapkey w3
+tap SEL
+expect queued 3
+expect position 0
+tap HOME
+tap EDIT
+expect browse 3
+expect position 0
+wait 600
+expect position 3
+expect scene 3
+expect activeShift 5
+expect queued -1
+tap HOME
+tap HOME
+tapkey w5
+expect song 1
+expect activeShift 5
+expect liveQueue 5
+tapkey w5
+expect liveQueue -1
+tap EDIT
+tapkey w7
+tap SEL
+tap EDIT
+tapkey w1
+expect queued 7
+tapkey w15
+expect cueCount 13
+expect queued 7
+tap PLAY
+expect queued -1
+expect playing 0
+tap EDIT
+expect browse 8
+tap OCT-
+tapkey w6
+tap PLAY
+expect position 6
+tap EDIT
+spin SELECT -6
+tapkey w15
+expect position 7
+tapkey w14
+expect position 6
+tap EDIT
+tapkey w5
+tap SEL
+tap EDIT
+tapkey w14
+expect queued -1
+expect position 5
+tap PLAY
+tap HOME
+tap SAVE
+tap SEL
+tap SEL
+expect bootSlot 0
+spin SELECT -20
+tap SAVE
+spin K2 1
+tap SEL
+tap SEL
+expect bootSlot 1
+reboot
+expect bpm 100
+expect project 1
+tap SAVE
+tapkey w0
+tap SEL
+tap SEL
+expect bpm 120
+expect project 0
+expect bootSlot 0
+tap PLAY
+tap SAVE
+tapkey w1
+tap SEL
+tap SEL
+expect switching 1
+expect bpm 120
+tap SEL
+expect switching 0
+expect bpm 120
+tap SAVE
+tapkey w1
+tap SEL
+tap SEL
+wait 450
+expect switching 1
+expect bpm 120
+wait 850
+expect switching 0
+expect playing 1
+expect project 1
+expect bpm 100
+expect bootSlot 0
+tap PLAY
+expect bootSlot 1
+reboot
+expect project 1
+expect bpm 100
+tap SAVE
+tapkey w0
+tap SEL
+tap SEL
+expect bootSlot 0
+flash_fail 1
+tap SAVE
+tapkey w1
+tap SEL
+tap SEL
+expect project 1
+expect bootSlot 0
+flash_fail 0
+reboot
+expect project 0
+tap SAVE
+tapkey w1
+tap SEL
+tap SEL
+expect bootSlot 1
+tap SAVE
+tapkey w3
+tap SEL
+tap SEL
+expect project 1
+expect bootSlot 1
+tapkey w4
+spin SELECT 31
+tap SEL
+tap SEL
+expect playing 1
+expect bpm 89
+tap SAVE
+tapkey w4
+spin SELECT -31
+tap SEL
+tap SEL
+expect bpm 89
+wait 2450
+expect bpm 124
+expect playing 1
+tap PLAY
+reboot
+expect bpm 100
+expect bootSlot 1
+expect valid 1

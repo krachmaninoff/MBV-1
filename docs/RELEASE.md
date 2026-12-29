@@ -1,6 +1,10 @@
 # MBV-1 / maker handoff
 
-**Candidate:** `v1.0.1` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+**Candidate:** `v1.0.2` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+
+## 1.0.2 test evidence
+
+The maker confirmed operation of the preceding v1.0.2 candidate and distribution review. The final candidate adjusts the spacing of the chord pair on Home. Confirm installation from stock V15 and custom firmware, a return install and save/reload after a cold boot on the final package. Object 29 stores the boot slot separately from panel calibration at 28.
 
 ## 1.0.1 test evidence
 

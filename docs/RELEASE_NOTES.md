@@ -1,4 +1,10 @@
-# MBV-1 v1.0.1
+# MBV-1 v1.0.2
+
+**Follow the chords on Home.** The scene letter sits apart from the current and upcoming chords. The four button labels below the artwork take you to drums, the band grid, cues and songs.
+
+**Cue without restarting the bar.** EDIT opens a cue browser. SELECT moves the pick and SEL queues it on the next downbeat. Press SEL again on the same pick to cancel. EDIT toggles the cue editor without losing the selection. The screen separates NOW, PICK and NEXT.
+
+**Switch songs.** SAVE → white 1–4 for saved projects or white 5 for demos. SELECT browses and SEL twice confirms. During playback the new song starts on the next bar. Stop after a live load to remember the slot for the next power-on. Unsaved edits are replaced when the switch takes effect.
 
 **Turn one bar into two.** On the six-row SEQ grid, press the second-last black key to double the selected part. The editor jumps to the copy so you can change the ending. The last black key undoes one grid edit. Drum copies include all lanes, rolls and probabilities.
 
@@ -13,7 +19,7 @@ A six-track shoegaze groovebox for the **M-VAVE FM-1**, by krachmaninoff. Try [t
 * **Play:** 256 patches, six instrument banks and 32 band families. ENV twice opens the sleeves; a third press selects by instrument.
 * **Write:** LFO opens drum pads. SEQ switches between the six-part grid and individual parts. REC takes one pass and loops it; SEL undoes while shown. 36 kits, 200 beats, 64 steps per part, eight scenes and up to 128 cues per song.
 * **Perform:** six movable pedals, parallel paths, reverse reverb, Bloom, Focus and Strings. USB audio return and MIDI foot cues.
-* **Start with a song:** stop, press SAVE, turn K1 to Demo and choose a song with K2. SEL twice replaces working edits and begins playback. Only Save writes a slot.
+* **Start with a song:** press SAVE, tap white 5 and choose a demo with SELECT. SEL twice replaces working edits and starts the demo. Save it to a slot to keep your changes.
 
 ![Instrument bank](https://krachmaninoff.github.io/MBV-1/screens/guitar.png) ![Arpeggiator](https://krachmaninoff.github.io/MBV-1/screens/arp.png) ![Song editor](https://krachmaninoff.github.io/MBV-1/screens/song.png)
 

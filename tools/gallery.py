@@ -26,7 +26,7 @@ shots={
     'voice':'tap ENV;spin SELECT 1;spin K3 21;spin K4 17;key 9 down;wait 390',
     'snare':'spin ALGO 5;tap ENV;tapkey w1;tap ENV;spin K1 7;spin K2 16;wait 560;tapkey w1;wait 25',
     'mixer':'tap PLAY;wait 5550;tap GLO;spin ALGO 3;wait 810',
-    'song':'tap PLAY;tap EDIT;spin SELECT 4;tapkey w15;spin K3 5;tapkey w10;wait 540',
+    'song':'tap PLAY;tap EDIT;spin SELECT 4;tap SEL;spin SELECT 1;wait 540',
     'tapes':'tap SAVE;spin K1 4;spin K2 7;wait 800',
     'system':'tap GLO;tap GLO;wait 620',
     'film':'tap PLAY;tap LFO;tap LFO;spin SELECT 1;wait 11500',

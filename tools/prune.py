@@ -27,6 +27,7 @@ collect('build','mbv1-test.*','plates.png','thumbnail.png','boot-review.png','wa
 collect('build/check','p[0-9][0-9][0-9].wav','stress.wav','stress.txt','mute.wav','silent.wav','panic.wav','impulse.wav','fuzz-first.wav','series.wav','parallel.wav','snare.wav','room?.wav')
 collect('build/check','band.wav','count.wav','repeat.wav','pitched.wav','undone.wav','two.bin','damaged.bin','repaired.bin','flash-test.txt')
 collect('build/check','baseline.txt','oldgrid.png','oldrec.png','oldkit.wav','ride_stats.py')
+collect('build/check','straight.wav','straight.txt','jump.wav','jump.txt')
 for d in ['build/walkthrough','build/private/walkthrough']:
     if (Path(d)/'MBV-1.mp4').is_file():collect(d,'[0-9][0-9].mp4','[0-9][0-9].png','meta.txt','list.txt','review.jpg')
 if args.final:

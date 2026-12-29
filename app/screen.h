@@ -203,6 +203,24 @@ static int chord_at(int x,int y,const Scene *s,int shift,int color){
     int a=cv_text(x,y,BIG,notes[r%12],color);
     return cv_text(a+1,y+4,BOLD,chordName[s->shape],color);
 }
+static void chord_pair(const Scene *from,int shift,const Scene *to,int nextShift){
+    // Keep the scene letter separate. Centre the entire progression using
+    // visible ink, including accidentals and the smaller chord suffixes.
+    const Scene *chords[]={from,to};int offsets[]={shift,nextShift};
+    int left[2],width[2];
+    for(int i=0;i<2;i++){
+        const char *root=notes[(chords[i]->root+offsets[i])%12];
+        left[i]=ink_bounds(BIG,root).left;
+        width[i]=text_w(BIG,root)+1+ink_bounds(BOLD,chordName[chords[i]->shape]).right-left[i];
+    }
+    Bounds join=ink_bounds(SMALL,"to");
+    int gap=13,span=join.right-join.left;
+    int x=(44+RIGHT-width[0]-width[1]-span-2*gap)/2;
+    chord_at(x-left[0],133,from,shift,MILK);
+    x+=width[0]+gap;
+    row_label(x,148,-1,SMALL,"to",PETAL);
+    chord_at(x+span+gap-left[1],133,to,nextShift,ICE);
+}
 static void strip(float dt,const char *a,const char *b,const char *c,const char *d,int x,int y,int z,int w){
     const char *names[]={a,b,c,d};int values[]={x,y,z,w};
     cv_rect(0,184,240,56,INK);
@@ -413,6 +431,80 @@ static void pedalboard(float dt,int sc){
     if(desk.page==RACK)strip(dt,"wet","move","rise","mix",b->wet[sel],desk.fx+1,tape.reverse,tape.mix);
     else strip(dt,"rate","chop","time","regen",tape.rate+1,tape.gate,tape.echo+1,tape.regen);
 }
+static void band_shortcuts(void){
+    static const char *const keys[]={"LFO","SEQ","EDIT","SAVE"};
+    static const char *const actions[]={"drums","band","cues","songs"};
+    for(int i=0;i<4;i++){
+        int x=33+58*i;
+        cv_rect(x-18,105,36,14,ICE);
+        cv_rect(x-19,106,38,12,ICE);
+        row_label(x,112,0,SMALL,keys[i],INK);
+        row_label(x,126,0,SMALL,actions[i],MILK);
+    }
+}
+static const char *project_name(int id){
+    static const char *const titles[]={"Tape A","Tape B","Tape C","Tape D","Factory A","Factory B","Factory C","Factory D",
+        "Blank A","Blank B","Blank C","Blank D"};
+    return id<DEMO_ID?titles[id]:demo_title(id-DEMO_ID);
+}
+static void song_page(float dt){
+    int selected=desk.order,now=deck.pos,q=deck.cue,live=deck.queue;
+    Order o=tape.order[selected];
+    row_label(EDGE,37,-1,BOLD,project_name(desk.project),MILK);
+    row_label(RIGHT,37,1,SMALL,desk.cueEdit?"EDIT browse":"EDIT change",ICE);
+    cv_rect(0,51,240,26,INK);
+    row_label(EDGE,64,-1,SMALL,tape.song?(deck.playing?"NOW":"READY"):"LOOP",PETAL);
+    row_label(63,64,0,BOLD,tape.song?decimal(now+1):letter(deck.scene),MILK);
+    row_label(87,64,-1,SMALL,"PICK",PETAL);row_label(129,64,0,BOLD,decimal(selected+1),ROSE);
+    row_label(157,64,-1,SMALL,"NEXT",PETAL);
+    row_label(RIGHT,64,1,BOLD,q>=0?decimal(q+1):live>=0?letter(live):"--",ICE);
+    for(int i=0;i<8;i++){
+        int x=EDGE+28*i,n=desk.cueEdit?i:8*(selected/8)+i;
+        if(!desk.cueEdit&&n>=tape.count){cv_rect(x,81,24,36,SHADOW);continue;}
+        int picked=desk.cueEdit?o.scene==i:n==selected;
+        cv_rect(x,81,24,36,picked?ROSE:SHADOW);
+        if(desk.cueEdit)row_label(x+12,99,0,MID,letter(i),picked?INK:MILK);
+        else{
+            row_label(x+12,90,0,SMALL,decimal(n+1),picked?INK:PETAL);
+            row_label(x+12,106,0,BOLD,letter(tape.order[n].scene),picked?INK:MILK);
+            if(n==now&&tape.song)cv_rect(x,119,24,2,MILK);
+            if(n==q)cv_rect(x,122,24,2,ICE);
+        }
+    }
+    if(desk.cueEdit){
+        for(int i=0;i<TRACKS;i++)row_label(25+38*i,133,0,SMALL,((const char*[]){"lead","chd","gtr","bass","fog","kit"})[i],o.mute>>i&1?SHADOW:PETAL);
+        row_label(CENTER,150,0,SMALL,"1-8 scene   9-14 mute   15 cut   16 copy",MILK);
+        strip(dt,"scene","bars","shift","cues",o.scene+1,o.bars,o.shift,tape.count);
+    }else{
+        row_label(CENTER,141,0,SMALL,"SELECT or white 1-8   OCT page",MILK);
+        strip(dt,"scene","bars","shift","cues",o.scene+1,o.bars,o.shift,tape.count);
+        cv_rect(EDGE,204,46,26,INK);row_label(33,217,0,MID,letter(o.scene),ICE);
+    }
+    row_label(CENTER,168,0,BOLD,!deck.playing?"SEL ready   PLAY pick":q==selected?"SEL cancel queue":"SEL queue for next bar",ICE);
+}
+static void library_page(void){
+    int demo=desk.action==DEMO_ACTION;
+    row_label(EDGE,39,-1,SMALL,"OPEN",PETAL);row_label(49,39,-1,BOLD,project_name(desk.project),MILK);
+    row_label(185,39,-1,SMALL,"BOOT",PETAL);row_label(RIGHT,39,1,BOLD,letter(desk.bootSlot),ICE);
+    cv_rect(0,56,240,123,INK);
+    row_label(EDGE,71,-1,SMALL,desk.switching?"NEXT BAR":"K1 ACTION",PETAL);
+    row_label(RIGHT,71,1,BOLD,((const char*[]){"save","load","factory","blank","demo"})[desk.action],ICE);
+    if(demo){
+        row_label(EDGE,98,-1,MID,demo_title(desk.demo),MILK);row_label(RIGHT,98,1,BOLD,decimal(desk.demo+1),ROSE);
+        row_label(EDGE,122,-1,SMALL,"32 songs   SELECT browse",PETAL);
+        row_label(RIGHT,122,1,BOLD,decimal(demo_bpm(desk.demo)),ICE);
+    }else for(int i=0;i<4;i++){
+        int x=EDGE+i*56,sel=i==desk.file;
+        cv_rect(x,85,52,44,sel?ROSE:SHADOW);
+        row_label(x+26,99,0,BOLD,letter(i),sel?INK:MILK);
+        row_label(x+26,118,0,SMALL,desk.action>1?((const char*[]){"110","78","146","94"})[i]:desk.occupied&PRESS(i)?"saved":"empty",sel?INK:PETAL);
+    }
+    const char *hint=desk.switching?"SEL cancel switch":desk.confirm?(!desk.action?"SEL confirm save":deck.playing?"SEL queue next bar":demo?"SEL load + play":"SEL confirm load"):"SEL choose   HOME exit";
+    row_label(CENTER,147,0,BOLD,hint,ICE);
+    row_label(CENTER,167,0,SMALL,desk.switching?"Keep playing until the downbeat":desk.action?"Replaces unsaved edits":"Replaces selected slot",PETAL);
+    row_label(CENTER,199,0,BOLD,"White 1-4 load    5 demos",MILK);
+    row_label(CENTER,223,0,SMALL,"K1 action    K2 slot / demo",PETAL);
+}
 static void print_page(float dt){
     int j=deck.track,sc=deck.scene;Scene *s=tape.reel+sc;
     Order *o=tape.order+deck.pos;
@@ -421,7 +513,7 @@ static void print_page(float dt){
     if(panel!=RACK&&panel!=SPACE)develop(FILM_MS,panel==FILM?240:panel==BAND?102:panel==GRID?63:74,panel==BAND?.93f:panel==FILM?1:.65f);
     if(panel==FILM){logotype(12,205,2,245);return;}
     header(panel);
-    if(panel!=BAND&&panel!=RACK&&panel!=SPACE&&panel!=GRID&&panel!=PADS){
+    if(panel!=BAND&&panel!=RACK&&panel!=SPACE&&panel!=GRID&&panel!=PADS&&panel!=SONG&&panel!=ARCHIVE){
         int y=panel==GRID||panel==VOICE?41:49;
         row_label(EDGE,y,-1,MID,name,MILK);row_label(RIGHT,y,1,BOLD,parts[j],ICE);
     }
@@ -468,27 +560,35 @@ static void print_page(float dt){
         logotype(9,32,2,250);
         row_label(RIGHT,44,1,BOLD,name,MILK);
         row_label(RIGHT,62,1,SMALL,parts[j],ICE);
-        cv_rect(0,102,240,22,INK);
-        row_label(CENTER,113,0,SMALL,deck.rec?"Play keys   REC finish   SEL undo":"LFO drums   SEQ band   REC loop",ICE);
-        cv_rect(0,124,240,58,INK);
-        cv_text(10,130,BIG,letter(sc),ROSE);
-        chord_at(48,130,s,tape.song?o->shift:0,MILK);
-        int next=(deck.pos+1)%tape.count;
-        int dest=deck.queue>=0?deck.queue:tape.song?tape.order[next].scene:sc;
-        cv_text(140,139,SMALL,"to",PETAL);
-        chord_at(163,130,&tape.reel[dest],tape.song?tape.order[next].shift:0,ICE);
-        if(!tape.song)cv_text(10,161,SMALL,"loop   EDIT + SEL song",PETAL);
+        cv_rect(0,102,240,82,INK);
+        if(deck.rec)row_label(CENTER,118,0,BOLD,deck.countIn?"Wait for REC":"Play keys   REC finish",ICE);
+        else band_shortcuts();
+        cv_rect(EDGE,134,RIGHT-EDGE,1,ROSE);
+        cv_rect(EDGE,162,RIGHT-EDGE,1,ROSE);
+        row_label(EDGE,148,-1,BIG,letter(sc),ROSE);
+        int q=deck.cue,live=deck.queue,next=q>=0?q:(deck.pos+1)%tape.count;
+        int songNext=live<0&&(q>=0||(tape.song&&!deck.loopNext));
+        int dest=live>=0?live:songNext?tape.order[next].scene:sc;
+        chord_pair(s,tape.song?deck.sounding.shift:0,&tape.reel[dest],songNext?tape.order[next].shift:0);
+        if(q>=0||live>=0){
+            int x=cv_text(EDGE,164,SMALL,live>=0?"next bar   scene":"next bar   cue",ICE);
+            cv_text(x+5,164,SMALL,live>=0?letter(live):decimal(q+1),MILK);
+        }else if(desk.remember)cv_text(EDGE,164,SMALL,"Stop to remember slot",PETAL);
+        else if(!tape.song)cv_text(EDGE,164,SMALL,"loop   EDIT + SEL song",PETAL);
         else{
-            cv_text(10,161,SMALL,"song",PETAL);
-            cv_text(48,161,SMALL,decimal(deck.pos+1),MILK);
-            cv_text(93,161,SMALL,deck.repeat==255?"cue":!o->bars||deck.hold?"hold":"bar",PETAL);
-            if(deck.repeat!=255){int c=cv_text(121,161,SMALL,decimal(deck.repeat+1),MILK);cv_text(c,161,SMALL," /",PETAL);cv_text(c+11,161,SMALL,decimal(o->bars),MILK);}
+            cv_text(EDGE,164,SMALL,"cue",PETAL);
+            cv_text(48,164,SMALL,decimal(deck.pos+1),MILK);
+            cv_text(88,164,SMALL,!o->bars||deck.hold?"hold":"bar",PETAL);
+            if(o->bars&&!deck.hold){int c=cv_text(116,164,SMALL,decimal(deck.repeat+1),MILK);cv_text(c,164,SMALL," /",PETAL);cv_text(c+11,164,SMALL,decimal(o->bars),MILK);}
         }
-        for(int i=0;i<6;i++)cv_rect(179+i*9,173-(int)(deck.meter[i]*18),6,2+(int)(deck.meter[i]*18),i==j?ICE:ROSE);
+        for(int i=0;i<6;i++){
+            int h=clamp(2+(int)(deck.meter[i]*18),2,11);
+            cv_rect(179+i*9,177-h,6,h,i==j?ICE:ROSE);
+        }
         strip(dt,"haze","glide","bloom","burn",s->macro[0],s->macro[1],s->macro[2],s->macro[3]);break;}
-    case LIVE:case SONG:{
-        Order *edit=&tape.order[desk.order];int active=panel==LIVE?sc:edit->scene;
-        int mute=panel==LIVE?s->mute:edit->mute;
+    case SONG:song_page(dt);break;
+    case LIVE:{
+        int active=sc,mute=s->mute;
         for(int i=0;i<8;i++){
             int x=EDGE+i*28;cv_rect(x,81,24,32,active==i?ROSE:SHADOW);
             row_label(x+12,97,0,MID,letter(i),active==i?INK:MILK);
@@ -499,14 +599,9 @@ static void print_page(float dt){
             row_label(25+i*38,129,0,SMALL,((const char*[]){"lead","chd","gtr","bass","fog","kit"})[i],col);
             cv_rect(EDGE+i*38,140,30,2,col);
         }
-        if(panel==LIVE){
-            chord_at(10,148,s,0,MILK);end_at(230,156,SMALL,deck.fill?"fill on":deck.latch?"latch":"15 copy  16 paste",ICE);
-            strip(dt,"haze","glide","bloom","burn",s->macro[0],s->macro[1],s->macro[2],s->macro[3]);
-        }else{
-            cv_text(10,153,BOLD,"cue",PETAL);cv_text(44,153,BOLD,decimal(desk.order+1),MILK);
-            end_at(230,154,SMALL,"15 cut  16 double",ICE);
-            strip(dt,"scene","bars","shift","cues",active+1,edit->bars,edit->shift,tape.count);
-        }break;}
+        chord_at(10,148,s,tape.song?deck.sounding.shift:0,MILK);
+        end_at(230,156,SMALL,deck.queue>=0?"next bar / tap cancel":deck.fill?"fill on":deck.latch?"latch":"15 copy  16 paste",ICE);
+        strip(dt,"haze","glide","bloom","burn",s->macro[0],s->macro[1],s->macro[2],s->macro[3]);break;}
     case GRID:{
         int n=desk.bar*16+desk.slot,lock=s->locks[n],m=s->motion[n];
         int patternNo=desk.stagedBeat?desk.proposed:s->beat;
@@ -589,21 +684,7 @@ static void print_page(float dt){
 #endif
         row_label(207,157,0,BOLD,((const char*[]){"full","light","lean","dry"})[deck.guard],deck.guard?ROSE:ICE);}
         strip(dt,"boot","still","ink","loop",tape.boot+1,tape.still,tape.theme+1,tape.loop);break;
-    case ARCHIVE:
-        if(desk.action==DEMO_ACTION){
-            row_label(EDGE,94,-1,MID,demo_title(desk.demo),MILK);
-            row_label(RIGHT,94,1,BOLD,decimal(desk.demo+1),ROSE);
-            row_label(EDGE,119,-1,BOLD,families[desk.demo].name,PETAL);
-            row_label(RIGHT,119,1,BOLD,decimal(demo_bpm(desk.demo)),ICE);
-            cv_text(EDGE,138,BOLD,desk.confirm?"SEL  load + play":"SEL  choose demo",ICE);
-            cv_text(EDGE,159,SMALL,"replaces edits  /  home cancels",PETAL);
-            cv_text(EDGE,198,BOLD,"K1  demo     K2  song",MILK);break;
-        }
-        cv_text(10,80,BIG,((const char*[]){"save","load","factory","blank"})[desk.action],MILK);
-        end_at(RIGHT,80,BIG,letter(desk.file),ROSE);
-        cv_text(11,124,MID,desk.confirm?"SEL to confirm":"SEL to choose",ICE);
-        cv_text(11,156,SMALL,desk.action==0?"replaces slot  /  home cancels":"replaces edits  /  home cancels",PETAL);
-        cv_text(11,198,BOLD,"K1  action     K2  tape",MILK);break;
+    case ARCHIVE:library_page();break;
     }
     if(deck.playing){
         float step=deck.step+fm_clampf((deck.clock-deck.stepStart)/(float)(deck.duration+1),0,1);
@@ -628,7 +709,11 @@ void app_frame(void){
         if(age<4000)lit|=PRESS(ivory[i]);
         if(age<22050)desk.heat=fm_maxf(desk.heat,fm_expf(-(float)age/(i==1?3900:2300)));
     }
-    if(desk.page==GRID){
+    if(desk.page==SONG){
+        lit=PRESS(ivory[desk.cueEdit?tape.order[desk.order].scene:desk.order%8]);
+        int q=deck.cue;
+        if(!desk.cueEdit&&q>=0&&q/8==desk.order/8&&deck.step%4<2)lit|=PRESS(ivory[q%8]);
+    }else if(desk.page==GRID){
         int j=deck.track;Scene *s=tape.reel+deck.scene;lit=0;
         for(int i=0;i<16;i++){
             int k=desk.bar*16+i;
