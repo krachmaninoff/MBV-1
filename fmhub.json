@@ -1,5 +1,5 @@
 {
-  "what": "A six-track shoegaze groovebox for the FM-1. Record a loop, double a part and change the ending. Queue scenes or switch songs on the next bar. Run glide guitar through reverse reverb and fuzz, or start with 32 editable songs, 256 sounds, 36 kits and 200 beats.",
+  "what": "A six-track shoegaze groovebox for the FM-1. Play notes or drums on every page. Give the kit its own plate or hall reverb, push reverse swells through fuzz or stack six Soft Focus pedals. Includes 256 sounds, 36 calibrated kits and 32 editable songs.",
   "author": "krachmaninoff",
   "verify": "hub-de3a78c9",
   "kinds": ["groove"],
@@ -8,6 +8,6 @@
   "cheat": "https://krachmaninoff.github.io/MBV-1/MBV-1.pdf",
   "video": "https://krachmaninoff.github.io/MBV-1/MBV-1.mp4",
   "image": "docs/card.png",
-  "sounds": "own: MBV-1 synthesized voices and percussion, original demo songs. Startup timing and velocities from a supplied MIDI arrangement of My Bloody Valentine's Only Shallow.",
+  "sounds": "CC0: Virtuosity Drums by Versilian Studios and Karoryfer Samples, 14 isolated drum hits. MBV-1 synthesis and original demo songs by krachmaninoff. Startup percussion timing from a supplied MIDI arrangement of Only Shallow.",
   "color": "#FF6199"
 }

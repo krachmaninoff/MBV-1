@@ -1,10 +1,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys
+import os,sys
 
 site=Path('build/MBV-1.html').resolve()
 with sync_playwright() as p:
-    browser=p.chromium.launch(channel='msedge' if sys.platform=='win32' else 'chromium',headless=True)
+    browser=p.chromium.launch(channel=os.getenv('MBV_BROWSER','msedge' if sys.platform=='win32' else '') or None,headless=True)
     tab=browser.new_page(viewport={'width':1080,'height':865})
     errors=[]
     tab.on('pageerror',lambda e: errors.append(str(e)))
@@ -15,13 +15,29 @@ with sync_playwright() as p:
     print(tab.locator('#status').inner_text(),errors)
     tab.screenshot(path=site.parent/'player.png')
     assert tab.locator('#status').inner_text()=='running'
+    assert tab.locator('#map').bounding_box()['x']>tab.locator('main').bounding_box()['x']+tab.locator('main').bounding_box()['width']
+    assert tab.locator('#encoders .mapped').count()==8 and tab.locator('#controls .mapped').count()==10
+    tab.keyboard.down('a');tab.wait_for_selector('main button.on',timeout=3000);tab.keyboard.up('a')
+    tab.keyboard.press('1')
+    tab.wait_for_function("document.querySelector('#mode').textContent==='rack'")
+    tab.locator('[title=PRESET]').press('ArrowRight')
+    tab.wait_for_function("document.querySelector('[data-control=PRESET] kbd').textContent==='Fuzz'")
+    tab.locator('[title=ALGO]').press('ArrowRight')
+    tab.wait_for_function("document.querySelector('[data-control=SEL] span').textContent==='copy right'")
+    tab.locator('[title=PRESET]').press('ArrowLeft')
+    tab.locator('[title=SEQ]').click()
+    tab.wait_for_function("document.querySelector('[data-control=SELECT] span').textContent==='Step'")
+    tab.locator('[title=HOME]').click()
     tab.keyboard.press('Space')
     tab.wait_for_function("document.querySelector('[title=PLAY]').classList.contains('on')",timeout=5000)
     tab.wait_for_timeout(340)
     assert tab.evaluate('Array.from(ctx.getImageData(0,0,1,1).data).join()')=='16,4,24,255'
     tab.keyboard.press('Space')
     tab.locator('[title=LFO]').click()
-    tab.locator('[title=REC]').click()
+    tab.wait_for_function("document.querySelector('[data-control=K4] span').textContent==='reverb'")
+    tab.locator('[title=K4]').press('ArrowRight')
+    tab.wait_for_function("document.querySelector('[data-control=K4] kbd').textContent==='46'")
+    tab.keyboard.press('r')
     tab.wait_for_function("document.querySelector('[title=REC]').classList.contains('on') && document.querySelector('[title=PLAY]').classList.contains('on')")
     tab.locator('[title=SEL]').click()
     tab.wait_for_function("!document.querySelector('[title=REC]').classList.contains('on') && !document.querySelector('[title=PLAY]').classList.contains('on')")
@@ -53,6 +69,8 @@ with sync_playwright() as p:
     tab.set_viewport_size({'width':390,'height':810})
     tab.wait_for_timeout(300)
     assert tab.locator('#start').bounding_box()['y']==tab.locator('#zoom').bounding_box()['y']
+    assert tab.locator('#map').bounding_box()['y']>tab.locator('main').bounding_box()['y']
+    assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
     tab.screenshot(path=site.parent/'phone.png')
     # Save to C, reload the page, then save at the default destination.
     # C's manifest must change sides while A's remains untouched.
@@ -68,5 +86,45 @@ with sync_playwright() as p:
     for label in ['SAVE','SEL','SEL']:tab.locator(f'[title={label}]').click()
     tab.wait_for_function("JSON.parse(localStorage.getItem('mbv1-tapes'))[2][4]===1",timeout=5000)
     assert first[0]==tab.evaluate("JSON.parse(localStorage.getItem('mbv1-tapes'))[0]")
+    tab.keyboard.press('4')
+    tab.wait_for_function("document.querySelector('[data-control=K4] kbd').textContent==='46'")
+    tab.keyboard.press('3')
+    tab.wait_for_function("document.querySelector('[data-control=K1] kbd').textContent==='kick'")
+    tab.locator('[title=K1]').press('ArrowRight')
+    tab.wait_for_function("document.querySelector('[data-control=K1] kbd').textContent==='snare'")
+    tab.keyboard.press('a')
+    tab.keyboard.press('0')
+    tab.wait_for_function("document.querySelector('[data-control=PRESET] kbd').textContent==='snare'")
+
+    # Recreate previous on-disk layouts from slot C, side 0. The v5
+    # padding byte now used for the room must be ignored, even when nonzero.
+    for version,size in [(4,11404),(5,11456),(6,11456)]:
+        legacy=first.copy()
+        body=bytearray(sum(first[16:19],[]))[:size]
+        assert len(body)==size and body[0]==7
+        body[0]=version
+        if version>=5:body[11449]=12  # shared slot 1: Soft Focus
+        stamp=0
+        for value in body:stamp=(33*stamp+value)&0xffffffff
+        legacy[2]=[version,*first[2][1:8],*stamp.to_bytes(4,'little'),*first[2][12:]]
+        legacy[16:19]=[list(body[i:i+3840]) for i in range(0,size,3840)]
+        tab.evaluate("data=>localStorage.setItem('mbv1-tapes', JSON.stringify(data))",legacy)
+        tab.reload();tab.locator('#start').click()
+        tab.wait_for_function("document.querySelector('#status').textContent==='running'")
+        tab.keyboard.press('4')
+        tab.wait_for_function("document.querySelector('#mode').textContent==='drums'")
+        mix='46' if version==6 else '0'
+        assert tab.locator('[data-control=K4] kbd').text_content()==mix
+        for _ in range(4):tab.keyboard.press('3')
+        tab.wait_for_function("document.querySelector('[data-control=K1] kbd').textContent==='Plate'")
+        assert [tab.locator(f'[data-control=K{i}] kbd').text_content() for i in [2,3,4]]==['64','57',mix]
+        tab.locator('[title=K1]').press('ArrowRight')
+        tab.wait_for_function("document.querySelector('[data-control=K1] kbd').textContent==='Hall'")
+        tab.keyboard.press('1')
+        tab.wait_for_function("document.querySelector('#mode').textContent==='rack'")
+        effect=tab.locator('[data-control=PRESET] kbd').text_content()
+        assert effect==('Reverse' if version==4 else 'Soft Focus'),(version,effect)
+        assert tab.evaluate("JSON.parse(localStorage.getItem('mbv1-tapes'))")==legacy
+        print(f'v{version} migration: reverb mix {mix}, pedal assignment correct, original save intact')
     assert not errors,errors
     browser.close()

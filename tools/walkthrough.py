@@ -26,7 +26,7 @@ chapters=[
  ('the demo tapes','offset','spin PRESET -256;spin PRESET 237;key 0 down;key 7 down;tap SAVE',[
     (0,'SAVE    /    K1  DEMO','Stop first. Save your edits before loading.',[(480,'spin K1 4'),(1620,'key 0 up;key 7 up')]),
     (2400,'K2  SONG    /    SEL TWICE','Load Die Press, the Curve demo.',[(0,'spin K2 2'),(720,'tap SEL'),(1510,'tap SEL')]),
-    (9000,'HOME    /    WHITE 9–14','Drop the guitar. Bring it back.',[(0,'tap HOME'),(1500,'tapkey w10'),(4200,'tapkey w10')])]),
+    (9000,'GLO    /    ALGO + SEL','Drop the guitar. Bring it back.',[(0,'tap GLO;spin ALGO 2'),(1500,'tap SEL'),(4200,'tap SEL')])]),
  ('the organ','petals','spin PRESET -256;tap ENV;tap ENV;spin PRESET 4;tap SEL',[
     (0,'ENV TWICE    /    RIDE 05','Hold a chord. Add a voice in phase.',[(50,'key 0 down'),(400,'key 7 down'),(2100,'key 12 down')]),
     (5000,'FX TWICE    /    K2  CHOP','Open the gate to hear the drawbars.',[(0,'tap FX'),(230,'tap FX'),(900,'spin K2 -88')]),
@@ -34,49 +34,49 @@ chapters=[
  ('soft focus','negative','spin PRESET -256;tap ENV;tap ENV;spin SELECT 1;spin PRESET 4;tap SEL',[
     (0,'SLOWDIVE 05    /    SEL','Soft Focus: a long, diffuse attack.',[(0,'key 4 down;key 11 down'),(2400,'key 4 up;key 11 up')]),
     (4900,'PRESET +1    /    SEL','Lush Strings brings the pick forward.',[(0,'spin PRESET 1;tap SEL'),(650,'key 4 down;key 11 down'),(3100,'key 4 up;key 11 up')]),
-    (10100,'FX    /    PRESET','Compare the same chord through Bloom 49.',[(0,'tap FX;spin PRESET -2'),(470,'key 3 down;key 10 down'),(3400,'key 3 up;key 10 up')])]),
+    (10100,'FX TWICE    /    PRESET','Compare the same chord through Bloom 49.',[(0,'tap FX;tap FX;spin PRESET -2'),(470,'key 3 down;key 10 down'),(3400,'key 3 up;key 10 up')])]),
  ('pick & wire','offset','tap ENV;tap ENV;tap ENV;spin SELECT -6',[
     (0,'ENV ×3    /    GUITAR','Listen to the pick on the offset guitar.',[(400,'tapkey 0'),(1100,'tapkey 7'),(1800,'key 12 down'),(3800,'key 12 up')]),
-    (5000,'SELECT  BASS    /    OCT−','Drop an octave for the wound strings.',[(0,'spin SELECT 1;tap OCT-'),(500,'key 0 down'),(1700,'key 0 up'),(2400,'key 7 down'),(3800,'key 7 up')]),
+    (5000,'SELECT  BASS    /    OCT−','Drop an octave for Deep Stack.',[(0,'spin SELECT 1;tap OCT-'),(500,'key 0 down'),(1700,'key 0 up'),(2400,'key 7 down'),(3800,'key 7 up')]),
     (9900,'PRESET    /    K4  TAIL','Turn the clean bass into woolly fuzz.',[(0,'spin PRESET 5;spin K4 28'),(550,'key 0 down'),(2000,'key 0 up'),(2700,'key 5 down'),(4800,'key 5 up')])]),
  ('air & dust','petals','tap ENV;tap ENV;tap ENV;spin SELECT -3',[
     (0,'PAD    /    K3  ATTACK','Let three detuned voices open slowly.',[(0,'spin K3 28;key 0 down;key 4 down;key 11 down'),(3500,'key 0 up;key 4 up;key 11 up')]),
     (4500,'SELECT  DRONE / NOISE','Compare the same key on two textures.',[(0,'spin SELECT 1;key 7 down'),(2700,'key 7 up;spin SELECT 1;spin PRESET 2;key 7 down'),(5400,'key 7 up')]),
     (10400,'SELECT  LEAD    /    ENV','Shorten the attack and raise the edge.',[(0,'spin SELECT 1;spin K3 -50;tap ENV;spin SELECT 1'),(700,'key 12 down'),(1800,'spin K4 42'),(4200,'key 12 up')])]),
- ('break dust','stomp','tap HOME;tapkey w1;spin ALGO 5;tap SEQ;tap PLAY',[
-    (0,'ALGO  DRUMS    /    SEQ','White keys write hits on a 16-step page.',[(300,'tapkey w3'),(1100,'tapkey w7'),(2100,'spin SELECT 1'),(2800,'tapkey w10')]),
+ ('break dust','stomp','tap HOME;spin SELECT 1;tap SEL;spin ALGO 5;tap SEQ;tap PLAY',[
+    (0,'SELECT STEP    /    SEL','Turn to a step and press to toggle it.',[(300,'spin SELECT 3;tap SEL'),(1100,'spin SELECT 4;tap SEL'),(2100,'spin PRESET 1'),(2800,'spin SELECT 3;tap SEL')]),
     (5100,'OCT+    /    K3  LENGTH','Use up to 64 steps or loop off the grid.',[(200,'tap OCT+'),(1400,'spin K3 -34'),(2700,'spin K4 16')]),
-    (10200,'K1  BEAT    /    SEQ  APPLY','Choose a beat. SEL cancels the change.',[(0,'spin PRESET 32'),(900,'spin K1 192'),(2800,'tap SEQ;spin K3 34')])]),
- ('hands on','wash','tap HOME;tapkey w2;spin ALGO 5;tap SEQ;spin SELECT 1;tap PLAY',[
-    (0,'SEL    /    WHITE 5','Select the snare step without erasing it.',[(0,'tap SEL'),(900,'tapkey w4')]),
+    (10200,'K1  BEAT    /    SEQ  APPLY','Choose a beat. SEL cancels the change.',[(900,'spin K1 192'),(2800,'tap SEQ;spin K3 34')])]),
+ ('hands on','wash','tap HOME;spin SELECT 2;tap SEL;spin ALGO 5;tap SEQ;spin PRESET 1;tap SEQ;tap PLAY',[
+    (0,'PRESET  LOCKS    /    SELECT','Select the snare step without erasing it.',[(0,'spin PRESET 3;tap SEL'),(900,'spin SELECT 4')]),
     (4050,'K1  ROLL    /    K2  ODDS','Triple the hit. Leave room for chance.',[(0,'spin K1 2'),(2300,'spin K2 -1')]),
     (9300,'K3  MACRO    /    K4  LOCK','Give that step its own burst of burn.',[(0,'spin K3 3'),(700,'spin K4 62'),(3600,'tap SEL')])]),
- ('the snare','stomp','spin ALGO 5;tap ENV;tapkey w1',[
-    (0,'ENV    /    K2  TUNE','Compare a high and a low shell.',[(300,'spin K2 24;tapkey w1'),(1800,'spin K2 -48;tapkey w1'),(3200,'tapkey w1')]),
-    (4400,'ENV    /    K1  MODEL','Move from chopped skin to a spring.',[(0,'tap ENV;spin K1 3'),(800,'tapkey w1'),(2200,'spin K1 4;spin K2 29'),(2900,'tapkey w1'),(4100,'tapkey w1')]),
-    (9900,'ENV    /    PAN + SEND','Left, right, then into the pedalboard.',[(0,'tap ENV;spin K3 -50;tapkey w1'),(1700,'spin K3 100;tapkey w1'),(3200,'spin K3 -50;spin K4 50;tapkey w1'),(4450,'tapkey w1')])]),
+ ('the snare','stomp','tap LFO;spin K4 -100',[
+    (0,'LFO    /    ENV ×4    /    K4  MIX','Hear the snare dry, then Plate and Hall.',[(300,'tapkey w1'),(800,'tap ENV;tap ENV;tap ENV;tap ENV;spin K1 -1'),(1500,'spin K4 75'),(1800,'tapkey w1'),(3250,'spin K1 1;spin K2 15'),(3400,'tapkey w1')]),
+    (5000,'ENV    /    K1  LANE    K2  TUNE','Choose the snare. Compare high and low.',[(0,'tap ENV;spin K1 1'),(700,'spin K2 24;tapkey w1'),(2100,'spin K2 -48;tapkey w1'),(3550,'tapkey w1')]),
+    (9900,'ENV    /    PAN + SEND','Left, right, then into the pedalboard.',[(0,'tap ENV;tap ENV;spin K3 -50;tapkey w1'),(1700,'spin K3 100;tapkey w1'),(3200,'spin K3 -50;spin K4 50;tapkey w1'),(4450,'tapkey w1')])]),
  ('before fuzz','negative',load(8)+';tap ARP;tap SEL;tap FX;spin SELECT 1;spin K4 -100',[
     (0,'FX    /    K4  MIX = 0','Hear the band with the rack dry.',[]),
     (3900,'K4  MIX    /    K1  WET','Feed the reverse swell into distortion.',[(0,'spin K4 100'),(750,'spin K1 66')]),
     (9400,'K2  MOVE    /    SEL','Move Reverse after Fuzz and bypass it.',[(0,'spin K2 1'),(2400,'tap SEL'),(4300,'tap SEL')])]),
  ('two paths','offset',load(7)+';tap ARP;tap SEL;tap FX',[
-    (0,'WHITE 15    /    OCT+','Fork the board and split the input.',[(0,'tapkey w14'),(900,'tap OCT+'),(1650,'tap OCT+'),(2350,'tap OCT+')]),
-    (4850,'WHITE 6 THEN WHITE 9','Insert the final pedal at the front.',[(0,'tapkey w5'),(1250,'tapkey w8'),(2400,'spin K1 32')]),
+    (0,'ALGO LOCAL    /    OCT+','Fork the board and split the input.',[(0,'spin ALGO 2;tap SEL'),(900,'tap OCT+'),(1650,'tap OCT+'),(2350,'tap OCT+')]),
+    (4850,'SELECT    /    K2','Insert the final pedal at the front.',[(0,'spin SELECT 5'),(1250,'spin K2 -5'),(2400,'spin K1 32')]),
     (9600,'FX AGAIN    /    K3 + K4','Stretch the echo and raise feedback.',[(0,'tap FX'),(1000,'spin K3 2'),(2200,'spin K4 28')])]),
  ('live take','wash',load(4)+';tap HOME',[
-    (0,'HOME    /    WHITE 1–8','Queue a new scene for the next bar.',[(900,'tapkey w4')]),
-    (4500,'SEL    /    WHITE 14','Throw a fill, then drop the whole kit.',[(0,'tap SEL'),(2900,'tapkey w13')]),
-    (9600,'WHITE 14    /    BLACK 1–8','Restore the drums. Change the voicing.',[(0,'tapkey w13;tap SEL'),(1500,'tapkey b5'),(3600,'tapkey b3')])]),
+    (0,'HOME    /    SELECT + SEL','Queue a new scene for the next bar.',[(900,'spin SELECT 4;tap SEL')]),
+    (4500,'PRESET    /    SEL','Throw a fill, then drop the whole kit.',[(0,'spin PRESET 2;tap SEL'),(2900,'spin ALGO 5;spin PRESET -1;tap SEL')]),
+    (9600,'PRESET    /    VOICING','Restore the drums. Change the voicing.',[(0,'tap SEL;spin PRESET 1;tap SEL'),(1500,'spin PRESET 4;tap SEL'),(3600,'tap SEL')])]),
  ('arpeggios','offset','spin PRESET -256;spin PRESET 164;tap ARP',[
     (0,'ARP    /    HOLD KEYS','A chord turns into a rising pulse.',[(100,'key 0 down;key 7 down;key 11 down;key 14 down')]),
     (4950,'K1  MODE    /    K2  RATE','Bounce through the notes in triplets.',[(0,'spin K1 2'),(1520,'spin K2 1')]),
     (10300,'K3  GATE    /    K4  OCTAVES','Shorter notes, twice the range.',[(0,'spin K3 -34;spin K4 1'),(4300,'key 0 up;key 7 up;key 11 up;key 14 up')])]),
- ('overdub','offset','tap HOME;tapkey w0;tap HOME;tap PLAY',[
+ ('overdub','offset','tap HOME;tap SEL;tap HOME;tap PLAY',[
     (0,'REC    /    LEAD','Wait for the bar. Play, then REC to finish.',[(200,'tap REC'),(2250,'tapkey 4'),(2680,'tapkey 11'),(3150,'tapkey 7'),(3690,'tapkey 16'),(4010,'tap REC')]),
     (4700,'SEQ    /    OCT−','Step back to the second bar.',[(0,'tap SEQ'),(1550,'tap OCT-')]),
-    (9700,'K1  NOTE    /    K2  GATE','Set a pitch and write a longer event.',[(0,'spin K1 7'),(860,'spin K2 5'),(1760,'tapkey w13'),(3200,'tap HOME')])]),
+    (9700,'K1  NOTE    /    K2  GATE','Set a pitch and write a longer event.',[(0,'spin SELECT 13;spin K1 7'),(860,'spin K2 5'),(1760,'tap SEL'),(3200,'tap HOME')])]),
  ('write a song','petals',load(2)+';tap EDIT',[
-    (0,'EDIT    /    SELECT','Choose a cue, then EDIT to change it.',[(300,'spin SELECT 3'),(1100,'tap EDIT'),(1700,'tapkey w15')]),
+    (0,'EDIT    /    SELECT','Choose a cue, then EDIT to change it.',[(300,'spin SELECT 3'),(1100,'tap EDIT'),(1700,'spin PRESET 1;tap SEL')]),
     (4450,'K2  BARS    /    K3  SHIFT','Give it two bars and transpose it.',[(0,'spin K2 1'),(1000,'spin K3 5'),(2350,'tap SEL')]),
     (9000,'ARP + SEL    /    HOME + SEL','Hold this section. Cue the next by hand.',[(0,'tap ARP;tap SEL'),(3850,'tap HOME;tap SEL')])]),
  ('hands free','negative',load(5),[
@@ -86,12 +86,12 @@ chapters=[
  ('USB return','stomp','tap GLO;tapkey 0',[
     (0,'GLO    /    K3  USB','Send host audio in. Disable monitoring.',[(100,'usb_play source.wav'),(350,'spin K3 93;spin K4 -100')]),
     (4500,'K4  MIX    /    FX','Hear the same part through the rack.',[(0,'spin K4 100'),(700,'tap FX'),(1400,'spin K1 51')]),
-    (9600,'PRESET    /    FOCUS','Let the wet signal spread out.',[(0,'spin PRESET 4'),(450,'spin SELECT 5'),(1250,'spin K1 33')])]),
+    (9600,'PRESET    /    FOCUS','Let the wet signal spread out.',[(0,'spin SELECT 5'),(450,'spin PRESET 14;spin PRESET -2'),(1250,'spin K1 33')])]),
  ('take it home','stomp',load(13)+';tap GLO',[
     (0,'GLO    /    K1  LEVEL','Rebalance the part and drum send.',[(600,'spin K1 -22'),(2100,'spin K2 36')]),
     (4200,'GLO AGAIN    /    K3  INK','Choose a colour and set song looping.',[(0,'tap GLO'),(600,'spin K3 1'),(1950,'spin K4 1')]),
     (8950,'STOP    /    SAVE    /    SEL ×2','Boot recalls the saved slot.',[(0,'tap PLAY;tap SAVE'),(1100,'spin K2 1'),(2000,'tap SEL'),(3550,'tap SEL')])]),
-  ('afterimage','wash',load(32)+';tap LFO;tap LFO',[
+ ('afterimage','wash',load(32)+';tap LFO;tap LFO',[
     (0,'LFO TWICE    /    SELECT','Watch the film react to the band.',[(2400,'spin SELECT 1')]),
     (5100,'K3  BLOOM    /    K4  BURN','Turn the last chord into a wall.',[(0,'spin K3 36'),(1100,'spin K4 21'),(3000,'spin SELECT 2')]),
     (10500,'MBV-1     /     krachmaninoff','32 demos. Take one apart.',[(950,'spin SELECT -3'),(2650,'tap PLAY')])])]
@@ -173,7 +173,7 @@ def panel(i,title,bg,step):
     if any(c[0]=='packet' for c in commands):
         text(d,90,745,'MIDI IN     /     external performance',24,ice)
     elif any(c[0] in ('key','tapkey') for c in commands):
-        text(d,90,745,'KEYS     /     count white keys from the left',24,ice)
+        text(d,90,745,'KEYS     /     play notes or drums',24,ice)
     text(d,90,959,'krachmaninoff     /     simulator audio + screen',29,cream)
     d.rectangle((956,116,1803,963),outline=pink,width=2)
     d.rectangle((966,126,1793,953),fill=ink)

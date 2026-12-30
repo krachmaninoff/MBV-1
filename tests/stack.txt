@@ -1,0 +1,87 @@
+tap FX
+expect type 0
+spin PRESET 11
+expect type 11
+spin K1 -100
+spin K1 36
+spin ALGO 1
+tap SEL
+tap SEL
+tap SEL
+tap SEL
+tap SEL
+expect focusCount 6
+expect wet 36
+spin K1 19
+tap SEL
+expect bypass 32
+spin K2 -5
+expect route 612345
+expect wet 55
+spin SELECT 1
+expect wet 36
+spin SELECT -1
+tap SEL
+expect bypass 0
+tap OCT+
+tap OCT+
+tap OCT+
+wait 800
+shot stacked.png
+spin ALGO 2
+tap SEL
+spin PRESET 2
+expect type 13
+expect focusCount 5
+tap HOME
+tap HOME
+spin PRESET 3
+tap SEL
+spin SELECT 1
+tap SEL
+tap FX
+expect focusCount 6
+tap HOME
+tap HOME
+spin PRESET 4
+tap SEL
+tap FX
+expect focusCount 5
+tap LFO
+expect drumRoom 45
+spin K4 22
+tap ENV
+spin SELECT 3
+expect drumSpace 1
+spin K1 -1
+spin K2 26
+spin K3 -17
+spin K4 -7
+tapkey w1
+wait 440
+shot plate.png
+tap SAVE
+tap SEL
+tap SEL
+reboot
+expect valid 1
+expect drumRoom 60
+expect drumSpace 0
+expect drumDecay 79
+expect drumTone 35
+expect focusCount 5
+tap FX
+expect type 13
+expect wet 55
+spin ALGO 2
+tap SEL
+expect focusCount 6
+expect split 3
+expect route 612345
+spin ALGO 3
+tap SEL
+tap SEL
+expect focusCount 0
+expect route 123456
+expect split 0
+expect valid 1

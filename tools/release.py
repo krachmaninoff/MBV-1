@@ -36,7 +36,10 @@ def metadata():
     check(hub['kinds']==['groove'] and hub['devices']==['m-vave-fm-1'],'wrong device or kind')
     check(set(hub)<=set('what author kinds devices play cheat image color sounds verify video'.split()),'unsupported Hub keys')
     check(20<=len(hub['what'])<=300 and not re.search(r'[<>{}`]|https?://',hub['what']),'invalid description')
-    check(hub['sounds'].startswith('own: ') and len(hub['sounds'])<=300,'review sound provenance')
+    sounds=hub['sounds']
+    check(sounds.startswith('CC0: Virtuosity Drums') and len(sounds)<=300 and
+          all(term in sounds for term in ('Versilian Studios','Karoryfer Samples','MBV-1','supplied MIDI')) and
+          not re.search(r'[<>{}`]|https?://',sounds),'review sound provenance')
     check(re.fullmatch('#[A-Fa-f0-9]{6}',hub['color']),'invalid colour')
     if 'verify' in hub:check(re.fullmatch(r'hub-[0-9a-f]+',hub['verify']),'invalid ownership code')
     card=Path('docs/card.png');check(hub['image']==fw['screenshot']==card.as_posix(),'card mismatch')

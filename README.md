@@ -1,6 +1,6 @@
 # MBV-1
 
-**krachmaninoff / M-VAVE FM-1 / v1.0.2**
+**krachmaninoff / M-VAVE FM-1 / v1.0.3**
 
 Write a backing track, push a reverse swell through fuzz, then hold a section while you play over it. MBV-1 is a six-track shoegaze groovebox for the M-VAVE FM-1 with 256 sounds, 36 kits, 200 beats and 32 editable songs.
 
@@ -22,18 +22,24 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 
 ## Installation and return
 
-Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.2.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
+Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.3.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
 
 ## Quick start
+
+**Hear the new sound.** If your last project opens, save any edits first. Choose SAVE → K1 Factory → K2 A → SEL twice. Press PLAY. Try raising Glide and Bloom, then stop and listen to the tail. For the six-pedal experiment, see [Wire a board](#wire-a-board). [Research and listening tests](docs/AUDIO.md).
+
+The four factory songs and 32 demos have individual mixes balanced against the MBV-1 showcase. Use GLO to adjust part levels and rack mix, or LFO K4 for drum ambience. To hear the new mix of a song you saved previously, load a fresh factory or demo copy. Save it to a spare slot to keep your earlier edits.
 
 | Play drums | Write the band | Count in | Overdub |
 |:---:|:---:|:---:|:---:|
 | ![Pads](docs/screens/pads.png) | ![Six parts](docs/screens/sequence.png) | ![Count](docs/screens/count.png) | ![Take](docs/screens/record.png) |
 | LFO | SEQ | REC from stop | REC while playing |
 
-1. **PLAY** starts the current project. **SAVE → white 1–4 → SEL twice** opens a saved song. **SAVE → white 5 → SELECT → SEL twice** loads a demo. Loading replaces unsaved edits. To start fresh, stop and choose **SAVE → K1 Blank → SEL twice**.
-2. **LFO** opens the drums. Play the 16 white keys, starting with kick, snare and hat. **SEQ** opens the lanes. Turn SELECT to choose one and tap white keys to toggle steps. Try kick on 1, 5, 9 and 13 and snare on 5 and 13. Tap SEQ again to see the whole band.
-3. **SEQ** from a pitched part opens the band grid and loops this scene. SELECT or black keys 1–6 choose lead, chords, guitar, bass, drone or drums. White keys edit the selected row. SEL mutes it. SEQ switches between overview and detail. **EDIT → SEL** returns to the arrangement.
+**All 27 keys play music on every page.** Use the panel to edit. SELECT means turn the dial; SEL means press it.
+
+1. **PLAY** starts the current project. To switch, press **SAVE**, choose **Load** or **Demo** with K1, turn SELECT and press SEL twice. Loading replaces unsaved edits. To start fresh, stop and choose **SAVE → K1 Blank → SEL twice**.
+2. **LFO** opens the drums. Play the 16 white keys, starting with kick, snare and hat. K4 mixes the reverb. Press **ENV four times** to choose Plate or Hall and shape the tail. For a beat, press **SEQ**, turn PRESET to choose a lane, turn SELECT to a step and press SEL to toggle it. Try kick on 1, 5, 9 and 13 and snare on 5 and 13. Tap SEQ again to see the whole band.
+3. **SEQ** loops the scene. ALGO chooses lead, chords, guitar, bass, drone or drums. SELECT moves the cursor and SEL adds or removes an event. SEQ switches between overview and detail. **EDIT → SEL** returns to the arrangement.
 4. **REC** captures notes or hits on the selected part. From stop, wait four clicks. During playback, wait for the next bar. Play one pass: recording closes at the part length and the band keeps looping. REC finishes early; PLAY stops. **SEL cancels or undoes** while shown, before you change page, turn a dial or start another take. Use SAVE to keep the result.
 
 **If a sound runs away, press both OCT buttons together** (Escape in the player). This stops playback, releases voices, clears the rack and sets the USB input to zero. Turn MASTER down before reconnecting a host.
@@ -50,7 +56,7 @@ The device renders one 256-frame block ahead (5.8 ms additional latency). The gu
 
 Power on the [browser player](https://krachmaninoff.github.io/MBV-1/) and scroll below the keys. **Listen** auditions one item. **Play all** plays the selected bank once, starting at your selection. **Stop** returns to the working session. The three banks are 32 songs, 256 dry patch auditions and 36 kits playing the same four-bar groove. The listening room pauses the main instrument and runs a separate copy of the synth.
 
-**To edit a demo on the FM-1 or in the player:** press SAVE, tap white 5, turn SELECT to choose a song. SEL twice replaces unsaved edits and starts the arrangement, on the next bar if playing. Each demo runs 12 bars, with eight editable scenes and looping off. To open it again after power-off, stop and save it to a slot. [Full demo index](docs/SOUNDS.md#32-original-demos).
+**To edit a demo on the FM-1 or in the player:** press SAVE, set K1 to Demo and turn SELECT to choose a song. SEL twice replaces unsaved edits and starts the arrangement, on the next bar if playing. Each demo runs 12 bars, with eight editable scenes and looping off. To open it again after power-off, stop and save it to a slot. [Full demo index](docs/SOUNDS.md#32-original-demos).
 
 [![The listening room playing Still Tides](docs/listening.png)](docs/listening.png)
 
@@ -60,41 +66,52 @@ Power on the [browser player](https://krachmaninoff.github.io/MBV-1/) and scroll
 
 Open the locally built `build/MBV-1.html` in Edge or Chrome and choose **Power on**. Start at low volume. The four shell hits open a three-second film, followed by a 2.6-second title hold. Play or turn anything to skip. Space runs the band. Drag or scroll dials and play the printed letter keys. On the hardware use PLAY, ALGO for part and PRESET for sound. The screen and synth run the same C sources in both builds.
 
+The **Live key map** lists the current encoder values, panel actions and performance shortcuts on the right, or below the instrument on small screens. Use **1–0** for the ten panel buttons in order, **Space** for PLAY, **R** for REC, **−/+** for OCT and **Escape** for panic. The letters printed on the keyboard play the selected part.
+
 1. On a pitched part press **ENV twice**, turn SELECT to Slowdive and try PRESET 5 and 6. Turning a family or variant edits the selected part. **SEL** also copies a board and macros into this scene. On voices 5–8 it sets the global room, pulse rate/depth, echo division and feedback as well. **ENV a third time** opens guitar / bass / pad / drone / noise / lead. Turn SELECT for type and PRESET for sound. HOME returns to the band. All **256 patches** are available through normal PRESET browsing.
-2. Press **FX**. Select Reverse, raise K1 wet, and move it through Fuzz with K2. Listen to the difference on a short note. PRESET chooses MidiVerb II 40, 42, 45, 46, 47 or 49, then the native Focus and Strings returns. FX again exposes tremolo rate and depth, tape time and feedback. Try rate 4 for two pulses per beat.
-3. Use **HOME** to reach live. White 1–8 cue scenes A–H at the next bar, leaving the automatic arrangement. White 9–14 mute the six parts; 15 copies and 16 pastes, including a local board. Black 1–8 change voicing, 9 toggles panel latch. SEL toggles the fill. **EDIT → SELECT → SEL** returns to the arrangement at the selected cue.
+2. Press **FX**. Select Reverse, raise K1 wet, and move it through Fuzz with K2. Listen to the difference on a short note. **PRESET replaces the selected pedal.** Turn fully right for Abyss. FX again exposes tremolo rate and depth, tape time and feedback. Try rate 4 for two pulses per beat.
+3. From Band press **HOME** for Live. SELECT picks a scene A–H and returns the action to Launch. SEL queues the scene for the next bar or cancels that launch. Use PRESET to choose Mute, Fill, Copy, Paste, Latch or Voicing, then SEL to apply. ALGO picks the part to mute or play. Copy includes the current scene's local board. **EDIT → SELECT → SEL** returns to the arrangement at the selected cue.
 
 ### Write a song
 
-**Make a second ending.** Start with a 16-step bass line. On the six-row SEQ screen, select bass and press the second-last black key (10). The line repeats across 32 steps and the editor shows the copy. Hold a note in the second bar and turn K1 for pitch or K2 for gate. A quick tap erases; holding for a third of a second lets you inspect a note without erasing it. On drums, K2 edits velocity.
+**Make a second ending.** Start with a 16-step bass line. On the six-row SEQ screen use ALGO to select bass, PRESET to choose Double, then SEL. The line repeats across 32 steps and the editor shows the copy. Turn SELECT to a note in the second bar. Adjust K1 for pitch or K2 for gate. The change is immediate; pressing SEL in Toggle mode would erase the note.
 
-**Black 10 doubles, black 11 undoes.** These shortcuts work on the six-row overview. Double any part of 1–32 steps. All 16 drum lanes, rolls and probabilities copy together; scene-wide macro motion stays in place. If there are hidden events beyond a shortened loop, press 10 again while prompted to replace them. The last black key restores one grid edit, including a pattern replacement. Switching between detail and overview keeps undo; leaving SEQ clears it.
+**Grid actions:** PRESET chooses Toggle, Double, Undo, Locks or Mute. SEL applies the action. Double works on parts of 1–32 steps. All 16 drum lanes, rolls and probabilities copy together; scene-wide macro motion stays in place. If prompted, press SEL again to replace hidden events beyond a shortened loop. Undo restores one edit, including a pattern replacement. Switching views keeps undo; leaving SEQ clears it.
 
 * **SAVE** opens the song library. K1 chooses Save, Load, Factory, Blank or Demo. K2, SELECT or PRESET picks the slot or demo. SEL twice confirms; HOME cancels. Load, Factory and Demo can switch on the next bar; SEL cancels a queued switch. Stop before saving or making a blank project. The last saved or loaded slot becomes the startup song. After a live load, press PLAY to stop before powering off. Factory and Demo only become startup songs if saved. With no preference the instrument tries A, then Factory A. Browser slots use local storage for this origin.
-* **SEQ**: each part loops 1–64 sixteenths. OCT changes page. White keys toggle steps. K1 note, K2 gate, K3 part length, K4 global swing. Hold a step while turning K1/K2 to set it. Chords sequences a four-note voicing per trigger. The drum row shows all hits until selected, then shows the current lane. Press SEQ for detail.
-* **Drums**: LFO opens pads. Black keys play softer hits. K1 kit, K2 gain, K3 length, K4 swing. In drum detail, SELECT picks the lane, K1 browses replacement patterns and K2 sets strength. Press SEQ to replace drums and drum locks or SEL to cancel. Patterns 1–128 are 32 grooves with four treatments each: core, dub cut, sticks, blown-out fills. 129–192 add 32 grooves with cut and roll variations. 193–200 are industrial rhythms. PRESET picks one of 36 synthesized kits.
-* **SEL in detail**: white key or SELECT picks a lock step. K1 rolls 1–4, K2 probability 25–100%, K3 chooses a macro, K4 locks it for this step (1–63, zero releases). One drum lane and one macro per step. Drum locks follow the drum loop; macro locks repeat every 64 steps. Press SEL again to exit.
-* **EDIT** browses cues. NOW is playing, PICK is the cursor, NEXT is queued. SELECT or white 1–8 picks without triggering; OCT moves eight cues. During playback SEL queues the pick for the next bar. Press SEL on the same pick to cancel, or choose another and press SEL to replace it. Stopped, SEL readies a cue and PLAY starts the pick. Stop clears the queue.
-* **EDIT again** toggles the cue editor without moving the cursor. K1 scene, K2 bars (0 holds), K3 transpose ±12, K4 cue count. White 1–8 assign scenes, 9–14 mute per cue, 15 deletes and 16 duplicates. Changes to the playing cue take effect on a bar boundary. Stop to remove the active cue. ARP then SEL holds, SEL on Band advances at the next bar.
+* **SEQ**: each part loops 1–64 sixteenths. OCT changes bar. K1 note, K2 gate, K3 part length, K4 global swing. On an empty pitched step, set K1/K2 and press SEL to write. Chords plays a four-note voicing per trigger. Press SEQ for detail.
+* **Drums**: LFO opens pads. Black keys play softer hits. K1 or PRESET chooses one of 36 kits, K2 gain, K3 length, K4 reverb mix. GLO K2 sends drums through the pedals separately. In drum detail, PRESET picks the lane, SELECT the step and K2 the strength. K1 stages a replacement beat. Press SEQ to replace drums and drum locks or SEL to cancel. Beats 1–128 are 32 grooves with four treatments each: core, dub cut, sticks, blown-out fills. 129–192 add 32 grooves with cut and roll variations. 193–200 are industrial rhythms.
+* **Locks**: choose a drum lane in detail, press SEQ for the overview, then choose PRESET Locks → SEL. SELECT picks a step. K1 rolls 1–4, K2 probability 25–100%, K3 chooses a macro, K4 locks it for this step (1–63, zero releases). One drum lane and one macro per step. Drum locks follow the drum loop; macro locks repeat every 64 steps. Press SEL again to exit.
+* **EDIT** browses cues. NOW is playing, PICK is the cursor, NEXT is queued. SELECT picks without triggering; OCT moves eight cues. During playback SEL queues the pick for the next bar. Press SEL on the same pick to cancel, or choose another and press SEL to replace it. Stopped, SEL readies a cue and PLAY starts the pick. Stop clears the queue.
+* **EDIT again** toggles the cue editor without moving the cursor. K1 scene, K2 bars (0 holds), K3 transpose ±12, K4 cue count. PRESET chooses Queue, Duplicate, Delete, Mute or Voicing; SEL applies it. Mute affects the ALGO part for that cue; Voicing changes the referenced scene. Changes to the playing cue take effect on a bar boundary. Stop to remove the active cue. ARP then SEL holds, SEL on Band advances at the next bar.
 * **GLO**: part gain, drum send, USB return, rack mix. SEL mutes. GLO again: boot (1 audible, 2 silent, 3 short, 4 skip), reduced motion, colour stock, loop song. Save the project to retain its settings. **LFO twice** opens the full-screen film, SELECT changes colour. Macros on band/live/film: Haze, Glide, Bloom, Burn.
 
 ### Shape a sound
 
 **Pitched tracks:** ENV opens attack, release, tone and gain. Turn SELECT forward one detent for colour, air, drift and edge. Each starts at 50 (the patch as designed). Drift scales the pitch movement from Glide. These four offsets follow the scene and track when copying scenes and switching presets. The 32 engines include picked strings, bowed strings, breath-driven reeds, ring modulation, octave fuzz, octave swells and bounded phase feedback. Try Pale Saints → foxglove, Spacemen 3 → slow orbit and Boris → earth wire.
 
-**Drums:** press ENV repeatedly or turn SELECT. Play a pad on any of these pages to select and audition it. Settings apply to subsequent hits across the project; the kit itself changes per scene.
+**Glide:** a strike bends downward from the played note. It settles without a repeating pitch wobble. K2 sets the depth; the bass track stays anchored. Re-strike to start at pitch again.
+
+**Drums:** press ENV and choose the lane with K1 on Tune. Press ENV again or turn SELECT to change pages. Playing a pad auditions it without moving the edit cursor. Settings apply to subsequent hits across the project; the kit itself changes per scene. Try Oxford for a roomy backbeat, Brushwork for softer attacks, Jungle for short breaks, Dub cellar for low kicks or Cold steel for metallic hits.
 
 | Page | K1 | K2 | K3 | K4 |
 |---|---|---|---|---|
 | Tune | Lane | Pitch | Decay | Whole kit gain |
 | Shell | Model | Wire noise | Attack snap | Saturation |
 | Channel | Pad gain | Brightness | Pan (50 centre) | FX send (50 follows GLO; 0 dry, 100 fully routed) |
+| Reverb (all pads) | Plate / Hall | Decay | Tone | Mix (same as LFO K4) |
 
-Model 0 follows the kit. Override just the snare or build a hybrid kit: 1 skin, 2 felt, 3 chopped, 4 metallic, 5 dub, 6 crushed, 7 spring, 8 room. Older v2/v3 project records load with neutral settings; saving upgrades the record to v4. Keep backups before changing firmware.
+**Try the showcase sound:** select Oxford, then press ENV four times. Choose Hall, decay 53, tone 52 and mix 45. Plate builds faster and sounds brighter. For a long tail, try decay 88. Mix controls the stereo return independently of decay.
+
+Model 0 follows the kit. Override just the snare or build a hybrid kit: 1 skin, 2 felt, 3 chopped, 4 metallic, 5 dub, 6 crushed, 7 spring, 8 room. v2–v5 projects start with the reverb mix at zero; v6 retains its mix. Saving writes v7. Use a spare slot to keep a copy readable by older firmware.
 
 ### Wire a board
 
-All six pedals run left to right on one row. SELECT or white 1–6 picks up a pedal. K1 wet, K2 inserts it anywhere, K3 reverse swell length, K4 overall mix. White 9–14 jumps it directly to slots 1–6; the other pedals retain their order. SEL or white 7 bypasses; enabling a zero-wet effect starts at 50%. OCT changes the split point from serial to two equal parallel returns. White 8 toggles the split after the selection. **2 + 4**, for example, feeds the original input separately to slots 1–2 (pink) and 3–6 (cyan). White 15 forks the shared board for this scene or discards the fork and rejoins the shared board. White 16 resets order, bypass and split. Wet levels follow pedal identity. The MidiVerb program, time controls and rack output mix are global. A clean bass path and independent drum send keep the rhythm audible.
+**Six slots, any combination.** Press FX. SELECT picks a slot. PRESET chooses Reverse, Fuzz, Chorus, Tremolo, Tape, 40, 42, 45, 46, 47, 49, Soft Focus, Strings or Abyss. Each slot has its own effect, wet level, bypass and history. Swapping the type fades and clears just that pedal. Moving a pedal carries its sound and tail with it.
+
+**Six Soft Focus pedals:** select slot 1, turn PRESET fully right and back two steps, then set K1 to 36. Choose **ALGO → Copy right** and press **SEL five times**. Each press replaces the next slot with a copy and moves selection there. Press OCT+ three times from serial for two parallel chains of three. Try a short chord, leave a gap, then switch to mono. Six 100% wet reverbs can take seconds to build up.
+
+K1 wet, K2 move, K3 reverse rise, K4 master FX mix. OCT changes the split. ALGO chooses the action for SEL: Bypass, Copy right, Local / all or Reset. Local / all gives the scene its own board or rejoins the shared board. Reset requires SEL twice and restores stock types and order, clears bypass and split, and retains wet levels. FX again edits global pulse and tape; PRESET here changes the selected custom room or the stock Bloom program. Timing and rack mix are shared.
 
 USB/TRS MIDI channels 1–5 play the pitched tracks, 10 the drum kit from note 36, other channels follow selection. CC16–19 control macros, CC64 holds the arrangement, CC65 advances, FA/FC start and stop. USB return is host audio, enabled with GLO K3. Disable host monitoring of the returned signal before raising it. The browser build uses simulated ports. External MIDI clock, individual drum nudges, deep undo and a project librarian are outstanding.
 
@@ -106,8 +123,10 @@ Clone recursively, or run `git submodule update --init --recursive`. Windows x64
 uv run --no-project --python 3.14 --with ziglang==0.14.1 --with pillow==13.0.0 python build.py web
 uv run --no-project --python 3.14 --with pillow==13.0.0 python tests/run.py
 uv run --no-project --python 3.14 python tests/tails.py
+uv run --no-project --python 3.14 python tests/cymbals.py
 uv run --no-project --python 3.14 --with ziglang==0.14.1 python -m ziglang cc -O2 -g0 -ffp-contract=off -std=c99 -DPLAT_HOST -Ibase/include -Iapp -Iapp/build/gen tests/render_cost.c -o build/render-cost.exe
 ./build/render-cost.exe
+./build/render-cost.exe --catalog
 uv run --no-project --python 3.14 --with pillow==13.0.0 python tests/layout.py
 uv run --no-project --python 3.14 --with playwright python tests/browser.py
 uv run --no-project --python 3.14 --with pillow==13.0.0 --with reportlab==5.2.0 --with pymupdf==2.3 python tools/press.py --video
@@ -126,7 +145,7 @@ The FM-1, browser player and simulator use the same [startup cues](app/performan
 
 Run `python tools/prune.py` with Python 3.14 to preview removal of generated frames, temporary renders and cache files. Pass `--final` to include extracted toolchains, staged sources, simulator and debug objects. Add `--apply` after reviewing the list. Rebuild before testing again. The script only operates on ignored paths inside this checkout.
 
-The maker confirmed clean playback after the DSP update on an FM-1. Read the [release checklist](docs/RELEASE.md) for what has been tested on the current candidate.
+See the [release checklist](docs/RELEASE.md) for hardware test results by version.
 
 ## License
 

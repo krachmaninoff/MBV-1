@@ -16,7 +16,9 @@ FPS=30
 BAR=240/91
 LENGTH=22*BAR
 FRAMES=round(LENGTH*FPS)
-ROUTE={0:(0,1.08),2:(2,.95),4:(3,1.15),6:(1,.9),9:(9,1.11)}
+# The two guitar parts enter together at 00:26. Keep their relative balance.
+GUITAR_LIFT=10**(.6/20)
+ROUTE={0:(0,1.30*GUITAR_LIFT),2:(2,1.12*GUITAR_LIFT),4:(3,1.15),6:(1,.9),9:(9,1.11)}
 INK='#110717'; PINK='#ff598b'; PAPER='#fff1e0'; CYAN='#83fff4'
 
 def packets(start,bars,route=ROUTE):
@@ -25,23 +27,25 @@ def packets(start,bars,route=ROUTE):
     return events
 
 def setup():
-    actions=['spin SELECT -19','spin K1 -8','spin K2 -10','spin K3 -15','spin K4 11']
-    for j,(patch,gain,attack,tail) in enumerate([(234,74,1,16),(232,58,2,7),(168,61,1,17),(235,78,1,6)]):
+    actions=['spin SELECT -19','spin K1 5','spin K2 -12','spin K3 -4','spin K4 2']
+    for j,(patch,gain,attack,tail) in enumerate([(234,100,3,33),(232,61,4,15),(168,74,3,37),(235,81,6,14)]):
         if j:actions.append('spin ALGO 1')
         actions+=['spin PRESET -256',f'spin PRESET {patch}','tap ENV','spin K1 -100',f'spin K1 {attack}',
                   'spin K2 -100',f'spin K2 {tail}','spin K4 -100',f'spin K4 {gain}','tap HOME']
-    return actions+['spin ALGO 2','spin PRESET -36','spin PRESET 4','spin ALGO -4','tap FX',
-                    'spin SELECT 5','spin K1 15','spin SELECT -5','tap HOME','wait 500']
+    # Factory A now includes the approved mic levels and Hall settings.
+    # Retain the former panel setup time so the modulation clocks line up.
+    return actions+['tap LFO','spin K1 -36','spin K1 4','wait 567','expect kit 4','expect drumRoom 45',
+                    'tap HOME','spin ALGO -4','tap FX',
+                    'spin K1 -30','spin SELECT 2','spin K1 8','spin SELECT 3','spin K1 -10','spin SELECT -5','tap HOME','wait 500']
 
-def automation():
-    # Non-blocking presses leave the MIDI clock free between press/release.
+def screen_moves():
+    # Only browse the board for the close-ups. The music pass never runs
+    # these controls, even when a button edge coincides with a note.
     moves=[(1,'LFO'),(2,'GLO'),(2.2,'spin ALGO -2'),(3.2,'spin ALGO -2'),
            (9.84,'HOME'),(9.9,'spin ALGO -5'),(11,'ENV'),
            (12,'HOME'),(12.06,'spin ALGO 2'),(12.1,'ENV'),(12.17,'spin SELECT 1'),
-           (12.52,'spin K3 14'),(12.74,'spin K4 8'),(13,'FX'),(13.4,'spin K1 23'),
-           (14,'spin K2 1'),(14.88,'spin K2 -1'),(15,'OCT+'),(15.09,'OCT+'),(15.18,'OCT+'),
-           (15.56,'spin SELECT 5'),(15.68,'spin K1 13'),(16,'FX'),(16.16,'spin PRESET 4'),
-           (16.52,'spin K4 14'),(19.8,'HOME'),(21,'LFO'),(21.07,'LFO'),(21.49,'spin SELECT 1')]
+           (13,'FX'),(14,'spin SELECT 1'),(15,'spin SELECT 1'),(16,'spin SELECT 3'),
+           (19.8,'HOME'),(21,'LFO'),(21.07,'LFO'),(21.49,'spin SELECT 1')]
     result=[]
     for bar,op in moves:
         t=round(bar*BAR*1000)
@@ -66,10 +70,16 @@ def timeline(cmds,events,ms,shots=None):
 
 def capture(tmp):
     frames=[tmp/f'f{i:04}.png' for i in range(FRAMES)]
-    cmds=setup()+['expect bpm 91','expect playing 0','wav performance.wav']
-    timeline(cmds,packets(24,22)+automation(),round(LENGTH*1000),frames)
-    cmds+=['wavstop','expect playing 0','expect valid 1']
-    run(tmp,'music',cmds)
+    performance=packets(24,22)
+    assert all(op.startswith('packet ') for _,op in performance)
+    fixed=['expect bpm 91','expect playing 0','expect route 123456','expect split 0','expect bypass 0',
+           'expect focusCount 0','expect drumRoom 45','expect drumSpace 1','expect drumDecay 53','expect drumTone 52','expect valid 1']
+    cmds=setup()+fixed+['wav performance.wav']
+    timeline(cmds,performance,round(LENGTH*1000))
+    run(tmp,'music',cmds+['wavstop']+fixed)
+    cmds=setup()
+    timeline(cmds,performance+screen_moves(),round(LENGTH*1000),frames)
+    run(tmp,'panel',cmds+fixed+['tap FX','expect type 13','expect wet 31'])
     # Actual power-on screen, then separate recorder and song editor inserts.
     def insert(start,end,cmds,events):
         a,b=[round(t*BAR*FPS) for t in (start,end)]
@@ -89,15 +99,15 @@ def capture(tmp):
     cmds+=['tap LFO','expect page 14','expect track 5','wait 300']
     kit=[(t+round(BAR*1000),p) for t,p in packets(44,1,{9:ROUTE[9]})]
     ms=lambda b:round(b*BAR*1000)
-    edits=[(0,'tap REC'),(ms(2),'tap SEQ'),(ms(2.08),'spin SELECT 1'),(ms(2.48),'tapkey w10'),
-           (ms(3),'tap SEL'),(ms(3.13),'tapkey w4'),(ms(3.33),'spin K1 2'),(ms(3.65),'spin K2 -1'),
-           (ms(4),'tap SEQ'),(ms(4.09),'spin SELECT -2'),(ms(4.22),'tapkey b9'),
-           (ms(5.05),'key w0 down'),(ms(5.2),'spin K2 2'),(ms(5.43),'key w0 up'),(ms(5.65),'tapkey b10')]
+    edits=[(0,'tap REC'),(ms(2),'tap SEQ'),(ms(2.08),'spin PRESET 1'),(ms(2.25),'spin SELECT 10'),(ms(2.48),'tap SEL'),
+           (ms(2.84),'tap SEQ'),(ms(2.92),'spin PRESET 3'),(ms(3),'tap SEL'),(ms(3.13),'spin SELECT -6'),(ms(3.33),'spin K1 2'),(ms(3.65),'spin K2 -1'),
+           (ms(4),'tap SEQ'),(ms(4.09),'spin ALGO -2'),(ms(4.16),'spin PRESET 1'),(ms(4.22),'tap SEL'),
+           (ms(5.2),'spin K2 2'),(ms(5.43),'spin PRESET 2'),(ms(5.65),'tap SEL')]
     run(tmp,'write',insert(4,10,cmds,kit+edits)+['expect page 2','expect detail 0','expect valid 1'])
     clips=['spin SELECT -19','tap PLAY','tap ARP','wait 320']
     keys=[(i*38,f'key {k} down') for i,k in enumerate([0,7,12,16])]
     keys+=[(ms(.89)+i*4,f'key {k} up') for i,k in enumerate([0,7,12,16])]
-    keys+=[(ms(.5),'spin K1 2'),(ms(.95),'tap HOME'),(ms(1),'tap HOME'),(ms(1.17),'tapkey w3'),
+    keys+=[(ms(.5),'spin K1 2'),(ms(.95),'tap HOME'),(ms(1),'tap HOME'),(ms(1.17),'spin SELECT 3'),
            (ms(1.66),'tap SEL'),(ms(2),'tap EDIT'),(ms(2.2),'spin SELECT 2'),(ms(2.42),'tap SEL'),
            (ms(2.64),'spin SELECT 1'),(ms(2.94),'tap PLAY'),(ms(3),'tap SAVE'),(ms(3.08),'spin K1 4'),
            (ms(3.39),'spin K2 1'),(ms(3.66),'spin K2 6')]
@@ -111,21 +121,21 @@ def capture(tmp):
 
 # Start bar, plate, headline, controls and short screen caption.
 CUTS=[(0,'offset','mbv-1','M-VAVE FM-1','Shoegaze groovebox'),
-      (1,'stomp','drum pads','LFO','16 pads  /  36 kits'),
+      (1,'stomp','drum kit','LFO   /   OXFORD','16 pads. Watch the toms light up.'),
       (2,'wash','the band','GLO   +   ALGO','Mix six parts. Send drums to FX.'),
       (4,'negative','one take','REC','Four clicks to count you in.'),
       (5,'negative','one take','REC','Play a bar. It loops back.'),
-      (6,'stomp','the break','SEQ   +   SELECT','Pick a lane. Tap in a hit.'),
+      (6,'stomp','the break','SEQ   +   SELECT','Pick a step. SEL toggles the hit.'),
       (7,'stomp','step locks','SEL   +   K1 / K2','Set rolls and probability.'),
-      (8,'petals','six tracks','SEQ   /   BLACK 10','Double the bass line.'),
-      (9,'petals','variation','K2   /   BLACK 11','Edit the copy. Undo with one tap.'),
+      (8,'petals','six tracks','PRESET   +   SEL','Double the bass line.'),
+      (9,'petals','variation','K2   /   PRESET   +   SEL','Edit the copy. Choose Undo.'),
       (10,'wash','chord view','HOME','Follow the current and next chords.'),
       (11,'wash','twin guitars','ENV','256 patches  /  32 band families'),
-      (12,'offset','pick & wire','ENV   +   SELECT','Shape drift and attack.'),
-      (13,'stomp','pedalboard','FX   +   K1','Six pedals. Bring up Reverse.'),
-      (14,'stomp','fuzz first','K2','Move Reverse behind Fuzz.'),
-      (15,'stomp','parallel','OCT +','Split the chain into two paths.'),
-      (16,'wash','soft focus','FX   +   PRESET','One of eight stereo spaces.'),
+      (12,'offset','pick & wire','ENV   +   SELECT','Colour, air, drift and edge.'),
+      (13,'stomp','pedalboard','FX','Reverse leads the six-pedal chain.'),
+      (14,'stomp','fuzz','SELECT   /   02','The swell drives the fuzz.'),
+      (15,'negative','chorus','SELECT   /   03','Two moving voices spread the chord.'),
+      (16,'wash','abyss','SELECT   /   06','A falling tail behind the guitars.'),
       (17,'petals','arpeggio','ARP   +   K1','Hold keys. Change direction.'),
       (18,'negative','live scenes','HOME','Cue the next scene on the bar.'),
       (19,'negative','song mode','EDIT   +   SEL','Queue a cue on the next bar.'),

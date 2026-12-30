@@ -59,6 +59,7 @@ class Band extends AudioWorkletProcessor {
   }
   bind(w){
     this.w=w;this.blits=-1;
+    this.panelMemory=new Uint8Array(w.memory.buffer);this.legend='';
     this.screen=new Uint16Array(w.memory.buffer,w.web_fb(),57600);
     this.left=new Float32Array(w.memory.buffer,w.web_out_l(),128);
     this.right=new Float32Array(w.memory.buffer,w.web_out_r(),128);
@@ -80,7 +81,15 @@ class Band extends AudioWorkletProcessor {
     w.web_render(128);outputs[0][0].set(this.left);outputs[0][1].set(this.right);
     if(this.blits!==w.web_blits()){
       this.blits=w.web_blits();const pixels=this.screen.slice();
-      this.port.postMessage({pixels,buttons:w.web_lit_buttons(),keys:w.web_lit_keys()},[pixels.buffer]);
+      const state={pixels,buttons:w.web_lit_buttons(),keys:w.web_lit_keys(),preview:w===this.preview};
+      let legend='';
+      for(let i=0;i<24;i++){
+        const p=w.panel_label(i);
+        for(let j=p;j<p+48&&this.panelMemory[j];j++)legend+=String.fromCharCode(this.panelMemory[j]);
+        legend+='|';
+      }
+      if(legend!==this.legend){state.legend=legend;this.legend=legend}
+      this.port.postMessage(state,[pixels.buffer]);
     }
     if(w===this.preview){
       const playing=w.audition_playing();

@@ -1,10 +1,10 @@
 {
-  "tag": "v1.0.2",
+  "tag": "v1.0.3",
   "identity": "FM-1_917300",
-  "sha256": "02e13db4e872c2ad14faa23c4dc0ec02349d3e1e591fabeb740292d3468a0c41",
-  "tested_from_v15": true,
-  "tested_from_custom": true,
-  "tested_return": true,
-  "tested_save_reboot": true,
-  "distribution_reviewed": true
+  "sha256": "e57b0fdca44c112d13339f664020932d52417c85e35b036ea57d1846ca250a74",
+  "tested_from_v15": false,
+  "tested_from_custom": false,
+  "tested_return": false,
+  "tested_save_reboot": false,
+  "distribution_reviewed": false
 }

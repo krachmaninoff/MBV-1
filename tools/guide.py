@@ -34,7 +34,7 @@ def sheet():
         text(26,69,title,33,paper,'bold');text(516,65,f'0{page}    /    02',11,ice,'bold')
         rect(27,798,W-54,.7,red)
         text(27,817,'MBV-1    /    krachmaninoff',10,red,'bold')
-        text(274,817,'F = first white key. Count white and black keys separately, left to right.',9,muted)
+        text(274,817,'The keyboard always plays. SELECT turns the dial; SEL presses it.',9,muted)
     def label(x,y,s):text(x,y,s,14,red,'bold')
     def screen(name,x,y,width):
         doc.drawImage('docs/screens/'+name+'.png',x,H-y-width,width,width)
@@ -50,13 +50,13 @@ def sheet():
         ('MASTER','Overall volume. Start low before pressing PLAY.'),
         ('SELECT','Tempo on Band. Else browse the current page.'),
         ('ALGO','Lead, chords, guitar, bass, drone or drums.'),
-        ('PRESET','Voice or kit. In FX: room. In Tapes: slot or demo.'),
+        ('PRESET','Voice or kit. In FX: pedal type. In Tapes: song.'),
         ('K1–K4','Edit the four values shown along the bottom.'),
         ('HOME','Return to Band. Tap on Band for Live scenes.'),
         ('PLAY','Start or stop. Stop also releases held voices.'),
         ('REC','One pass. Tap again to finish. SEL undoes.'),
         ('OCT− / +','Octave. In SEQ: bar. In FX: parallel split point.'),
-        ('27 KEYS','Play notes or drums. White keys also edit steps.')])
+        ('27 KEYS','Notes, drum hits or held arpeggios on every page.')])
     column(307,'B   /   Open a mode',[
         ('FX','Pedalboard. Tap again for pulse and echo.'),
         ('SEL','Context button: see the right column below.'),
@@ -64,24 +64,25 @@ def sheet():
         ('LFO','16 drum pads. Tap again for the film.'),
         ('EDIT','Browse cues. Press again to edit your pick.'),
         ('GLO','Mixer. Tap again for system and DSP readings.'),
-        ('SAVE','White 1–4 load slots. White 5 browses demos.'),
+        ('SAVE','K1 action, SELECT slot or demo. SEL twice.'),
         ('ARP','Hold keys to arpeggiate. Tap again to leave.'),
         ('SEQ','Loop scene. Toggle band grid / part detail.'),
         ('BOTH OCT','Panic: stop, clear tails and mute USB input.')])
     label(27,479,'C   /   What the knobs do on each page')
-    rows=[('Band / Live / Film','Haze','Glide','Bloom','Burn','Next cue / Fill / Back'),
-          ('Drum pads','Kit','Gain','Length','Swing','Mute kit'),('Band grid','Note / beat','Gate / hit','Length','Swing','Mute part'),
+    rows=[('Band / Live / Film','Haze','Glide','Bloom','Burn','Next cue / Action / Back'),
+          ('Drum pads','Kit','Gain','Length','Reverb','Mute kit'),('Band grid','Note / beat','Gate / hit','Length','Swing','Toggle / action'),
           ('Voice','Attack','Release','Tone','Level','Mute part'),('Shape','Colour','Air','Drift','Edge','Mute part'),
           ('Sleeves','Family','Voice','Tone','Level','Apply board¹'),('Sounds','Type','Sound','Attack','Tail','Apply and exit'),
           ('Drums: tune','Lane','Tune','Decay','Kit gain','Mute kit'),('Drums: shell','Model','Wire','Snap','Grit','Mute kit'),
-          ('Drums: channel','Level','Tone','Pan','Send','Mute kit'),('Steps','Note / beat','Gate / hit','Length','Swing','Locks / cancel beat'),
-          ('Step lock','Roll','Odds','Macro','Depth','Back to steps'),('Rack','Wet','Move','Rise','Mix','Bypass effect'),
+          ('Drums: channel','Level','Tone','Pan','Send','Mute kit'),('Drums: reverb','Plate / Hall','Decay','Tone','Mix','Mute kit'),
+          ('Steps','Note / beat','Gate / hit','Length','Swing','Toggle / cancel beat'),
+          ('Step lock','Roll','Odds','Macro','Depth','Back to steps'),('Rack','Wet','Move','Rise','Mix','Apply ALGO action'),
           ('Space','Rate','Chop','Time','Regen','—'),('Arp','Direction','Rate','Gate','Octaves','Hold / resume cue'),
-          ('Song: EDIT twice','Scene','Bars','Shift','Cue count','Queue / cancel'),('Mixer','Part level','Drum FX','USB in','Mix','Mute part'),
+          ('Song: EDIT twice','Scene','Bars','Shift','Cue count','Apply PRESET action'),('Mixer','Part level','Drum FX','USB in','Mix','Mute part'),
           ('System','Boot','Still','Colour','Loop','—'),('Tapes','Action','Slot / demo','—','—','Confirm twice')]
     for i,row in enumerate([('MODE','K1','K2','K3','K4','SEL BUTTON')]+rows):
-        y=488+i*13.9
-        if not i or i%2:rect(27,y,541,13.9,ink if not i else '#f7e6ea')
+        y=488+i*13.2
+        if not i or i%2:rect(27,y,541,13.2,ink if not i else '#f7e6ea')
         for j,(x,s) in enumerate(zip((34,145,218,285,354,425),row)):
             text(x,y+11,s,9.6,paper if not i else red if not j else ink,'bold' if not i or not j else 'book')
     text(27,782,'¹ Sleeves 5–8 also change the global room, pulse and tape settings. On Voice, turn SELECT for Shape.',9.5,muted)
@@ -93,37 +94,37 @@ def sheet():
         'Play one pass. It loops automatically. REC ends early; SEL undoes while shown.',
         'Stop, SAVE → K2 slot → SEL twice. Boot recalls the last saved or loaded slot.']),
         ('live','02   Play along',[
-        'From Band press HOME. White 1–8 cue scenes A–H at the next bar.',
-        '9–14 mute parts; 15 copies a scene and 16 pastes. SEL toggles the fill.',
-        'Black 1–8 change voicing. Black 9 latches notes. PLAY stops a running take.',
+        'From Band press HOME. SELECT a scene, SEL to launch on the next bar.',
+        'PRESET chooses launch, mute, fill, copy, paste, latch or voicing. SEL applies.',
+        'ALGO selects the part to mute or play. All 27 keys stay musical.',
         'To return to the timeline, press EDIT, turn SELECT and press SEL.']),
         ('locks','03   Build a break',[
-        'LFO: white keys play the kit. SEQ opens the drum lanes. SELECT row, white keys toggle hits.',
-        'Try kicks on 1, 5, 9, 13 and snares on 5, 13. OCT changes the 16-step page.',
+        'LFO: K1 picks a kit, K2 kit level, K4 reverb. Kit changes keep your pad edits.',
+        'SEQ: PRESET lane, SELECT step, SEL toggles a hit. OCT changes the 16-step page.',
         'K1 browses beats. SEQ replaces all drum lanes and locks; SEL cancels.',
-        'For a roll: SEL, tap a snare step, set K1 roll and K2 odds. SEL exits.']),
+        'For a roll: on the band grid choose PRESET Locks, SEL. K1 roll, K2 odds. SEL exits.']),
         ('sequence','04   Write the band',[
-        'From a pitched part, SEQ loops the scene. SELECT picks a row; SEL mutes it.',
-        'Black 10 doubles a part up to 64 steps. Black 11 undoes one edit before leaving SEQ.',
-        'Tap a white step to write or erase. Hold it: K1 pitch, K2 gate or hit strength.',
+        'SEQ loops the scene. ALGO part, SELECT step. SEL adds or removes an event.',
+        'On the band grid, PRESET chooses Toggle, Double, Undo, Locks or Mute. SEL applies.',
+        'K1 pitch, K2 gate or strength. An occupied step changes in place.',
         'K3 length, K4 swing. SEQ zooms in. OCT changes bars. EDIT then SEL returns to the song.']),
         ('sleeves','05   Find a sound',[
         'On a pitched part press ENV twice. SELECT family, PRESET voice.',
         'Try Slowdive 6 or Curve 5. SEL applies the matching board.',
         'A third ENV opens guitar, bass, pad, drone, noise and lead. Twelve per type.',
-        'On drums, tap ENV to cycle Tune, Shell and Channel. Play a pad to select it.']),
+        'On drums, ENV cycles Tune, Shell, Channel and Reverb. ENV ×4 opens Plate / Hall.']),
         ('parallel','06   Rewire the rack',[
-        'FX: SELECT or white 1–6 picks a pedal. K1 wet, K2 move. SEL bypasses.',
-        'White 9–14 inserts in slot 1–6. OCT splits pink and cyan paths. 0 is serial.',
-        'White 15 forks a local board or discards it. White 16 resets order and split.',
-        'PRESET: 40, 42, 45, 46, 47, 49, Focus, Strings. FX again edits pulse and echo.']),
+        'FX: SELECT picks a slot. PRESET changes its type. K1 wet, K2 move.',
+        'Soft Focus in slot 1 at 36%: ALGO Copy right, then press SEL five times for all six.',
+        'ALGO chooses bypass, copy, local/all or reset. SEL applies. OCT splits the paths.',
+        'PRESET fully right: Abyss. HOME: K1 haze, K2 pitch fall, K3 bloom, K4 burn.']),
         ('song','07   Arrange the set',[
-        'EDIT: SELECT or white 1–8 browses. OCT pages. PLAY starts the pick if stopped.',
+        'EDIT: SELECT browses. OCT pages. PLAY starts the pick if stopped.',
         'SEL queues for the next bar. Same pick cancels. EDIT again edits that cue.',
-        'In edit: white 1–8 scene, 9–14 mute, 15 cut, 16 duplicate. K2 bars (0 holds).',
-        'SAVE → white 1–4 for slots or 5 for demos. SELECT, SEL twice. Replaces unsaved edits.']),
+        'In edit: PRESET chooses queue, duplicate, delete, mute or voicing. SEL applies.',
+        'SAVE: choose Load or Demo with K1. SELECT, SEL twice. Replaces unsaved edits.']),
         ('system','08   Set up the stage',[
-        'GLO: K3 brings in USB audio. Disable host monitoring first. K4 blends FX.',
+        'GLO: ALGO part, K1 level, K2 drum FX, K3 USB in, K4 mix. Disable host monitoring first.',
         'GLO again: boot 1 sound, 2 silent, 3 short, 4 skip. K2 reduces motion.',
         'K3 chooses film stock. K4 loops the song. Stop after a live load to remember its slot.',
         'DSP marks heavy load. If sound runs away, press both OCT buttons together.'])]

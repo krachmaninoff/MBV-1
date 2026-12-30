@@ -2,7 +2,7 @@
 // fm1-base verifies CRC per object. Commit the small manifest last so an
 // interrupted save never points into a partially written set of sheets.
 typedef struct { uint32_t version,side,stamp; } Directory;
-// Keep the v2-v4 directory as the prefix for older firmware. Each reference
+// Keep the legacy directory prefix. Each reference
 // names a complete committed generation, never a guess at the other side.
 typedef struct { Directory dir; uint32_t scene; } Reference;
 typedef struct { Reference current,previous; } Catalogue;
@@ -27,6 +27,9 @@ static int read_generation(unsigned slot,Tape *t,Directory dir){
     unsigned bytes=sizeof *t;
     if(dir.version==0x4d425602u)bytes=(__builtin_offsetof(Tape,local)-2+3)&~3u;
     else if(dir.version==0x4d425603u)bytes=(__builtin_offsetof(Tape,pad)+3)&~3u;
+    else if(dir.version==0x4d425604u)bytes=(__builtin_offsetof(Tape,type)+3)&~3u;
+    else if(dir.version==0x4d425605u)bytes=(__builtin_offsetof(Tape,drumRoom)+3)&~3u;
+    else if(dir.version==0x4d425606u)bytes=(__builtin_offsetof(Tape,drumSpace)+3)&~3u;
     unsigned obj=OBJ_DATA+slot*6+dir.side*3;
     for(unsigned offset=0;offset<bytes;offset+=3840,obj++){
         uint8_t *p=(uint8_t*)t+offset;
@@ -41,7 +44,13 @@ static int read_generation(unsigned slot,Tape *t,Directory dir){
         t->shared.bypass=t->shared.split=0;
         for(unsigned i=__builtin_offsetof(Tape,local);i<sizeof *t;i++)raw[i]=0;
     }
-    if(dir.version!=EDITION){default_pads(t);t->version=EDITION;}
+    if(dir.version<0x4d425604u)default_pads(t);
+    if(dir.version<0x4d425605u)__builtin_memset(t->type,0,sizeof t->type);
+    if(dir.version<0x4d425606u)t->drumRoom=0;
+    if(dir.version<0x4d425607u){
+        t->drumSpace=DRUM_PLATE;t->drumDecay=DEFAULT_DECAY;t->drumTone=DEFAULT_TONE;
+        t->version=EDITION;
+    }
     return valid(t);
 }
 static int load_tape(unsigned slot,Tape *t,Reference *ref){

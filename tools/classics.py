@@ -47,7 +47,7 @@ def section(token,title,art,beat,routing,patches,kit,room,macros,labels):
                 'spin K1 -100',f'spin K1 {attack}','spin K2 -100',f'spin K2 {tail}',
                 'spin K4 -100',f'spin K4 {level}','tap HOME']
     setup+=['spin ALGO 1','spin PRESET -36',f'spin PRESET {kit}','spin ALGO -5','tap FX',
-            f'spin PRESET {room-2}','spin SELECT 5','spin K1 15','tap GLO']
+            'spin SELECT 5','spin PRESET -16',f'spin PRESET {room+5}','spin K1 15','tap GLO']
     # Keep visual controls on the main simulator clock. No sequencer backing.
     steps=[]
     for i,(a,b,display) in enumerate(labels):
@@ -67,7 +67,7 @@ def insert(chapters):
         [(234,67,2,14),(232,65,2,7),(160,57,1,16),(235,81,1,6),(196,21,31,42)],4,2,(-11,-17,-24,-14),[
         ('RIDE    /    91 BPM','The keyboard loop carries the pulse.','spin ALGO 1'),
         ('LEAVE ORGAN    /    OXFORD','Listen for the kit joining underneath.','tap FX;tap FX'),
-        ('CHROME FOUR','A picked bass enters below the organ.','tap GLO;spin ALGO 2')])
+        ('CHROME FOUR','A deep bass enters below the organ.','tap GLO;spin ALGO 2')])
     slow=section('Alison','alison','petals',36,
         {0:(2,.94),1:(3,1.05),2:(1,.92),3:(0,2.4),4:(1,.86),5:(4,3.8),9:(9,1.62)},
         [(244,46,6,26),(237,52,22,47),(162,62,3,33),(173,67,1,11),(236,46,19,44)],10,6,(15,4,0,-18),[

@@ -7,13 +7,13 @@
 | Add a snare roll | Hold a chord | Cue the next scene |
 |:---:|:---:|:---:|
 | ![Step locks](screens/locks.png) | ![Arpeggiator](screens/arp.png) | ![Live scene launch](screens/live.png) |
-| LFO · SEQ · SEL · white key | ARP · hold keys | HOME on Band · white 1–8 |
+| SEQ grid · PRESET Locks · SEL | ARP · hold keys | HOME on Band · SELECT · SEL |
 
 The 5:04 walkthrough uses the FM-1 simulator's screen and stereo output, with control cues, embedded chapters and a waveform for each take. The USB example feeds a separate MBV-1 guitar performance into the simulator's USB return. The MIDI example sends controller messages to the simulated board.
 
 ## YouTube upload notes
 
-**Title:** MBV-1 • A shoegaze groovebox for the M-VAVE FM-1 | Full demo
+**Title:** MBV-1
 
 **Description:** Go from a pulsing organ and a washed-out picked guitar to a programmed break and a complete backing track. Hear what changes when reverse reverb moves behind fuzz, then split the board into two parallel paths. MBV-1 by krachmaninoff includes 32 editable demo arrangements, 256 patches, 36 drum kits and 200 beats. This walkthrough was captured from the firmware simulator. Headphones recommended for the stereo comparisons.
 
@@ -22,11 +22,11 @@ The 5:04 walkthrough uses the FM-1 simulator's screen and stereo output, with co
 00:16 The demo tapes — choose one of 32 songs
 00:32 The organ — tremolo depth and pulse rate
 00:48 Soft Focus, Lush Strings and Bloom 49
-01:04 Pick & wire — offset guitar and wound bass
+01:04 Pick & wire — offset guitar and Deep Stack bass
 01:20 Air & dust — pads, drones, noise and leads
 01:36 Break dust — drum steps, swing and industrial beats
 01:52 Hands on — rolls, probability and macro locks
-02:08 The snare — tune, shell, pan and effects send
+02:08 The snare — Plate, Hall, tuning, pan and effects send
 02:24 Before fuzz — dry, wet, reorder and bypass
 02:40 Two paths — scene-local boards and parallel routing
 02:56 Live take — scene launch, fills, mutes and chords
@@ -41,7 +41,7 @@ The 5:04 walkthrough uses the FM-1 simulator's screen and stereo output, with co
 
 ## Render locally
 
-For the 58-second MBV-1 showcase, build the web simulator, put the supplied MIDI in `midi-classics/`, then run `uv run --no-project --python 3.14 --with pillow==13.0.0 --with mido==1.3.3 python tools/hub_showcase.py`. The video and contact sheet go to `build/showcase/`. One continuous MIDI performance drives MBV-1's stereo output. Separate panel captures demonstrate recording, sequencing and arrangement without adding sounds to that track. Pages serves the reviewed copy in `docs/MBV-1.mp4`.
+For the 58-second MBV-1 showcase, build the web simulator, put the supplied MIDI in `midi-classics/`, then run `uv run --no-project --python 3.14 --with pillow==13.0.0 --with mido==1.3.3 python tools/hub_showcase.py`. The video and contact sheet go to `build/showcase/`. One continuous MIDI performance drives MBV-1's stereo output through a fixed serial pedalboard. The screen pass browses the same chain with SELECT. Recording, sequencing and arrangement cutaways are silent. Pages serves the reviewed copy in `docs/MBV-1.mp4`.
 
 After the public web build and simulator tests in the [README](../README.md), run `uv run --no-project --python 3.14 --with pillow==13.0.0 python tools/walkthrough.py`. Requires ffmpeg with libx264 and ffprobe. The 1080p master, `MBV-1.srt`, `chapters.txt`, each intermediate clip and `review.jpg` are in `build/walkthrough/`. The large master is local; the thumbnail is `docs/walkthrough.jpg`. To resume and redo particular chapters, append e.g. `--resume 2 10`. For a new firmware build, render all chapters. The public media scripts always run the standard host.
 

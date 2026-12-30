@@ -1,9 +1,9 @@
 tap SEQ
 expect detail 0
 expect song 0
-tapkey b3
+spin ALGO 3
 expect track 3
-spin SELECT 2
+spin ALGO 2
 expect track 5
 tap SEQ
 expect detail 1

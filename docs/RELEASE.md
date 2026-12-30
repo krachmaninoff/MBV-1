@@ -1,6 +1,12 @@
 # MBV-1 / maker handoff
 
-**Version:** `v1.0.2` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the tested package. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+**Candidate:** `v1.0.3` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+
+## 1.0.3 hardware checks
+
+Back up existing projects. Test Factory A and a 3 + 3 Soft Focus stack at low master level with sustained chords while watching GLO twice for drops and guard state. Check mono, key attack, the falling tail, bypass, swapping a pedal, moving a ringing pedal and panic. Play repeated eighths and sixteenths on the hats, ride and crash. Compare LFO K4 at zero and above 50 with GLO K2 at zero. Check that playing in SEQ leaves the edit cursor and events intact outside REC.
+
+Load a v4 project and verify the reverb mix starts at zero. On LFO → ENV ×4 set Hall, decay, tone and mix. Save as v7 in a spare slot, then cold boot and verify all four controls, pedal order, type and wet levels. Record separate results for installation from stock V15, installation from custom firmware, return to another firmware and save/reboot. Review the [audio changes](AUDIO.md), Hub sound declaration, CC0 drum sources, supplied MIDI uses, effects and packaging inputs in the [notices](../THIRD_PARTY.md) before signing off on distribution.
 
 ## 1.0.2 test evidence
 

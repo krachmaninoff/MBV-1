@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MBV-1 • krachmaninoff</title>
+<title>MBV-1</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:18px;max-width:1096px;background:#100713;color:#fff4ea;font:14px/1.5 system-ui,sans-serif;--pink:#ff75a1;--ice:#7bf4ed}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 2%}h1{font:900 48px/1 Arial;letter-spacing:-.08em;margin:0;text-shadow:2px 0 #f02672,-2px 1px #389895}small{font:12px monospace;letter-spacing:2px;color:var(--pink)}header div{flex:1}button{cursor:pointer;color:inherit;font:inherit;border:1px solid var(--pink);border-radius:24px;padding:8px 20px;background:#220a1d}button:hover,button:focus-visible{color:var(--ice)}#start{background:var(--pink);color:#16061d;font-weight:bold}
@@ -13,8 +13,20 @@ svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.55;point
 #listening #listen{background:var(--ice);color:#110617;border-color:var(--ice)}#listening :disabled{opacity:.55}
 #now{grid-column:1/-1;color:var(--pink);font:12px/1.45 monospace}
 @media(max-width:740px){#listening{grid-template-columns:repeat(4,1fr);margin:8px 2% 0}#listening select{grid-column:span 2}#listening button,#listening select{font-size:12px;padding:8px 4px}#listening #item{grid-column:1/-1}#listening #kind{grid-column:1/-1}}
+body{max-width:1450px}h1{margin-right:auto}.studio{display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,24vw,334px);gap:10px;align-items:start}
+main.large{z-index:5}#map{margin:14px 0 0;padding:0 5px 0 19px;border-left:1px solid #713452;min-width:0}
+#map h2{display:flex;align-items:center;justify-content:space-between;margin:0;font:700 15px/1.4 monospace;text-transform:uppercase}
+#mode,#map h3{color:var(--ice);font:700 11px/1.3 monospace;text-transform:uppercase;letter-spacing:.08em}#map h3{color:var(--pink);background:#301328;border-left:2px solid currentColor;padding:4px 8px;margin:9px 0 4px}
+.mapped{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:5px;min-height:clamp(18px,1.58vw,23px);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+.mapped span:first-letter{text-transform:uppercase}.mapped strong{font:11px monospace;color:#f5bbcf}kbd{padding:1px 5px;color:var(--ice);font:600 11px/1.25 monospace;background:#1e2831;border-radius:3px}kbd:empty{display:none}.mapped.active{color:var(--ice);background:#251527}.mapped.active strong{color:var(--ice)}
+#hint{color:#f9d2de;margin:7px 0;min-height:2.7em;font-size:13px;line-height:1.35}
+@media(min-width:981px){.instrument{min-width:0}.studio #listening{grid-template-columns:repeat(4,1fr)}.studio #kind,.studio #item{grid-column:span 2}}
+@media(max-width:980px){.studio{display:block}#map{margin:16px 2%;padding:12px 0;border:0;border-top:1px solid #713452}.mapped{min-height:24px}#map h2{margin-bottom:8px}}
+@media(min-width:620px) and (max-width:980px){#legend{display:grid;gap:18px;grid-template-columns:1fr 1fr}#performance{grid-column:1/-1}}
 </style>
-<header><h1>mbv-1</h1><div><small>M-VAVE FM-1<br>krachmaninoff</small></div><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
+<header><h1>mbv-1</h1><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
+<div class="studio">
+<div class="instrument">
 <!-- FM-1 case, dial and key geometry adapted from krachmaninoff / AMASS-20 host (MPL-2.0). -->
 <main><svg class="case" viewBox="0 0 1060 640" aria-hidden="true">
 <rect x="18" y="18" width="1024" height="601" rx="29"/><path d="M35 35l6 6M1019 35l6 6M35 596l6 6M1019 596l6 6"/>
@@ -27,15 +39,26 @@ svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:1.55;point
   <button id="prev" disabled>Previous</button><button id="listen" disabled>Listen</button><button id="next" disabled>Next</button><button id="all" disabled>Play all</button>
   <output id="now">Power on to browse the demo library.</output>
 </section>
+</div>
+<aside id="map" aria-label="Live key map">
+  <h2>Live key map <span id="mode" aria-live="polite">Band</span></h2>
+  <p id="hint"></p>
+  <div id="legend"><div id="encoders"><h3>Encoders</h3></div><div id="controls"><h3>Panel</h3></div><div id="performance"><h3>Performance</h3></div></div>
+</aside>
+</div>
 <details><summary>PLAY band · LFO drums · SEQ steps · REC loop</summary>
-<p><b>Change songs:</b> SAVE → white 1–4 selects a saved slot. For a demo, SAVE → white 5 → SELECT. SEL twice replaces unsaved edits, on the next bar if playing. SEL cancels a queued switch. Stop before powering off to remember the last loaded slot. Save a demo to a slot to keep it.</p>
-<p><b>EDIT:</b> SELECT or white 1–8 browses cues. SEL queues the pick for the next bar; the same pick cancels it. When stopped, PLAY starts the pick. EDIT again changes the selected cue without moving the cursor.</p>
+<p><b>Mix a song:</b> Press GLO, choose a part with ALGO and set its level with K1. SEL mutes the part. On LFO, K1 chooses a kit and K2 sets its level. Switching kits keeps your pad edits.</p>
+<p><b>Change songs:</b> SAVE → K1 Load or Demo → SELECT. SEL twice replaces unsaved edits, on the next bar if playing. SEL cancels a queued switch. Stop before powering off to remember the last loaded slot. Save a demo to a slot to keep it.</p>
+<p><b>EDIT:</b> SELECT browses cues. SEL queues the pick for the next bar; the same pick cancels it. When stopped, PLAY starts the pick. EDIT again opens the cue editor. PRESET chooses an action; SEL applies it.</p>
 <p><b>PLAY</b> starts the band. <b>LFO</b> opens 16 drum pads on the white keys. PRESET picks a kit. LFO again opens the film. To start empty, stop and use SAVE → K1 Blank → SEL twice. This replaces unsaved edits.</p>
 <p><b>REC</b> records the selected part. Wait four clicks when stopped, or until the next bar during playback. Play a phrase. One pass loops automatically. REC finishes early, PLAY stops, SEL undoes while shown. Change part with ALGO.</p>
-<p><b>SEQ</b> loops the scene. SELECT picks a band row, white keys toggle steps, SEL mutes. Hold an existing step to inspect it. K1 changes pitch, K2 gate or hit strength, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. On drums you start in detail: SELECT picks a lane, K1 browses beats, SEQ applies, SEL cancels. SEL in detail opens locks.</p>
-<p><b>Make a variation:</b> On the six-row SEQ grid the second-last black key doubles the selected loop, up to 64 steps. Edit the new half. The last black key undoes the last grid edit. If the destination already contains events, press the double key again to replace them.</p>
-<p><b>ARP</b> plays held keys. K1 direction, K2 rate, K3 gate, K4 octaves. SEL holds or resumes a song cue. Press ARP again to leave. <b>Escape</b> stops voices and clears FX.</p><p><b>FX</b> reads left to right. SELECT picks a pedal, SEL bypasses, K1 sets wet, K2 inserts anywhere. OCT sets the parallel split. White 15 switches between a local and shared board. FX again edits modulation and echo.</p><p><b>HOME</b> alternates band and live. In live, white keys 1–8 cue scenes; 9–14 mute parts. <b>EDIT → SEL</b> returns to the song. Stop before saving: <b>SAVE</b>, K2 for slot, SEL twice. Browser saves are local to this origin.</p></details>
-<details><summary>Shape a sound / 256 patches · 36 kits · 200 beats</summary><p><b>Pitched parts:</b> ENV then turn SELECT right for colour, air, drift and edge. 50 is neutral. ENV three times from HOME opens guitar, bass, pad, drone, noise and lead. SELECT type, PRESET voice.</p><p><b>Edit any demo:</b> Stop the transport, SAVE → K1 demo → K2 song → SEL twice. This replaces working edits. The listening room above keeps them.</p><p><b>Drums:</b> turn ALGO fully right. Press ENV repeatedly for tune, shell and channel. Tap a pad to edit it. Shell sets model, wire, snap and grit. Channel sets level, tone, pan and send. Model 0 follows the kit; send 50 follows the mixer.</p></details>
+<p><b>SEQ</b> loops the scene. ALGO picks a part, SELECT moves the cursor, SEL toggles a step. K1 changes pitch, K2 gate or hit strength, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. In drum detail PRESET picks a lane, K1 browses beats, SEQ applies, SEL cancels.</p>
+<p><b>Make a variation:</b> On the six-row SEQ grid use PRESET to choose Double, Undo, Locks or Mute and SEL to apply. A doubled part can be up to 64 steps.</p>
+<p><b>ARP</b> plays held keys. K1 direction, K2 rate, K3 gate, K4 octaves. SEL holds or resumes a song cue. Press ARP again to leave. <b>Escape</b> stops voices and clears FX.</p>
+<p><b>FX:</b> SELECT picks a slot. PRESET chooses its effect. K1 sets wet, K2 moves it. ALGO selects bypass, copy right, local/all or reset, then SEL applies. Try Soft Focus at 36% in slot 1 and copy five times. OCT splits the board. FX again edits pulse and echo.</p>
+<p><b>Drum reverb:</b> LFO → K4 for mix. From the pads press ENV four times: K1 Plate or Hall, K2 decay, K3 tone, K4 mix. GLO → K2 sends drums through the guitar pedals separately. <b>Abyss:</b> In FX, turn PRESET fully right. Hold a chord. On HOME, K1 adds haze, K2 deepens the fall, K3 lengthens the bloom, K4 drives fuzz.</p>
+<p><b>HOME</b> alternates band and live. In Live, SELECT picks a scene and SEL launches. PRESET chooses other actions. <b>EDIT → SEL</b> returns to the song. Stop before saving: <b>SAVE</b>, K2 for slot, SEL twice. Browser saves are local to this origin.</p></details>
+<details><summary>Shape a sound / 256 patches · 36 kits · 200 beats</summary><p><b>Pitched parts:</b> ENV then turn SELECT right for colour, air, drift and edge. 50 is neutral. ENV three times from HOME opens guitar, bass, pad, drone, noise and lead. SELECT type, PRESET voice.</p><p><b>Edit any demo:</b> Stop the transport, SAVE → K1 demo → K2 song → SEL twice. This replaces working edits. The listening room above keeps them.</p><p><b>Drums:</b> press LFO, then ENV. On Tune, K1 picks the lane. Play any pad without changing the selection. ENV cycles through Shell (model, wire, snap, grit), Channel (level, tone, pan, send) and Reverb (type, decay, tone, mix). Model 0 follows the kit; send 50 follows the mixer.</p></details>
 <script id="processor" type="text/plain">@@WORKLET@@</script>
 <script>
 const $=s=>document.querySelector(s),panel=$('main'),canvas=$('canvas'),ctx=canvas.getContext('2d'),image=ctx.createImageData(240,240),statusLine=$('#status');
@@ -83,7 +106,7 @@ function hold(b,op,n){
   const ticks=Array.from({length:7},(_,i)=>`<path d="M42 20v4" transform="rotate(${45*i-135} 42 55)"/>`).join('');
   const b=control(label,(i<4?110+i%2*110:642+(i-4)*106)-42,i===2||i===3?169:51,84,94,`<text x="42" y="15">${label}</text><g>${ticks}</g><circle cx="42" cy="55" r="27"/><path class="pointer" d="M42 36v11"/>`);
   let angle=0,y;b.className='dial';
-  function turn(d){if(!d)return;angle+=15*d;if(!i){volume=Math.min(4096,Math.max(0,volume+40*d));send('vol',volume);angle=volume/4096*280-140}else send('dial',[-1,0,2,1,3,4,5,6][i],d);b.style.setProperty('--angle',angle+'deg')}
+  function turn(d){if(!d)return;angle+=15*d;if(!i){volume=Math.min(4096,Math.max(0,volume+40*d));send('vol',volume);angle=volume/4096*280-140;row('encoders','MASTER','Output volume',Math.round(volume/40.96)+'%')}else send('dial',[-1,0,2,1,3,4,5,6][i],d);b.style.setProperty('--angle',angle+'deg')}
   b.onpointerdown=e=>{y=e.clientY;b.setPointerCapture(e.pointerId)};
   b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return;const d=Math.trunc((y-e.clientY)/5);turn(d);y-=d*5};
   b.onwheel=e=>{e.preventDefault();turn(-Math.sign(e.deltaY))};b.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();turn(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)}};
@@ -100,7 +123,40 @@ Array.from(keys,(c,i)=>{
   pads.push(b);hold(b,'note',i);
 });
 const down=new Set();
-onkeydown=e=>{if(e.key==='Escape'){playlist=0;send('panic');return}if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('#listening'))return;const i=keys.indexOf(e.key.toLowerCase());if(i>=0){down.add(i);send('note',i,100)}else if(e.key===' '){e.preventDefault();if(previewing){$('#listen').click();return}send('btn',10,1);send('btn',10,0)}};
+const shortcuts=['1','2','3','4','5','6','7','8','9','0','Space','R','-','+'];
+const hints={band:'Play notes, start the band or record a pass. ALGO changes the part.',live:'SELECT a scene, then SEL to launch. PRESET picks another action.',seq:'SELECT a step. SEL toggles it. ALGO picks the part. PRESET selects actions or a drum lane.',song:'SELECT a cue. SEL queues it on the next bar. EDIT switches to cue editing.',rack:'SELECT a pedal. PRESET changes its type. ALGO chooses the SEL action.',space:'Edit the pulse, tape delay and room. FX returns to the pedalboard.',drums:'Play the kit. K4 mixes drum reverb. Press ENV four times for Plate or Hall.',voice:'SELECT changes the sound editing layer. For drums, K1 on Tune selects the lane.',arp:'Hold notes to arpeggiate. ARP exits.',tapes:'Choose Load or Demo with K1, browse with SELECT and press SEL twice.',system:'Set startup, motion, colour and looping. GLO returns to the mixer.',mixer:'ALGO chooses a part. Drum FX feeds the pedalboard. LFO → K4 mixes drum reverb.',sleeves:'Browse families. SEL applies the matching board. ENV opens sound banks.',sounds:'Choose a category, audition the sound and press SEL to keep it.',film:'SELECT changes the colour. SEL returns home.'};
+const rows={};
+function row(group,name,label,value=''){
+  if(!rows[name]){
+    const el=document.createElement('div');el.className='mapped';el.dataset.control=name;
+    el.innerHTML='<strong></strong><span></span><kbd></kbd>';el.firstChild.textContent=name;
+    $('#'+group).append(el);rows[name]=el;
+  }
+  rows[name].children[1].textContent=label||'—';rows[name].lastChild.textContent=value;
+}
+function showMap(state,preview=false){
+  const [mode,part]=state;
+  const reverb=mode==='voice'&&part==='drums'&&state[3]==='4';
+  $('#mode').textContent=preview?'Preview':reverb?'Reverb':mode;
+  $('#hint').textContent=preview?'Listening room active. Stop the preview to return to the panel.':state[18]==='Finish take'?'Record one pass. REC finishes early. SEL cancels or undoes.':reverb?'K1 selects Plate or Hall for all pads. K2 decay, K3 tone, K4 mix. ENV returns to Tune.':hints[mode];
+  row('encoders','MASTER','Output volume',Math.round(volume/40.96)+'%');
+  ['SELECT','PRESET','ALGO','K1','K2','K3','K4'].forEach((n,i)=>row('encoders',n,state[2+i*2],state[3+i*2]));
+  const labels=[mode==='rack'?'Space':'Pedalboard',state[16],state[23],mode==='drums'?'Film':'Drums',state[19],mode==='mixer'?'System':'Mixer',mode==='band'?'Live scenes':'Band','Projects',mode==='arp'?'Exit arp':'Arpeggiator',state[20],state[17],state[18],state[21]+' −',state[21]+' +'];
+  buttons.forEach((b,i)=>row(i<10?'controls':'performance',b.title,labels[i],shortcuts[i]));
+  row('performance','KEYS',part==='drums'?'Play kit':mode==='arp'?'Play arp':'Play '+part,part==='drums'?'16 pads':state[21]==='Octave'?'Oct '+state[22]:'27 notes');
+  row('performance','PANIC','Stop all sound','Esc');
+}
+showMap(['band','lead','Tempo','110','Patch','only air','Part','lead','Haze','66','Glide','62','Bloom','68','Burn','54','Next cue','Play','Record pass','Song cues','Sequencer','Octave',0,'Voice']);
+onkeydown=e=>{
+  if(e.key==='Escape'){playlist=0;send('panic');return}
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('#listening'))return;
+  const i=keys.indexOf(e.key.toLowerCase());
+  if(i>=0){down.add(i);send('note',i,100);return}
+  const j=shortcuts.indexOf(e.key===' '?'Space':e.key==='='?'+':e.key.toUpperCase());
+  if(j<0)return;e.preventDefault();
+  if(previewing&&j===10){$('#listen').click();return}
+  send('btn',j,1);send('btn',j,0);
+};
 onkeyup=e=>{const i=keys.indexOf(e.key.toLowerCase());if(down.delete(i))send('note',i,0)};
 onblur=()=>{for(const n of down)send('note',n,0);down.clear()};
 $('#zoom').onclick=canvas.onclick=()=>panel.classList.toggle('large');
@@ -110,6 +166,8 @@ function screen({data}){
   if(data.tapes){try{localStorage.setItem('mbv1-tapes',JSON.stringify(data.tapes.map(t=>t?[...t]:null)))}catch{statusLine.textContent='Storage unavailable'}return}
   for(let i=0;i<57600;i++){const v=data.pixels[i],c=(v>>>8)|((v&255)<<8),j=i*4;image.data[j]=c>>11<<3;image.data[j+1]=(c>>5&63)<<2;image.data[j+2]=(c&31)<<3;image.data[j+3]=255}
   ctx.putImageData(image,0,0);buttons.forEach((b,i)=>b.classList.toggle('on',!!(data.buttons>>i&1)));pads.forEach((b,i)=>b.classList.toggle('on',!!(data.keys>>i&1)));
+  if(data.legend)showMap(data.legend.split('|'),data.preview);
+  buttons.forEach((b,i)=>rows[b.title].classList.toggle('active',!!(data.buttons>>i&1)));
 }
 $('#start').onclick=async function(){
   this.disabled=true;

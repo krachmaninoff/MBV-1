@@ -3,7 +3,7 @@
 #include "plat.h"
 #define APP_NAME "MBV-1"
 #ifndef APP_VERSION
-#define APP_VERSION "1.0.2"
+#define APP_VERSION "1.0.3"
 #endif
 #define APP_SPLASH
 #define APP_SPLASH_RGB RGB(255,60,130)

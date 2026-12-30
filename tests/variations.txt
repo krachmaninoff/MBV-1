@@ -6,11 +6,13 @@ spin SELECT 10
 tap SEQ
 spin K1 5
 spin K2 3
-tapkey w0
+tap SEL
 expect note 67
 expect gate 7
+spin SELECT 1
 spin K1 -5
 spin K2 -3
+spin SELECT -1
 key w0 down
 wait 140
 expect note 67
@@ -18,7 +20,8 @@ spin K2 1
 key w0 up
 expect note 67
 expect gate 8
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 32
 expect bar 1
 expect barNote 67
@@ -31,11 +34,13 @@ key w0 up
 expect barNote 70
 expect barGate 8
 expect note 67
-tapkey b10
+spin PRESET 2
+tap SEL
 expect barNote 67
-tapkey w0
+tap SEL
 expect barNote 0
-tapkey b10
+spin PRESET 2
+tap SEL
 expect barNote 67
 key w0 down
 wait 450
@@ -45,43 +50,49 @@ key w0 down
 spin K1 3
 key w0 up
 spin K3 -16
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 16
 expect barNote 70
-tapkey b9
+tap SEL
 expect length 32
 expect barNote 67
-tapkey b10
+spin PRESET 2
+tap SEL
 expect length 16
 expect barNote 70
 spin K3 16
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 64
 expect bar 2
 expect barNote 67
 tap OCT+
 expect barNote 70
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 64
-tapkey b10
+spin PRESET 2
+tap SEL
 expect length 32
-tapkey b5
+spin ALGO 5
 expect length 16
 tap OCT-
-tapkey w0
-tap SEQ
-spin SELECT 1
-tapkey w4
-key w4 down
-spin K2 -3
-key w4 up
 tap SEL
-tapkey w4
+tap SEQ
+spin PRESET 1
+spin SELECT 4
+tap SEL
+spin K2 -3
+tap SEQ
+spin PRESET 3
+tap SEL
 spin K1 2
 tap SEQ
 expect barRoll 2
 tap PLAY
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 32
 expect bar 1
 expect barKick 12
@@ -105,11 +116,12 @@ expect barGate 8
 expect barKick 12
 expect barSnare 9
 expect barRoll 2
-tapkey b5
+spin ALGO 5
 expect length 32
-tapkey b10
+spin PRESET 2
+tap SEL
 expect length 32
-tapkey b0
+spin ALGO -5
 tap GLO
 spin K1 -100
 spin K4 -100
@@ -126,22 +138,23 @@ tap SEL
 tap LFO
 tap SEQ
 spin K3 -9
-tapkey w0
-tapkey w6
+tap SEL
+spin SELECT 6
+tap SEL
 tap SEQ
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 14
 expect laneHit 12
-tap SEQ
-tap SEL
-tapkey w13
+spin SELECT 6
 expect laneHit 12
-tapkey w12
+spin SELECT -1
 expect laneHit 0
-tap SEQ
-tapkey b9
+spin PRESET 1
+tap SEL
 expect length 28
 expect bar 0
-tapkey b10
+spin PRESET 2
+tap SEL
 expect length 14
 expect valid 1

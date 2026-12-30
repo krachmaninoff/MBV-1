@@ -22,7 +22,7 @@ From HOME on any pitched track: **ENV twice → SELECT band → PRESET voice**. 
 * **Ride / Leave Them All Behind.** Hold two notes, then add a third halfway through a pulse. The high drawbars close deeper than the body and all notes share the same gate. FX twice, K1 rate, K2 depth. Compare the softer OX4 rotor. [Mark Gardener describes a cut-up organ loop](https://www.musicradar.com/artists/ride-take-us-back-to-the-making-of-their-shoegaze-classic-leave-them-all-behind-simon-gallup-from-the-cure-came-up-to-me-and-said-oh-i-must-stop-copying-your-basslines); the clock restarts on PLAY rather than on every key.
 * **MBV / I Only Said.** Try only air high on the keyboard. In ENV → SELECT right, K2 adds breath and K4 brings out the vowel. Then try glide EQ under it. Raise Glide from the band page and move Reverse behind Fuzz for comparison. [Shields on wind, voice and feedback layers and pre-amp reverse effects](https://www.soundonsound.com/techniques/classic-tracks-my-bloody-valentine-only-shallow); [the moving midrange on the guitar](https://ragajunglism.org/tunings/menu/i-only-said/). The keyboard recipe is a listening interpretation, not a claim about the exact sample on that song.
 * **Slowdive / Souvlaki and Shanty.** Let a short guitar note ring out on Focus, then switch to Strings. Focus has a longer diffuse rise and a more audible fixed echo. Strings puts more pick into the stereo ensemble and damps the tank sooner. For a synth-first contrast, shanty mist drives a pulsing phase-modulated oscillator through a moving low pass. [Neil Halstead on the FX500 and the band's modular period](https://www.synthhistory.com/post/three-questions-with-neil-halstead-of-slowdive); [Christian Savill on Lush Strings vs Soft Focus, collected by Frank Yang](https://spaceecho.chromewaves.net/2023/10/03/in-soft-focus-the-pedalboards-of-slowdive/). [Catalinbread's description](https://catalinbread.com/products/soft-focus-reverb) distinguishes its octave layer from the old rack's delay. These are original native effects, not Yamaha ROMs or exact emulations.
-* **Curve / Doppelgänger.** Put horror DI on bass, fait wah on guitar, and try the Overload or Cold Steel kit with beats 193–200. Keep the dry bass path while driving the upper partials. The pressed-metal channels and abrupt snare endings are synthesized. [Mat Snow's 1992 Musician interview](https://curve-online.co.uk/archive/articles/1992/musician.php) documents the loop-first writing process, Studio 440, S1100, MusicMan, Jazzmaster, wah and harmonizer. The bass's stepped upper layer and split routing are design choices.
+* **Curve / Doppelgänger.** Put horror DI on bass, fait wah on guitar, and try the Overload or Cold Steel kit with beats 193–200. Keep the dry bass path while driving the upper partials. For a tight backbeat, shorten the snare decay on ENV → Tune and turn down LFO K4. [Mat Snow's 1992 Musician interview](https://curve-online.co.uk/archive/articles/1992/musician.php) documents the loop-first writing process, Studio 440, S1100, MusicMan, Jazzmaster, wah and harmonizer. The bass's stepped upper layer and split routing are design choices.
 
 ## Browse by instrument
 
@@ -31,13 +31,19 @@ Press **ENV three times** from HOME. SELECT changes type, PRESET chooses one of 
 | Type | PRESET range (one-based) | First experiment |
 |---|---|---|
 | Guitar | 161–172 | offset 62, bridge JM, palm mute: change the attack and listen to the pick decay. |
-| Bass | 173–184 | round pick vs flat neck: a different pickup filter on the damped string loop. |
+| Bass | 173–184 | Deep Stack sustains a round fundamental with a lower octave on higher notes. Flat Neck uses a damped string loop. |
 | Pad | 185–196 | velour: hold a chord until the detuned third oscillator emerges. |
 | Drone | 197–208 | fifth haze: use live latch and turn Glide slowly. |
 | Noise | 209–220 | storm into shortwave: alter colour to open the noise band, then edge for modulation. |
 | Lead | 221–232 | soft solo vs laser pen: compare the amount of phase modulation. |
 
 The 32 core sounds and first four voices of all 32 band families occupy slots 1–160. The extra six sets above occupy 233–256. All are reachable from the regular PRESET encoder.
+
+## 36 drum kits
+
+Each of the 36 kits has its own pad balance calibrated against Oxford. **LFO → K2** adjusts the entire kit. To mix one pad, press ENV, select its lane with K1, then press ENV twice for Channel and turn K1 for level. Switching kits keeps your edits. Pad settings apply across the project; the kit choice belongs to the scene.
+
+Press LFO and turn K1 to compare kits. The kick, snare, hats, rim, toms, ride and crash use [Virtuosity Drums recordings](../THIRD_PARTY.md) alongside MBV-1 synthesis. Alternate Tom I and Tom II on the seventh and eighth white keys. Play the open hat, then close it with the adjacent hat key. Try repeated eighths and sixteenths on the ride. With GLO K2 at zero, raise LFO K4 to hear the independent drum reverb. Press ENV four times to compare Plate and Hall at the same decay, tone and mix. To tune the snare, select it with K1 on ENV → Tune; playing another pad leaves the selection in place.
 
 ## 32 original demos
 

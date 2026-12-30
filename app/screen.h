@@ -168,13 +168,13 @@ static void develop(int ms,int h,float light){
     }
     int elapsed=ms-(int)(accent.sample*10u/441u);
     if(boot&&!tape.still&&elapsed>=0&&elapsed<700){
-        // Chrome shards radiate out of the bridge; don't brighten the whole panel.
+        // Preserve the original stroke lengths and travel around the title.
         float t=elapsed/700.f,travel=1-(1-t)*(1-t);
         for(int j=0;j<68;j++){
             float angle=j*2.39996f,cs=fm_cosf(angle),sn=fm_sinf(angle);
             float radius=travel*(110+(j*73)%170);
             float tail=radius*(.23f+.71f*t);
-            cv_line(88+cs*tail,139+sn*tail,88+cs*radius,139+sn*radius,j%3?MILK:ICE);
+            cv_line(CENTER+cs*tail,CENTER+sn*tail,CENTER+cs*radius,CENTER+sn*radius,j%3?MILK:ICE);
         }
     }
 }
@@ -184,18 +184,10 @@ static void opening(int ms){
     develop(ms,240,1);
     int ink=(int)(ease((ms-1150)/340.f)*256);
     if(ink){
-        logotype(37,77,1,ink);
-        if(ms>1390)center_at(120,132,SMALL,"k r a c h m a n i n o f f",ink_mix(INK,MILK,(int)(256*ease((ms-1390)/230.f))));
-        if(ms>1540)center_at(120,151,SMALL,"v" APP_VERSION,ink_mix(INK,ICE,(int)(256*ease((ms-1540)/230.f))));
-    }
-    if(tape.still)return;
-    for(int i=0;i<6;i++){
-        float v=ease((ms-2240-i*52)/500.f);
-        if(!v)continue;
-        for(int x=0;x<240;x++){
-            int y=184+i*7+(int)((1-v)*((119-x)*.42f+8*fm_sinf(.06f*x+ms*.017f+i)));
-            cv_pset(x,y,ink_mix(INK,i==0?ICE:PETAL,(int)(v*163)));
-        }
+        // The visible mark occupies x=2..162, y=2..45 of the original plate.
+        logotype(CENTER-82,CENTER-44,1,ink);
+        if(ms>1390)row_label(CENTER,CENTER+19,0,SMALL,"k r a c h m a n i n o f f",ink_mix(INK,MILK,(int)(256*ease((ms-1390)/230.f))));
+        if(ms>1540)row_label(CENTER,CENTER+37,0,SMALL,"v" APP_VERSION,ink_mix(INK,ICE,(int)(256*ease((ms-1540)/230.f))));
     }
 }
 static int chord_at(int x,int y,const Scene *s,int shift,int color){
@@ -221,11 +213,18 @@ static void chord_pair(const Scene *from,int shift,const Scene *to,int nextShift
     row_label(x,148,-1,SMALL,"to",PETAL);
     chord_at(x+span+gap-left[1],133,to,nextShift,ICE);
 }
+#ifdef PLAT_WEB
+static const char *mapLabels[4];
+static int mapValues[4];
+#endif
 static void strip(float dt,const char *a,const char *b,const char *c,const char *d,int x,int y,int z,int w){
     const char *names[]={a,b,c,d};int values[]={x,y,z,w};
     cv_rect(0,184,240,56,INK);
     for(int i=0;i<4;i++){
         int col=i==0?ICE:i==3?ROSE:PETAL,mid=33+i*58;
+        #ifdef PLAT_WEB
+        mapLabels[i]=names[i];mapValues[i]=values[i];
+        #endif
         float v=fm_clampf(values[i]*.01f,0,1);
         desk.dial[i]=tape.still?v:follow(desk.dial[i],&desk.velocity[i],v,dt);
         row_label(mid,197,0,SMALL,names[i],col);
@@ -270,7 +269,7 @@ static void graph(Scene *s,int j){
             }
         }
     }
-    center_at(CENTER,160,SMALL,desk.lock?"White: pick step   SEL: back":j==DRUMS?"White: hit   SELECT: lane   SEL: locks":"White: step   K1: pitch   SEL: locks",PETAL);
+    center_at(CENTER,160,SMALL,desk.lock?"SELECT step   SEL back":j==DRUMS?"SELECT step   PRESET lane   SEL hit":"SELECT step   PRESET action",PETAL);
 }
 static void band_grid(Scene *s,int j){
     // Each row has its own moving cursor and loop end. Dim unused steps
@@ -283,6 +282,7 @@ static void band_grid(Scene *s,int j){
         if(r==j)cv_rect(4,y,3,11,ICE);
         for(int i=0;i<16;i++){
             int x=51+i*10+4*(i/4),k=i+16*desk.bar;
+            if(r==j&&i==desk.slot){cv_rect(x-1,y-2,10,1,MILK);cv_rect(x-1,y+12,10,1,MILK);}
             if(k>=s->length[r]){cv_rect(x,y+5,8,1,SHADOW);continue;}
             int on=0;
             if(r!=DRUMS)on=s->seq[r][k].note;
@@ -292,7 +292,7 @@ static void band_grid(Scene *s,int j){
             if(deck.playing&&deck.cursor[r]==k)cv_rect(x,y+8,8,3,on?ROSE:MILK);
         }
     }
-    row_label(CENTER,167,0,SMALL,desk.grid.held?(j==DRUMS?"Hold + K2 velocity   Tap erase":"Hold + K1 note  K2 gate   Tap erase"):"SELECT part   White step   SEL mute",PETAL);
+    row_label(CENTER,167,0,SMALL,"ALGO part  SELECT step  PRESET action",PETAL);
 }
 static void drum_pads(Scene *s){
     row_label(EDGE,38,-1,BOLD,kits[s->kit].name,MILK);
@@ -304,7 +304,7 @@ static void drum_pads(Scene *s){
         if(i==desk.lane)cv_rect(x,y+21,52,2,ROSE);
         row_label(x+26,y+11,0,SMALL,pads[i],hot?INK:MILK);
     }
-    row_label(CENTER,167,0,SMALL,"SEQ grid   REC loop   LFO film",PETAL);
+    row_label(CENTER,167,0,SMALL,"SEQ grid   ENV x4 reverb   LFO film",PETAL);
 }
 static void take_status(Scene *s,int j){
     int count=deck.countIn;
@@ -345,7 +345,8 @@ static void knob(int x,int y,int r,float position){
     float a=position*4.8f-2.4f;
     cv_line(x,y,x+(int)((r-1)*fm_sinf(a)),y-(int)((r-1)*fm_cosf(a)),MILK);
 }
-static void enclosure(int x,int y,int id,int wet,int off,int on,float pulse){
+static void enclosure(int x,int y,int type,int wet,int off,int on,float pulse){
+    int id=type<BLOOM?type:BLOOM;
     static const int colours[]={RGB(251,127,162),RGB(255,154,80),ICE,RGB(194,161,250),RGB(255,225,129),RGB(255,103,158)};
     static const char *const marks[]={"REV","FZ","CH","TR","ECO","BLM"};
     int c=off?RGB(140,106,135):colours[id],dark=ink_mix(INK,c,125),shine=ink_mix(c,MILK,135);
@@ -361,7 +362,8 @@ static void enclosure(int x,int y,int id,int wet,int off,int on,float pulse){
         cv_rect(x+3,y+5,24,12,dark);knob(x+9,y+10,5,wet*.01f);
         knob(x+21,y+10,5,(id==REVERSE?tape.reverse:id==DELAY?tape.regen:id==CHORUS?64:42)*.01f);
     }
-    row_label(x+15,y+24,0,SMALL,id==BLOOM&&tape.room>=6?(tape.room==6?"FOC":"STR"):marks[id],INK);
+    static const char *const verbs[]={"40","42","45","46","47","49","FOC","STR","ABY"};
+    row_label(x+15,y+24,0,SMALL,id==BLOOM?verbs[type-BLOOM]:marks[id],INK);
     // Screen-printed, individual faceplates: backwards ramps, lightning,
     // double waves, shutter, tape reels, rising sun.
     if(id==REVERSE)for(int i=0;i<3;i++){
@@ -385,15 +387,19 @@ static void enclosure(int x,int y,int id,int wet,int off,int on,float pulse){
     }
     disc(x+24,y+44,3,INK);disc(x+24,y+44,2,off?SHADOW:ICE);if(!off)cv_pset(x+24,y+43,MILK);
 }
+static inline const char *pedal_label(int type){
+    return type<BLOOM?fxName[type]:type==BLOOM+SOFT_FOCUS?"Soft Focus":type==BLOOM+ABYSS?"Abyss":roomName[type-BLOOM];
+}
 static void pedalboard(float dt,int sc){
     Board *b=board_at(sc);int sel=b->path[desk.fx];
     cv_rect(0,24,240,158,INK);
     row_label(EDGE,34,-1,BOLD,tape.local>>sc&1?"local":"all",PETAL);
     row_label(CENTER,34,0,BOLD,((const char*[]){"series","1 + 5","2 + 4","3 + 3","4 + 2","5 + 1"})[b->split],ICE);
-    row_label(RIGHT,34,1,BOLD,roomName[tape.room],PETAL);
-    const char *label=sel==BLOOM&&tape.room>=SOFT_FOCUS?roomName[tape.room]:fxName[sel];
+    int type=pedal_type(sc,sel);
+    row_label(RIGHT,34,1,BOLD,desk.page==SPACE?roomName[type>=BLOOM?type-BLOOM:tape.room]:decimal(desk.fx+1),PETAL);
+    const char *label=pedal_label(type);
     row_label(EDGE,53,-1,BOLD,label,MILK);
-    row_label(RIGHT,53,1,SMALL,(b->bypass>>sel&1)||!b->wet[sel]?"BYPASS  /  SEL on":"ON  /  SEL bypass",ICE);
+    row_label(RIGHT,53,1,SMALL,desk.page==SPACE?"FX back":desk.command?rackCmd[desk.command]:(b->bypass>>sel&1)||!b->wet[sel]?"BYPASS  /  SEL on":"ON  /  SEL bypass",ICE);
     int px[6],py[6];
     for(int i=0;i<6;i++){
         int id=b->path[i];float x=EDGE+38*i,y=id==sel?66:71;
@@ -420,14 +426,14 @@ static void pedalboard(float dt,int sc){
         if(pass==desk.fx)continue;
         int i=pass==6?desk.fx:pass,id=b->path[i],x=px[i],y=py[i],on=id==sel;
         int off=(b->bypass>>id&1)||!b->wet[id];
-        enclosure(x,y,id,b->wet[id],off,on,clock);
+        enclosure(x,y,pedal_type(sc,id),b->wet[id],off,on,clock);
         int centre=25+i*38;
         row_label(centre,143,0,SMALL,off?"off":decimal(b->wet[id]),on?MILK:PETAL);
         int line=b->split&&i>=b->split?ICE:ROSE;
         cv_rect(centre-15,153,30,2,line);
         cv_line(centre+11,151,centre+15,153,line);cv_line(centre+11,156,centre+15,154,line);
     }
-    center_at(CENTER,160,SMALL,desk.page==RACK?"SELECT pedal   K2 move   OCT split":"FX board    PRESET room",PETAL);
+    center_at(CENTER,160,SMALL,desk.page==RACK?"SELECT slot  PRESET type  ALGO + SEL":"FX board    PRESET room",PETAL);
     if(desk.page==RACK)strip(dt,"wet","move","rise","mix",b->wet[sel],desk.fx+1,tape.reverse,tape.mix);
     else strip(dt,"rate","chop","time","regen",tape.rate+1,tape.gate,tape.echo+1,tape.regen);
 }
@@ -473,14 +479,15 @@ static void song_page(float dt){
     }
     if(desk.cueEdit){
         for(int i=0;i<TRACKS;i++)row_label(25+38*i,133,0,SMALL,((const char*[]){"lead","chd","gtr","bass","fog","kit"})[i],o.mute>>i&1?SHADOW:PETAL);
-        row_label(CENTER,150,0,SMALL,"1-8 scene   9-14 mute   15 cut   16 copy",MILK);
+        row_label(CENTER,150,0,SMALL,"PRESET action   ALGO part",MILK);
         strip(dt,"scene","bars","shift","cues",o.scene+1,o.bars,o.shift,tape.count);
     }else{
-        row_label(CENTER,141,0,SMALL,"SELECT or white 1-8   OCT page",MILK);
+        row_label(CENTER,141,0,SMALL,"SELECT cue   OCT page",MILK);
         strip(dt,"scene","bars","shift","cues",o.scene+1,o.bars,o.shift,tape.count);
         cv_rect(EDGE,204,46,26,INK);row_label(33,217,0,MID,letter(o.scene),ICE);
     }
-    row_label(CENTER,168,0,BOLD,!deck.playing?"SEL ready   PLAY pick":q==selected?"SEL cancel queue":"SEL queue for next bar",ICE);
+    if(desk.cueEdit&&desk.command){row_label(EDGE,168,-1,BOLD,"SEL",PETAL);row_label(CENTER,168,0,BOLD,songCmd[desk.command],ICE);}
+    else row_label(CENTER,168,0,BOLD,!deck.playing?"SEL ready   PLAY pick":q==selected?"SEL cancel queue":"SEL queue for next bar",ICE);
 }
 static void library_page(void){
     int demo=desk.action==DEMO_ACTION;
@@ -502,8 +509,8 @@ static void library_page(void){
     const char *hint=desk.switching?"SEL cancel switch":desk.confirm?(!desk.action?"SEL confirm save":deck.playing?"SEL queue next bar":demo?"SEL load + play":"SEL confirm load"):"SEL choose   HOME exit";
     row_label(CENTER,147,0,BOLD,hint,ICE);
     row_label(CENTER,167,0,SMALL,desk.switching?"Keep playing until the downbeat":desk.action?"Replaces unsaved edits":"Replaces selected slot",PETAL);
-    row_label(CENTER,199,0,BOLD,"White 1-4 load    5 demos",MILK);
-    row_label(CENTER,223,0,SMALL,"K1 action    K2 slot / demo",PETAL);
+    row_label(CENTER,199,0,BOLD,"K1 save / load / demo",MILK);
+    row_label(CENTER,223,0,SMALL,"SELECT slot / demo   SEL twice",PETAL);
 }
 static void print_page(float dt){
     int j=deck.track,sc=deck.scene;Scene *s=tape.reel+sc;
@@ -519,7 +526,7 @@ static void print_page(float dt){
     }
     switch(panel){
     case PADS:
-        drum_pads(s);strip(dt,"kit","gain","steps","swing",s->kit+1,tape.gain[DRUMS],s->length[DRUMS],tape.swing);break;
+        drum_pads(s);strip(dt,"kit","gain","steps","reverb",s->kit+1,tape.gain[DRUMS],s->length[DRUMS],tape.drumRoom);break;
     case ARPEGGIO:{
         static const char *const modes[]={"up","down","bounce","outside"};
         static const char *const rates[]={"1/4","1/8","1/8T","1/16","1/16T","1/32"};
@@ -593,6 +600,7 @@ static void print_page(float dt){
             int x=EDGE+i*28;cv_rect(x,81,24,32,active==i?ROSE:SHADOW);
             row_label(x+12,97,0,MID,letter(i),active==i?INK:MILK);
             if(i==deck.queue)cv_rect(x,114,24,2,ICE);
+            if(i==desk.scenePick)cv_rect(x,78,24,2,MILK);
         }
         for(int i=0;i<6;i++){
             int col=mute>>i&1?SHADOW:i==j?ICE:PETAL;
@@ -600,7 +608,9 @@ static void print_page(float dt){
             cv_rect(EDGE+i*38,140,30,2,col);
         }
         chord_at(10,148,s,tape.song?deck.sounding.shift:0,MILK);
-        end_at(230,156,SMALL,deck.queue>=0?"next bar / tap cancel":deck.fill?"fill on":deck.latch?"latch":"15 copy  16 paste",ICE);
+        row_label(RIGHT,152,1,SMALL,"SELECT scene  PRESET action",PETAL);
+        row_label(166,169,0,SMALL,"SEL",MILK);
+        row_label(RIGHT,169,1,SMALL,!desk.command&&desk.scenePick==deck.queue?"cancel":desk.command==2&&deck.fill?"fill off":desk.command==5&&deck.latch?"unlatch":liveCmd[desk.command],ICE);
         strip(dt,"haze","glide","bloom","burn",s->macro[0],s->macro[1],s->macro[2],s->macro[3]);break;}
     case GRID:{
         int n=desk.bar*16+desk.slot,lock=s->locks[n],m=s->motion[n];
@@ -610,9 +620,8 @@ static void print_page(float dt){
         row_label(RIGHT,35,1,BOLD,j==DRUMS?pads[desk.lane]:name,ICE);
         if(!desk.detail)cv_rect(0,45,240,18,INK);
         int end=cv_text(EDGE,46,SMALL,"OCT bar",PETAL);cv_text(end+4,46,SMALL,decimal(desk.bar+1),MILK);
-        if(desk.detail){end=cv_text(83,46,SMALL,"step",PETAL);cv_text(end+5,46,SMALL,decimal(n+1),MILK);}
-        if(!desk.detail)cv_text(72,46,SMALL,"Black 10 x2   11 undo",ICE);
-        end_at(RIGHT,46,SMALL,desk.detail?"SEQ band":j==DRUMS?"SEQ kit":"SEQ zoom",PETAL);
+        end=cv_text(76,46,SMALL,"step",PETAL);cv_text(end+5,46,SMALL,decimal(n+1),MILK);
+        end=cv_text(139,46,SMALL,"SEL",PETAL);cv_text(end+5,46,SMALL,desk.lock?"back":gridCmd[desk.command],ICE);
         if(desk.detail)graph(s,j);else band_grid(s,j);
         if(desk.stagedBeat){
             cv_rect(6,84,228,93,ROSE);cv_rect(7,85,226,91,INK);
@@ -625,8 +634,13 @@ static void print_page(float dt){
             if((lock&15)!=desk.lane)lock=0;
             strip(dt,"roll","odds",((const char*[]){"haze","glide","bloom","burn"})[m>>6],"lock",1+((lock>>4)&3),100-(lock>>6)*25,1+(m>>6),m&63);
         }else{
-            strip(dt,j==DRUMS?"beat":"note",j==DRUMS?"hit":"gate","steps","swing",j==DRUMS?patternNo+1:desk.pitch,j==DRUMS?desk.vel:desk.len,s->length[j],tape.swing);
-            if(j!=DRUMS){cv_rect(10,205,46,24,INK);row_label(33,217,0,MID,pitch_name(desk.pitch),MILK);}
+            int pitch=desk.pitch,gate=j==DRUMS?desk.vel:desk.len;
+            if(n<s->length[j]){
+                if(j==DRUMS){int v=hit(s,desk.lane,n);if(v)gate=v;}
+                else if(s->seq[j][n].note){pitch=s->seq[j][n].note;gate=s->seq[j][n].len;}
+            }
+            strip(dt,j==DRUMS?"beat":"note",j==DRUMS?"hit":"gate","steps","swing",j==DRUMS?patternNo+1:pitch,gate,s->length[j],tape.swing);
+            if(j!=DRUMS){cv_rect(10,205,46,24,INK);row_label(33,217,0,MID,pitch_name(pitch),MILK);}
         }
         break;}
     case RACK:case SPACE:
@@ -640,7 +654,18 @@ static void print_page(float dt){
             }
             strip(dt,"gain","drum fx","usb","mix",tape.gain[j],tape.drumSend,tape.input,tape.mix);
         }else{
-            if(j==DRUMS){
+            if(j==DRUMS&&desk.layer==3){
+                cv_text(EDGE,56,SMALL,"drum reverb",ICE);
+                end_at(RIGHT,56,SMALL,"4 / 4",PETAL);
+                center_at(CENTER,91,MID,drumSpaces[tape.drumSpace],MILK);
+                for(int i=0;i<55;i++){
+                    int height=(int)(34*fm_expf(-i*4.f/(22+tape.drumDecay))*(.74f+.22f*fm_sinf(i*2.7f)));
+                    cv_rect(11+4*i,153-height,2,height,i*100<55*tape.drumTone?ICE:ROSE);
+                }
+                row_label(CENTER,168,0,SMALL,"All pads    /    ENV tune",PETAL);
+                strip(dt,"type","decay","tone","mix",tape.drumSpace+1,tape.drumDecay,tape.drumTone,tape.drumRoom);
+                break;
+            }else if(j==DRUMS){
                 const Pad *p=&tape.pad[desk.lane];
                 cv_text(EDGE,56,SMALL,pads[desk.lane],MILK);
                 center_at(CENTER,56,SMALL,((const char*[]){"tune","shell","channel"})[desk.layer],ICE);
@@ -698,7 +723,8 @@ static void print_page(float dt){
 }
 // Optical dissolve: capture a half-resolution plate only on a cut. Re-cutting
 // mid-transition starts at the displayed exposure, not at either endpoint.
-static uint16_t previous[120*120] PLAT_POOL;
+// Only the area below the fixed header participates in a page dissolve.
+static uint16_t previous[80*72];
 void app_frame(void){
     static int last=-1;
     static uint32_t cut;
@@ -709,24 +735,13 @@ void app_frame(void){
         if(age<4000)lit|=PRESS(ivory[i]);
         if(age<22050)desk.heat=fm_maxf(desk.heat,fm_expf(-(float)age/(i==1?3900:2300)));
     }
-    if(desk.page==SONG){
-        lit=PRESS(ivory[desk.cueEdit?tape.order[desk.order].scene:desk.order%8]);
-        int q=deck.cue;
-        if(!desk.cueEdit&&q>=0&&q/8==desk.order/8&&deck.step%4<2)lit|=PRESS(ivory[q%8]);
-    }else if(desk.page==GRID){
-        int j=deck.track;Scene *s=tape.reel+deck.scene;lit=0;
-        for(int i=0;i<16;i++){
-            int k=desk.bar*16+i;
-            if(k<s->length[j]&&(j==DRUMS?hit(s,desk.lane,k):s->seq[j][k].note))lit|=PRESS(ivory[i]);
-        }
-        if(deck.playing&&deck.cursor[j]/16==desk.bar)lit^=PRESS(ivory[deck.cursor[j]%16]);
-    }
+    if(deck.track!=DRUMS)lit=0;
     plat_leds((deck.playing?PRESS(B_PLAY):0)|(deck.rec?PRESS(B_REC):0)|(deck.arpOn?PRESS(B_ARP):0),desk.keys|lit);
     int ms=deck.film*10/441;
     int current=ms<FILM_MS?-1:desk.page;
     if(current!=last){
         cut=t;last=current;
-        for(int y=0;y<120;y++)for(int x=0;x<120;x++)previous[120*y+x]=swap16(cv_px[y*480+x*2]);
+        for(int y=8;y<80;y++)for(int x=0;x<80;x++)previous[80*(y-8)+x]=swap16(cv_px[y*720+x*3]);
     }
     cv_begin(240,240,INK);
     if(ms<FILM_MS)opening(ms);else print_page(dt);
@@ -735,7 +750,7 @@ void app_frame(void){
             int a=(int)(256*ease(((float)(t-cut)-y*.14f)/166));
             for(int x=0;x<240;x++){
                 int k=y*240+x;
-                cv_px[k]=swap16(ink_mix(previous[(y>>1)*120+(x>>1)],swap16(cv_px[k]),a));
+                cv_px[k]=swap16(ink_mix(previous[((y-24)/3)*80+x/3],swap16(cv_px[k]),a));
             }
         }
     }

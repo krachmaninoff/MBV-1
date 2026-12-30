@@ -14,7 +14,8 @@ wait 1200
 shot band.png
 expect playing 1
 tap HOME
-tapkey w2
+spin SELECT 2
+tap SEL
 wait 1800
 expect scene 2
 shot live.png
@@ -23,7 +24,7 @@ tap SEQ
 wait 400
 shot kit.png
 expect kick 14
-tapkey w0
+tap SEL
 expect kick 0
 tap FX
 spin K2 1
@@ -68,8 +69,8 @@ flash_fail 0
 reboot
 expect bpm 123
 tap FX
-tapkey w0
-tapkey w13
+spin SELECT -6
+spin K2 5
 expect route 134562
 tap SEL
 expect bypass 2
@@ -79,18 +80,23 @@ tap OCT+
 expect split 2
 tap HOME
 tap HOME
-tapkey w2
+spin SELECT -8
+spin SELECT 2
+tap SEL
 tap FX
-tapkey w14
-tapkey w1
+spin ALGO 2
+tap SEL
+spin SELECT -4
 spin K2 3
 expect route 145632
 expect valid 1
 tap HOME
 tap HOME
-tapkey w3
+spin SELECT 1
+tap SEL
 expect route 134562
-tapkey w2
+spin SELECT -1
+tap SEL
 expect route 145632
 tap SAVE
 tap SEL
@@ -99,9 +105,11 @@ reboot
 expect scene 2
 expect route 145632
 tap HOME
-tapkey w0
+spin SELECT -8
+tap SEL
 expect route 134562
-tapkey w2
+spin SELECT 2
+tap SEL
 expect route 145632
 expect bypass 2
 expect split 2
@@ -152,6 +160,7 @@ expect beat 199
 wait 350
 shot roll.png
 tap ENV
+spin K1 1
 tapkey w1
 tap ENV
 spin K1 7
@@ -172,7 +181,9 @@ expect valid 1
 expect snareModel 7
 expect snarePan 0
 tap HOME
-tapkey w2
+spin SELECT -8
+spin SELECT 2
+tap SEL
 expect edge 38
 expect beat 199
 expect kit 35
@@ -225,8 +236,10 @@ tap HOME
 expect page 0
 spin ALGO 5
 tap SEQ
+tap SEQ
+spin PRESET 3
 tap SEL
-tapkey w4
+spin SELECT 4
 expect lock 1
 tap SEL
 expect lock 0

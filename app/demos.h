@@ -46,6 +46,43 @@ static const Score scores[]={
     {"Blue Engine",89,10,30,27,43,{0,10,5,8},{0,2,6,3},0x1209,0x1491,0x4901,{1,0,3,2,4,1},{158,159,157,156},5}
 };
 typedef char one_per_sleeve[sizeof scores/sizeof *scores==FAMILIES?1:-1];
+// Full-band settings in sleeve order. Cue mutes still shape the form.
+static const SongMix demoMix[]={
+    // lead chd gtr bass fog kit    FX Hall
+    {{ 25, 45, 93, 51, 18, 68}, 81, 45}, // Sky Ferry
+    {{ 82, 72, 98, 79, 37, 91}, 74, 51}, // Still Tides
+    {{ 40, 30, 34, 59, 14, 62}, 76, 31}, // Die Press
+    {{ 49, 56, 95, 78, 28, 72}, 89, 42}, // Violet Jam
+    {{ 31, 32, 27, 51, 14, 70}, 72, 40}, // Kiln Dust
+    {{ 31, 32, 37, 53, 10, 82}, 76, 43}, // Ash Mattress
+    {{ 58, 54, 64, 79, 27, 58}, 86, 39}, // Water Taxi
+    {{ 59, 39, 56, 56, 20, 75}, 88, 46}, // Peach Vox
+    {{ 91, 82, 84,100, 31, 85}, 76, 49}, // Frost Lace
+    {{ 47, 59, 34, 49, 22, 71}, 75, 35}, // Bad Splice
+    {{ 26, 19, 22, 47,  8, 81}, 59, 35}, // Bleach Bus
+    {{ 38, 62, 71, 96, 40, 90}, 86, 49}, // Porch Light
+    {{ 53, 54, 95, 55, 28, 72}, 85, 44}, // Glass Lift
+    {{ 34, 28, 31, 52, 15, 56}, 73, 37}, // Underpass
+    {{ 43, 35, 35, 62, 19, 77}, 74, 36}, // Pocket Lab
+    {{ 65, 74, 90, 82, 36, 97}, 81, 51}, // Faint Line
+    {{ 79, 97, 94, 75, 33, 73}, 80, 44}, // Sea Loom
+    {{ 75, 92, 99, 52, 43, 69}, 75, 42}, // High Beams
+    {{ 54, 48, 41, 50, 20, 78}, 76, 45}, // Wet Plaster
+    {{ 51, 56, 92, 94, 23, 76}, 84, 39}, // Soda Light
+    {{ 82, 66, 94, 90, 35, 78}, 83, 48}, // Satin Wire
+    {{ 24, 21, 35, 59, 13, 69}, 65, 30}, // Arc Flash
+    {{ 98, 96, 98, 77, 45, 98}, 74, 48}, // Milk Teeth
+    {{ 84, 88, 84, 78, 27, 74}, 83, 46}, // North Pier
+    {{ 45, 25, 55, 89, 15, 75}, 74, 46}, // Oxide Sun
+    {{ 77, 67, 96, 76, 39, 78}, 81, 46}, // Comet Tail
+    {{ 41, 38, 54, 66, 16, 57}, 75, 33}, // Silver Rush
+    {{ 60, 44, 96, 50, 30, 68}, 83, 39}, // Red Balcony
+    {{ 99, 95, 98, 98, 54, 97}, 59, 52}, // Sleep Map
+    {{ 64, 76, 49, 62, 17, 66}, 85, 38}, // Heat Snow
+    {{ 45, 41, 74, 51, 25, 71}, 79, 43}, // Citrus Cut
+    {{ 41, 29, 31, 73, 16, 70}, 72, 43}  // Blue Engine
+};
+typedef char mix_per_demo[sizeof demoMix/sizeof *demoMix==FAMILIES?1:-1];
 const char *demo_title(int i){return scores[i].title;}
 int demo_bpm(int i){return scores[i].tempo;}
 
@@ -56,11 +93,15 @@ void demo_song(Tape *t,int index){
     static const uint8_t mute[][4]={{29,17,38,41},{45,8,44,45},{19,2,7,19},{25,16,37,42},
         {27,1,14,11},{11,1,37,43},{22,2,15,54},{42,36,47,46}};
     static const uint8_t order[]={0,1,2,3,4,5,6,7,4,5,2,0};
-    factory(t,0);t->bpm=p->tempo;t->swing=p->swing;t->shared=fam->fx;
-    t->loop=0;t->count=12;t->drumSend=p->form==2?29:9;
-    t->gain[4]=23;t->gain[3]=66;t->gain[5]=p->form==7?49:78;
+    factory_base(t,0);t->bpm=p->tempo;t->swing=p->swing;t->shared=fam->fx;
+    t->room=index==7?ABYSS:2;
+    t->loop=0;t->count=12;song_mix(t,&demoMix[index]);
     t->attack[0]=4;t->attack[2]=2;t->attack[1]=p->form==1?35:6;
     t->release[0]=p->form==2?9:30;t->release[1]=p->form==7?69:32;
+    // Let the sparse parts ring between hits instead of driving their faders
+    // into the ceiling. Keep the faster arrangements clear of bass overlaps.
+    t->release[3]=p->form==7?36:p->form==1?23:14;
+    if(p->form==7){t->release[0]=53;t->release[2]=61;}
     int extra=extra_side(index);
     if(extra>=0){
         const Rig *r=&rigs[4*extra];t->shared=r->board;t->room=r->room;

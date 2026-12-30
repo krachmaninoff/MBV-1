@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "app.h"
-#define EDITION 0x4d425604u
+#define EDITION 0x4d425607u
+enum { DRUM_PLATE, DRUM_HALL, DRUM_SPACES, DEFAULT_DECAY=64, DEFAULT_TONE=57 };
 enum { PARTS=5, DRUMS=5, TRACKS=6, SCENES=8, ORDERS=128, FXN=6, KITS=36, BEATS=200 };
-enum { SOFT_FOCUS=6, LUSH_STRINGS, ROOMS };
+enum { SOFT_FOCUS=6, LUSH_STRINGS, ABYSS, ROOMS };
 enum { AUTO, CLASSIC, FELT, BREAK, METAL, DUB, GRAIN, SPRING, ROOM, MODELS };
 typedef struct { uint8_t model, level, noise, snap, pan, send, colour, grit; } Pad;
 typedef struct { int8_t colour, air, drift, edge; } Shape;
@@ -52,6 +53,12 @@ typedef struct {
     Board boards[SCENES];
     Pad pad[16];
     Shape shape[SCENES][PARTS];
+    // v5 appends assignments without moving any v2-v4 fields. Board.path
+    // still routes six unique instances; only their algorithms may repeat.
+    // Zero = original pedal (and the global room on the stock Bloom).
+    uint8_t type[SCENES+1][FXN];
+    uint8_t drumRoom;
+    uint8_t drumSpace,drumDecay,drumTone;
 } Tape;
 static inline void default_pads(Tape *t){
     for(int k=0;k<16;k++)t->pad[k]=(Pad){AUTO,75,50,50,50,50,50,50};
@@ -79,6 +86,11 @@ extern Tape *currentTape,*stagingTape;
 #define tape (*currentTape)
 extern Deck deck;
 static inline Board *board_at(int sc){return (tape.local>>sc&1)?&tape.boards[sc]:&tape.shared;}
+static inline uint8_t *types_at(int sc){return tape.type[(tape.local>>sc&1)?sc:SCENES];}
+static inline int pedal_type(int sc,int id){
+    int code=types_at(sc)[id];
+    return code?code-1:id==BLOOM?BLOOM+tape.room:id;
+}
 extern const Kit kits[];
 extern const char *const modelName[];
 int pad_model(int kit,int lane,int override);
@@ -110,6 +122,7 @@ static inline void punch(Scene *s,int lane,int step,int vel){
     *p=(*p&~(15<<n))|(vel<<n);
 }
 void factory(Tape *t,int song);
+void factory_base(Tape *t,int song);
 void demo_song(Tape *t,int index);
 const char *demo_title(int index);
 int demo_bpm(int index);

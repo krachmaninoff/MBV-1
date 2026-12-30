@@ -24,6 +24,7 @@ jobs:
       - run: python tools/release.py check
       - run: python tests/run.py
       - run: python tests/tails.py
+      - run: python tests/cymbals.py
       - run: cc -O2 -ffp-contract=off -std=c99 -DPLAT_HOST -Ibase/include -Iapp -Iapp/build/gen tests/render_cost.c -lm -o build/render-cost
       - run: ./build/render-cost --checks
       - run: python tests/layout.py

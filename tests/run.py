@@ -11,6 +11,33 @@ def run(name):
     subprocess.run([host,name,out],executable=host,check=True)
 run('tests/rehearsal.txt')
 run('tests/cues.txt')
+run('tests/stack.txt')
+# Every panel key is playable in the editors. Check for accidental changes
+# to the project by comparing saved flash images after identical navigation.
+def key_audit(play):
+    script=out/'performance-only.txt';fixture='keys' if play else 'control'
+    keys=''.join(f'tapkey {i}\n' for i in range(27)) if play else ''
+    commands=['tap FX','tap FX','tap EDIT','tap EDIT','tap HOME','tap HOME','tap SEQ','tap SEQ','tap LFO','tap SEQ','tap ENV','tap GLO','tap SAVE']
+    script.write_text(''.join(cmd+'\n'+keys for cmd in commands)+'tap SEL\ntap SEL\nexpect valid 1\nflash_dump out:'+fixture+'.bin\n')
+    run(script);return (out/(fixture+'.bin')).read_bytes()
+assert key_audit(True)==key_audit(False),'keyboard changed a project or save destination'
+# Audition every kit with a custom shaker and a quiet drum fader. Returning
+# to the original kit must preserve the entire saved project byte for byte.
+def kit_audit(browse):
+    script=out/'kit-controls.txt';fixture='switched' if browse else 'untouched'
+    cmds=['tap LFO','spin K2 -53','spin K4 12','tap ENV','spin K1 5','spin K2 -8',
+          'tap ENV','tap ENV','spin K1 -48','spin K2 13','spin K3 -17','spin K4 7','tap LFO']
+    if browse:
+        cmds+=['spin K1 -36']
+        for i in range(36):
+            if i:cmds+=['spin K1 1']
+            cmds+=[f'expect kit {i}','tapkey w5']
+        cmds+=['spin K1 -34']
+    cmds+=['expect kit 1','tap SAVE','tap SEL','tap SEL','reboot','expect valid 1',
+           'expect drumRoom 57',f'flash_dump out:{fixture}.bin']
+    script.write_text('\n'.join(cmds)+'\n');run(script)
+    return (out/(fixture+'.bin')).read_bytes()
+assert kit_audit(True)==kit_audit(False),'kit browsing changed saved mix or pad edits'
 assert (out/'title.png').read_bytes()==(out/'hold.png').read_bytes()
 assert (out/'ready.png').read_bytes()!=(out/'hold.png').read_bytes()
 sheet=Image.new('RGB',(960,960),'#11051d')
@@ -29,6 +56,28 @@ audio=analyze('band.wav')
 assert not any(analyze('panic.wav'))
 snare=analyze('snare.wav')
 assert max(map(abs,snare[0::2]))>250 and not any(snare[1::2]), 'dry, hard-left snare after reboot'
+# Catch kicks whose low tail masks the recorded attack. Check the first
+# 15 ms for beater detail and a sustained, then decaying, drum body.
+for kit in (1,4):
+    script=out/'kick.txt'
+    script.write_text(f'master 3000\ntap LFO\nspin K1 -36\nspin K1 {kit}\nspin K4 -100\nwait 500\nwav kick{kit}.wav\npacket 99 24 59\nwait 450\nwavstop\n')
+    run(script)
+    signal=analyze(f'kick{kit}.wav')[::2]
+    def power(x):return sum(i*i for i in x)/len(x)
+    onset=signal[:662];body=signal[1102:3528]
+    assert power([b-a for a,b in zip(onset,onset[1:])])>.002*power(onset),kit
+    assert power(onset)>power(body)>20*power(signal[8820:13230]),kit
+# Compare Oxford's tom attacks with its snare at equal velocity. Check the
+# upper-band stick transient as well as the shell, so a louder sine won't pass.
+attacks=[]
+for lane in (1,6,7):
+    script=out/'pad.txt'
+    script.write_text(f'master 3000\ntap LFO\nspin K1 3\nexpect kit 4\nspin K4 -100\nwait 500\nwav pad{lane}.wav\npacket 99 {36+lane:02x} 60\nwait 400\nwavstop\n')
+    run(script)
+    x=analyze(f'pad{lane}.wav')[::2][:882]
+    attacks.append((power(x),power([b-a for a,b in zip(x,x[1:])])))
+for onset,stick in attacks[1:]:
+    assert .35*attacks[0][0]<onset<2.5*attacks[0][0] and stick>.12*attacks[0][1],attacks
 assert max(audio[:15000])==0 and max(audio[22000:110000])>500 and max(audio[400000:])>1000
 def rms_at(ms):
     samples=audio[ms*882//10:(ms+32)*882//10]
@@ -118,14 +167,14 @@ for index in range(160,256):
     assert 60<max(map(abs,data))<32000,index
 print('96 newly selectable patches rendered')
 
-# Feed the same impulse to both wet-only room programs and check stereo and decay.
+# Feed the same impulse to each native wet-only room and check stereo and decay.
 with wave.open(str(out/'impulse.wav'),'wb') as f:
     f.setparams((2,2,44100,0,'NONE',''))
     f.writeframes(array.array('h',[31000,31000]*10+[0]*88200).tobytes())
-for n in (6,7):
-    commands=['tap GLO','spin K3 100','spin K4 100','tap FX',f'spin PRESET {n-2}']
+for n in (6,7,8):
+    commands=['tap GLO','spin K3 100','spin K4 100','tap FX','spin SELECT 5','spin PRESET -16',f'spin PRESET {n+5}',f'expect type {n+5}']
     for i in range(6):
-        commands.extend([f'tapkey w{i}',f'spin K1 {100 if i==5 else -100}'])
+        commands.extend(['spin SELECT -6',f'spin SELECT {i}',f'spin K1 {100 if i==5 else -100}'])
     commands.extend(['wait 600',f'wav room{n}.wav','usb_play impulse.wav','wait 1300','wavstop'])
     script.write_text('\n'.join(commands)+'\n');run(script)
     wet=analyze(f'room{n}.wav')

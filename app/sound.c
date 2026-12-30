@@ -5,6 +5,8 @@
 #include "demos.h"
 #include "rack.h"
 #include "courses.h"
+#include "drum_hits.h"
+#include "kit_levels.h"
 
 static Tape projects[2];
 Tape *currentTape=projects,*stagingTape=projects+1;
@@ -13,7 +15,7 @@ typedef struct {
     int key,track,left,bandIndex,patch;
     uint32_t timed;
     float phase,sub,inc,env,target,lp,pluck,fold,body,comb,half,band,low;
-    float loss,previous,travel;
+    float loss,previous,travel,tension,friction,pressure,neck;
     unsigned head,filled;
     int engine;
     float c,edge,breath,pull,stepA,stepB,pluckDecay,period,damping;
@@ -24,14 +26,29 @@ typedef struct {
     float phase,inc,drop,noise,env,decay,tone,wire,dirt,lp;
     float overtone,ratio,snap,filter,brightness,stored,pan,send,level,shellMode;
     unsigned age,model,seed;
+    float wireEnv,wireDecay,hitLP,slap,dropRate;
 } Skin;
+enum { CAPTURES=14 };
+typedef struct {
+    const uint8_t *pcm;
+    unsigned end,lane;
+    float phase,rate,env,decay,colour,low,soft,attack,pan,send,bite,room,bodyLP,punch;
+} Capture;
+static struct {
+    int16_t path[4][768],scatter[768],predelay[512],diffuse[4][128];
+    float damp[4],lo,hi,amount,feedback,hall,tone,colour;
+    unsigned h,clock;
+    Pair a,b;
+} booth;
 enum { POLY=14 };
 // Fractional, damped string loops. Never clear a long delay on the audio thread:
 // filled marks how much history belongs to this note instead of its predecessor.
-enum { STRING_LEN=1536 };
+enum { STRING_LEN=736 };
 static int16_t strings[POLY][STRING_LEN] PLAT_POOL;
 static struct {
     String v[POLY]; Skin d[16];
+    Capture capture[CAPTURES];unsigned ringing,hitsPlayed[16];
+    float overlapL,overlapR;
     uint32_t rng,remaining,carry,barstep,activeDrums,click;
     int cut,started,rolls,interval,countdown,lane,level;
     uint32_t chance;
@@ -39,6 +56,7 @@ static struct {
     float macro[4],gain[TRACKS],tone[PARTS],atk[PARTS],rel[PARTS];
     float colour[PARTS],airTrim[PARTS],drift[PARTS],edge[PARTS];
     float master,wow,gate,air,trem,usb,mix,drumSend,dcL,dcR,peak,colourL,colourR;
+    float noiseLow,noiseHigh,veil,cloud,bassLow;
     unsigned clearWords,idle,guard,streak,quietBlocks,previousXruns;
     uint8_t slots[POLY];
     float rackMix;
@@ -60,49 +78,167 @@ static float noise(void){
     amp.rng=amp.rng*1664525u+1013904223u;
     return (float)(amp.rng>>8)*(1.f/8388608.f)-1.f;
 }
+static void acoustic_hit(int k,int vel,int number,int model,float tune,float level){
+    const Kit *kit=kits+number;const Pad *p=tape.pad+k;
+    unsigned count=amp.hitsPlayed[k]++;
+    int hat=k==2||k==3,metal=hat||k==8||k==9,soft=vel<75;
+    float v=vel/127.f;
+    int sample=k==0?(model==ROOM||model==FELT||soft?1:0):
+               k==1?(soft||model==FELT||number==17?3:model==BREAK||model==METAL||model==GRAIN?4:2):
+               k==2?5+((count+soft)&1):k==3?(soft||model==BREAK||kit->tail<43?7:8):
+               k==8?9:k==9?10:k==6?11:k==7?12:13;
+    // Let each stroke carry its original decay. Fade an open hat on a closed
+    // stroke and progressively damp older copies on repeated eighths/16ths.
+    unsigned slot=CAPTURES;float quiet=1.e6f;int tails=0;
+    for(unsigned i=0;i<CAPTURES;i++){
+        Capture *d=amp.capture+i;
+        if(!(amp.ringing&(1u<<i))){if(quiet>0){slot=i;quiet=0;}continue;}
+        if(k==2&&d->lane==3)d->decay=.9945f;
+        if(d->lane==(unsigned)k){
+            if(d->env>.015f)tails++;
+            d->decay=fm_minf(d->decay,hat?.99962f:metal?.99991f:.99933f);
+        }
+        float score=d->env*(1-d->phase/d->end);
+        if(score<quiet){quiet=score;slot=i;}
+    }
+    Capture *d=amp.capture+slot;
+    if(amp.ringing&(1u<<slot)){
+        amp.overlapL+=d->soft*d->env*(1-d->pan);amp.overlapR+=d->soft*d->env*(1+d->pan);
+    }
+    float variance=((int)((amp.rng>>17)&255)-128)*(1.f/128);
+    float accent=metal?((count&1)?.917f:1.f):1.f;
+    float pitch=k==0?.58f+.0055f*kit->kick:k==1?.56f+.0021f*kit->snare:.78f+.00255f*kit->wire;
+    if(k==6||k==7)pitch=.84f+.0013f*kit->skin;
+    float brightness=.19f+.0035f*kit->wire+.0029f*p->colour+.135f*v;
+    float life=(.25f+tape.decay[k]*.015f)*(.32f+.011f*kit->tail);
+    if(model==FELT){life*=.64f;brightness*=.75f;}
+    if(model==DUB){pitch*=.84f;life*=1.22f;}
+    if(model==BREAK)life*=.57f;
+    if(amp.guard>=2)life*=.62f;
+    // Let more recorded top end through the two smoothing stages. The pad's
+    // tone still reaches the darker settings at the bottom of its range.
+    if(k)brightness+=(1-brightness)*fm_minf(.92f,.012f*p->colour);
+    float seconds=(k==0?.30f:k==1?.31f:k==2?.115f:k==3?.54f:k==8?1.55f:1.04f)*life;
+    float gain=(k==0?1.47f+.003f*kit->skin:k==1?1.22f:k==2?.56f:k==3?.55f:k==8?.44f:.55f);
+    // Recorded stick attacks over the tunable rim and tom shells. Keep the
+    // lower tom forward on fast rolls without extending its low decay.
+    if(k==4){seconds=.056f*life;gain=.92f;}
+    if(k==6||k==7){seconds=.17f*life;gain=k==6?1.22f:1.48f;}
+    // The short half-open take has a much denser attack than the open take.
+    if(sample==7)gain*=.44f;
+    if(metal)gain*=accent/(1+.092f*tails);
+    *d=(Capture){.pcm=hit_pcm+hits[sample].start,.end=hits[sample].length,.lane=k,
+        .rate=hits[sample].rate*(1.f/44100)*fm_clampf(pitch*tune*(1+variance*(metal?.025f:.006f)),.44f,1.35f),
+        .env=gain*v*level/75.f,.decay=fm_expf(-1.f/(44100*seconds)),
+        .colour=fm_clampf(brightness,.12f,.93f),.attack=.006f*(p->snap-50),
+        .pan=(p->pan-50)*.02f,.send=(p->send-50)*.02f,.room=k==0?.075f:metal?.68f:1.f,
+        .punch=k?(metal?.012f:.022f)*p->colour:(.04f+.10f*v)*(.008f*p->snap+.006f*p->noise),
+        .bite=k==0?.003f*p->grit:metal?.09f:.15f+kit->dirt*p->grit*.00016f};
+    amp.ringing|=1u<<slot;
+}
 static void strike(int k,int vel){
     int number=tape.reel[deck.scene].kit;
     const Kit *kit=&kits[number];
     const Pad *p=&tape.pad[k];
     int model=pad_model(number,k,p->model);
+    // Apply the kit's acoustic reference only at note-on. The pad fader is
+    // still the user's; changing kits doesn't rewrite it or retune old tails.
+    float level=p->level*(kitLevels[number][k]*(1.f/64));
     float pitch=(float[]){kit->kick,kit->snare,5820,4740,332,7210,151,98,3210,2830,2780,475,206,64,876,4400}[k];
     float time=(float[]){165,98,23,151,31,37,173,227,503,240,88,64,180,302,52,124}[k];
     float ring=(float[]){1,.72f,.06f,.06f,.7f,0,1,1,.04f,.24f,.08f,.75f,.5f,1,.88f,.1f}[k];
     float v=vel/127.f;
+    // Ghost notes soften contact and wire response, not just output level.
+    // A small deterministic round-robin variation prevents identical flams.
+    float variance=((int)((amp.rng>>17)&255)-128)*(1.f/128);
+    float tuning=fm_exp2f((tape.drumTune[k]-50)*.02f);
+    float hardness=.26f+.74f*v;
+    if(k<=9&&k!=5){
+        acoustic_hit(k,vel,number,model,tuning,level);deck.impact[k]=deck.clock+1;
+        if(k!=1&&k!=4&&k!=6&&k!=7)return;
+    }
     Skin *d=&amp.d[k];
-    *d=(Skin){.inc=pitch*fm_exp2f((tape.drumTune[k]-50)*.02f)/44100,
-        .drop=(k==0?2.7f:.19f)*p->snap*.02f,.noise=1,.env=v*(k<2?.83f:.38f),.tone=ring*kit->skin*.012f,
-        .wire=(1.f-ring*.92f)*kit->wire*.00032f*p->noise,.dirt=kit->dirt*.00042f*p->grit,
-        .model=model,.snap=.0084f*p->snap,.brightness=.04f+.0096f*p->colour,
-        .pan=(p->pan-50)*.02f,.send=(p->send-50)*.02f,.level=p->level/75.f,
+    *d=(Skin){.inc=pitch*tuning*(1+.004f*variance)/44100,
+        .drop=.145f*p->snap*.02f*hardness,.dropRate=.997f,
+        .noise=1,.env=v*(k==1?.16f:.38f),.tone=ring*(.28f+kit->skin*.0086f),
+        .wire=(1.f-ring*.92f)*kit->wire*.00032f*p->noise*hardness,.dirt=kit->dirt*.00036f*p->grit,
+        .model=model,.snap=.0042f*p->snap,.brightness=fm_minf(.98f,.05f+.012f*p->colour*(.72f+.28f*v)),
+        .wireEnv=1,.wireDecay=k==1?.99939f+.000004f*kit->tail:.99972f,
+        .pan=(p->pan-50)*.02f,.send=(p->send-50)*.02f,.level=level/75.f,
         .ratio=model==METAL?2.714f:model==SPRING?1.54f:1.817f,.seed=amp.rng^(0x65a55a5u*(k+1)),
         .decay=fm_expf(-1.f/(time*44.1f*(.36f+kit->tail*.011f)*(.25f+tape.decay[k]*.015f)))};
-    if(model==FELT){d->brightness*=.32f;d->decay*=.99989f;d->wire*=.66f;}
+    // Match the supporting pads to the close mics, with separate trims for
+    // short stick sounds, sustained metal, and low-frequency percussion.
+    static const float padTrim[16]={0,1,0,0,.57f,1.48f,.78f,.81f,0,0,1.38f,1.57f,2.14f,1.12f,1.33f,1.32f};
+    d->level*=padTrim[k];
+    if(k==6||k==7){d->snap*=.32f;d->decay*=.99995f;}
+    if(k==1){d->snap*=.1f;d->wire*=.42f;d->decay*=.99992f;d->tone*=.73f;}
+    if(k==12){d->tone*=.22f;d->wire*=.67f;}
+    if(number==17&&!p->model&&k==1){d->wireDecay=.99992f;d->tone*=.46f;d->wire*=.65f;}
+    if(model==FELT){d->brightness*=.48f;d->decay*=.99989f;d->wire*=.66f;}
     if(model==DUB){d->inc*=.78f;d->drop*=.42f;d->wire*=.48f;d->decay=1-(1-d->decay)*.66f;}
     if(amp.guard>=2&&k>=2)d->decay=fm_minf(.9996f,d->decay);
-    if(k==2)amp.d[3].decay=.985f;
     amp.activeDrums|=1u<<k;
     deck.impact[k]=deck.clock+1;
 }
+static inline void drum_route(Pair *dry,Pair *wet,float sample,float send,float pan){
+    float mix=amp.drumSend+send*(send<0?amp.drumSend:1-amp.drumSend);
+    float left=sample*(1-fm_maxf(pan,0)),right=sample*(1+fm_minf(pan,0));
+    wet->l+=left*mix;wet->r+=right*mix;
+    dry->l+=left*(1-mix);dry->r+=right*(1-mix);
+}
 static PLAT_RAM_CODE void shells(Pair *dry,Pair *wet){
-    // Visit only ringing pads in original summation order. A retrigger
-    // replaces the same bit, including while choking an open hi-hat.
+    float room=0;
+    for(unsigned mask=amp.ringing;mask;mask&=mask-1){
+        unsigned i=__builtin_ctz(mask);Capture *d=amp.capture+i;
+        unsigned pos=(unsigned)d->phase;
+        if(pos>=d->end||d->env<.00014f){amp.ringing&=~(1u<<i);continue;}
+        const uint8_t *p=d->pcm+pos;
+        float a=lerp(decode_hit[p[0]],decode_hit[p[1]],d->phase-pos)*(1.f/32768);
+        d->low+=d->colour*(a-d->low);
+        d->soft+=d->colour*(d->low-d->soft);
+        float contact=d->soft+d->attack*(a-d->soft);
+        float sample,send;
+        if(!d->lane){
+            // Both the beater and the low head are recorded. Keep the
+            // fundamental clean and shape only the early mic detail.
+            d->bodyLP+=.083f*(contact-d->bodyLP);
+            send=sample=d->env*(contact+(d->punch+d->bite)*(contact-d->bodyLP));
+            d->punch*=.9986f;
+        }else{
+            // Pull the close mics forward independently of the reverb.
+            // Give hats and ride extra stick definition, less on the crash.
+            send=d->env*sat(contact*(1+d->bite));
+            d->bodyLP+=.18f*(send-d->bodyLP);
+            float presence=send+d->punch*(send-d->bodyLP);
+            sample=presence*(d->lane==1?1.23f:d->lane==8?1.f:1.39f);
+        }
+        drum_route(dry,wet,sample,d->send,d->pan);
+        room+=send*d->room*(1-fm_fabsf(d->pan));
+        d->phase+=d->rate;d->env*=d->decay;
+    }
+    dry->l+=amp.overlapL;dry->r+=amp.overlapR;
+    amp.overlapL=fm_flush(amp.overlapL*.97f);amp.overlapR=fm_flush(amp.overlapR*.97f);
     for(unsigned mask=amp.activeDrums;mask;mask&=mask-1){
         int k=__builtin_ctz(mask);
         Skin *d=&amp.d[k];
         if(d->env<.00014f){amp.activeDrums&=~(1u<<k);continue;}
         d->seed=d->seed*1664525u+1013904223u;
         float random=(d->seed>>8)*(1.f/8388608.f)-1.f;
-        d->phase=cycle(d->phase+d->inc*(1+d->drop)); d->drop*=.9965f;
-        d->lp+=.32f*(random-d->lp);
-        float n=(k==2||k==3||k==5||k==9)?random-d->lp:random;
+        d->phase=cycle(d->phase+d->inc*(1+d->drop)); d->drop*=d->dropRate;
+        d->lp+=.23f*(random-d->lp);
+        d->hitLP+=.67f*(random-d->hitLP);
+        float n=d->hitLP-d->lp;
+        if(k==2||k==3||k==5||k==8||k==9||k==10)n=random-d->lp;
         float skin=fundamental(d->phase);
         if(d->noise>0)skin+=.22f*d->noise*wave(2*d->phase);
         if(k==1||k==6||k==7){
             d->shellMode=cycle(d->shellMode+d->inc*1.593f);
-            skin+=.32f*fundamental(d->shellMode);n=.68f*n+.32f*d->lp;
+            skin+=.39f*fundamental(d->shellMode);
         }
-        float x=skin*d->tone+n*(d->wire+d->snap*d->noise);
+        if(k==12&&(d->age==483||d->age==1021||d->age==1684))d->slap=1;
+        if(k==12)d->slap*=.994f;
+        float x=skin*d->tone+n*(d->wire*d->wireEnv+d->snap*d->noise+d->slap);
         if(d->model!=CLASSIC){
             d->overtone=cycle(d->overtone+d->inc*d->ratio);
             float overtone=wave(d->overtone);
@@ -110,25 +246,51 @@ static PLAT_RAM_CODE void shells(Pair *dry,Pair *wet){
             case FELT:x+=.23f*overtone*d->tone;break;
             case BREAK: // hard tape cut, punch the first 12 ms
                 x*=d->age<530?1.75f:.81f;if(d->age>3480)d->decay=.986f;break;
-            case METAL:x=.53f*x+.67f*overtone*skin+.34f*wave(3*d->phase+d->overtone);break;
+            case METAL:x=.87f*x+.29f*overtone*skin+.14f*wave(3*d->phase+d->overtone);break;
             case DUB:x+=.31f*overtone*d->tone+.17f*skin;break;
-            case GRAIN: // 11 kHz sample-and-hold and a coarse signed quantizer
-                if(!(d->age&3))d->stored=(int)(sat(x)*24)/16.f;
-                x=d->stored;break;
+            case GRAIN: // Parallel tape grit keeps the uncrushed attack.
+                if(!(d->age&1))d->stored=(int)(sat(x)*192)/128.f;
+                x=.59f*x+.54f*d->stored;break;
             case SPRING:x+=.47f*wave(d->overtone+d->noise*.8f*skin);break;
-            case ROOM:x+=.32f*overtone*d->tone+.33f*d->wire*d->lp;
-                if(d->age>550&&d->age<970)x*=1.43f;break;
+            case ROOM:x+=.24f*overtone*d->tone+.18f*d->wire*d->lp;
+                break;
             }
         }
         d->filter+=d->brightness*(x-d->filter);
         float sample=d->level*d->env*sat(d->filter*(1+d->dirt));
-        float mix=amp.drumSend+d->send*(d->send<0?amp.drumSend:1-amp.drumSend);
-        float left=sample*(1-fm_maxf(d->pan,0)),right=sample*(1+fm_minf(d->pan,0));
-        wet->l+=left*mix;wet->r+=right*mix;
-        dry->l+=left*(1-mix);dry->r+=right*(1-mix);
-        d->age++;d->env*=d->decay;d->noise*=.994f;
-        if(d->age==3072)d->noise=d->drop=0;
+        drum_route(dry,wet,sample,d->send,d->pan);
+        room+=sample*(1-fm_fabsf(d->pan))*(k==13?.055f:.7f);
+        d->age++;d->env*=d->decay;d->noise*=.994f;d->wireEnv*=d->wireDecay;
+        if(d->age==4096)d->noise=d->drop=0;
+        if(d->age==6000)d->slap=0;
     }
+    // Independent stereo drum return at 11.025 kHz. Plate builds density
+    // quickly; Hall has a longer pre-delay and more widely spaced returns.
+    booth.lo+=.28f*(room-booth.lo);booth.hi+=.026f*(booth.lo-booth.hi);
+    if(!(deck.clock&3)){
+        unsigned h=booth.h,t=booth.clock++;
+        float hall=booth.hall;
+        booth.predelay[t&511]=pack_sample(booth.lo-booth.hi);
+        float pre=lerp(booth.predelay[(t-133)&511],booth.predelay[(t-353)&511],hall)*(1.f/16000);
+        booth.colour+=booth.tone*(pre-booth.colour);
+        float a=smear(booth.scatter,255,t,71,booth.colour,.67f);
+        a=smear(booth.scatter+256,255,t,149,a,-.63f);
+        a=smear(booth.scatter+512,255,t,233,a,.59f);
+        static const int plate[]={229,307,379,449},wide[]={431,529,617,743},diff[]={47,73,97,113};
+        float sum=0,*d=booth.damp;
+        for(int i=0;i<4;i++){
+            int p=(int)h-plate[i],w=(int)h-wide[i];
+            float v=lerp(booth.path[i][p<0?p+768:p],booth.path[i][w<0?w+768:w],hall)*(1.f/16000);
+            v=smear(booth.diffuse[i],127,t,diff[i],v,(i&1?-.61f:.61f)*(1-.32f*hall));
+            d[i]+=booth.tone*(v-d[i]);sum+=d[i];
+        }
+        for(int i=0;i<4;i++)booth.path[i][h]=pack_sample((d[i]-.5f*sum)*booth.feedback+a*(i==1?-.46f:.41f));
+        booth.a=booth.b;booth.b=(Pair){d[0]-d[1]+.5f*d[3],d[2]-d[3]+.5f*d[1]};
+        booth.h=h==767?0:h+1;
+    }
+    float frac=(deck.clock&3)*.25f;
+    dry->l+=lerp(booth.a.l,booth.b.l,frac)*booth.amount;
+    dry->r+=lerp(booth.a.r,booth.b.r,frac)*booth.amount;
 }
 static void prepare(String *v){
     const Patch *patch=&bank[v->patch];int j=v->track;
@@ -136,20 +298,26 @@ static void prepare(String *v){
     v->c=fm_clampf(patch->colour*.01f+amp.colour[j],0,1);
     v->edge=fm_clampf(patch->edge*.01f+amp.edge[j],0,1);
     v->breath=fm_clampf(patch->air*.01f+amp.airTrim[j],0,1);
-    v->pull=amp.macro[GLIDE]*fm_clampf(patch->drift+amp.drift[j],0,128)*.00031f*(amp.air-.47f);
+    // A stroke only presses the loose arm down. Its depth follows attack
+    // strength and string compliance; a new note starts at concert pitch.
+    // sqrt(1 - strain) approximated to second order for strain < 0.15.
+    float strain=amp.macro[GLIDE]*fm_clampf(patch->drift+amp.drift[j],0,128)*v->tension*v->pressure;
+    float goal=-strain*(.5f+.125f*strain);
+    if(goal<v->pull)v->pull+=.006f*(goal-v->pull);
+    v->c*=1+3.1f*v->pull;
     int strings=v->engine==OFFSET_GTR||v->engine==FLATWOUND;
-    // Slow, low-register layers are band-limited by their voicings. Interleave
-    // them at half rate. Leave pick delay loops and high-register notes at 44.1k.
+    // Low strings keep a fixed clock for their full lifetime. Halving the
+    // rate below 69 Hz gives the delay enough room even under deep bends.
     int soft=v->engine==TONEWHEEL||v->engine==ORGAN||v->engine==CLOUD||v->engine==PEDAL_TONE||v->engine==SHEET;
-    v->stride=!strings&&v->inc<.021f&&(soft||amp.guard)?2:1;
+    v->stride=strings?(v->inc<.00156f?2:1):v->inc<.021f&&(soft||amp.guard)?2:1;
     float rate=v->inc*v->stride;
-    v->stepA=rate*(1+v->pull*(.84f+v->inc*7));
-    v->stepB=rate*(1+v->pull*1.22f+.006f*v->c);
+    v->stepA=rate*(1+v->pull);
+    v->stepB=rate*(1+v->pull*1.12f-.0017f-.005f*v->c);
     int slow=v->engine==WASH||v->engine==BOW||v->engine==SHIMMER||v->engine==FEEDBACK||v->engine==CLOUD||v->engine==SHEET;
     v->pluckDecay=slow?.99990f:.99961f;
     if(v->stride==2)v->pluckDecay*=v->pluckDecay;
     if(strings){
-        v->period=fm_clampf(1.f/(v->inc*(1+v->pull))-.5f,3,STRING_LEN-2);
+        v->period=fm_clampf(1.f/(rate*(1+v->pull))-.5f,3,STRING_LEN-2);
         float dark=1-v->c;
         v->damping=1.f-(v->engine==FLATWOUND?.002f:.0006f)-.15f*dark*dark*dark;
     }
@@ -170,6 +338,8 @@ static String *note(int tr,int key,int pitch,float level,int length){
     float old=v->lp*v->env+v->fold;
     *v=(String){.key=key,.track=tr,.left=length,.target=level,.pluck=1,.fold=old,
         .bandIndex=clamp((pitch-62+11)/12,0,6),.patch=tape.reel[deck.scene].patch[tr],
+        .tension=tr==3?0.f:.74f+.044f*((pitch+3*tr)%11),
+        .pressure=.00094f*fm_minf(1,level*(tr==1&&key==-1?2.1f:1.16f)),
         .inc=440.f*fm_exp2f((clamp(pitch,12,108)-69)/12.f)/44100.f};
     prepare(v);
     return v;
@@ -267,6 +437,7 @@ void launch_tape(int scene){
     amp.rolls=amp.motion=amp.barstep=amp.carry=0;
     for(int k=0;k<POLY;k++)amp.v[k].target=0;
     for(int k=0;k<16;k++)if(amp.d[k].env>.00014f)amp.d[k].decay=.985f;
+    for(int k=0;k<CAPTURES;k++)amp.capture[k].decay=.985f;
 }
 void audition_step(int lane,int pitch,int vel){
     if(deck.track==DRUMS)strike(lane,vel);
@@ -462,7 +633,10 @@ static void control(void){
         amp.macro[j]=lerp(amp.macro[j],target,.025f);
     }
     for(int j=0;j<TRACKS;j++){
-        amp.gain[j]=lerp(amp.gain[j],(s->mute>>j&1)?0:tape.gain[j]*.01f,.06f);
+        // The kit and bass bypass the lossy series rack. Set their reference
+        // levels here, so the faders still cover the same range on old tapes.
+        static const float trim[TRACKS]={1.51f,1.35f,1.10f,1.41f,1.32f,.82f};
+        amp.gain[j]=lerp(amp.gain[j],(s->mute>>j&1)?0:tape.gain[j]*.01f*trim[j],.06f);
         deck.meter[j]=fm_flush(deck.meter[j]*.995f);
         if(j==DRUMS)continue;
         const Shape *shape=&tape.shape[deck.scene][j];
@@ -472,12 +646,20 @@ static void control(void){
         amp.edge[j]=lerp(amp.edge[j],shape->edge*.012f,.04f);
         float a=tape.attack[j],r=tape.release[j],tone=tape.tone[j]*.01f;
         amp.tone[j]=lerp(amp.tone[j],.014f+tone*tone*.81f,.04f);
-        amp.atk[j]=1.f/(48+2*a*a);amp.rel[j]=1.f/(189+5*r*r);
+        amp.atk[j]=1.f/((j==3?102:48)+2*a*a);amp.rel[j]=1.f/(189+5*r*r);
     }
     amp.usb=lerp(amp.usb,tape.input*.01f,.03f);amp.mix=lerp(amp.mix,tape.mix*.01f,.03f);
     amp.drumSend=lerp(amp.drumSend,tape.drumSend*.01f,.03f);
+    booth.amount=lerp(booth.amount,amp.guard>=2?0:tape.drumRoom*.0045f,.04f);
+    booth.hall=lerp(booth.hall,tape.drumSpace==DRUM_HALL?1.f:0.f,.083f);
+    booth.tone=lerp(booth.tone,.36f+.0059f*tape.drumTone-.055f*booth.hall,.06f);
+    // Time to -60 dB from the mean loop length (including its diffuser).
+    // The mix is outside the feedback matrix, so it cannot change decay.
+    float decay=.52f+.00062f*tape.drumDecay*tape.drumDecay;
+    booth.feedback=lerp(booth.feedback,fm_expf(-(.265f+.15f*booth.hall)/decay),.06f);
     amp.wow=cycle(amp.wow+.000172f);
     amp.air=wave(amp.wow)*.6f+wave(amp.wow*3)*.28f+wave(amp.wow*13)*.12f;
+    amp.cloud=amp.macro[HAZE]*amp.macro[HAZE]*(.17f+.61f*amp.macro[BURN]);
     amp.gate=cycle(amp.gate+tape.bpm*(float[]){.25f,.5f,1,2,3,4,6,8}[tape.rate]*(32.f/2646000));
     float cut=fm_clampf(.5f+6*wave(amp.gate),0,1);
     amp.trem=lerp(amp.trem,1-tape.gate*.01f*(1-cut),.29f);
@@ -505,16 +687,33 @@ static PLAT_RAM_CODE float picked(String *v,int bass,float c,float breath,float 
     if(v->travel<1){
         // One period of pick excitation; the flatwound course favours the fundamental.
         float a=v->travel;
-        drive=.64f*wave(a)+c*(bass?.19f:.38f)*wave(2*a)+(.06f+breath*.8f)*random;
+        drive=bass?.74f*wave(a)+c*.15f*wave(2*a):.72f*course(0,v->bandIndex,a)+.23f*wave(3*a);
+        drive+=(bass?.028f*breath:.06f+breath*.8f)*random;
         v->travel+=1.f/(period+1);
+    }
+    // A second, slightly untuned bridge excites the fading string. Its
+    // level follows string colour so a palm mute is still a palm mute.
+    if(!bass){
+        v->friction+=.18f*(random-v->friction);
+        drive+=(.001f+.007f*c)*v->friction*breath;
     }
     float value=drive+v->damping*loop;
     line[v->head]=pack_sample(value);
     if(++v->head==STRING_LEN)v->head=0;
     if(v->filled<STRING_LEN)v->filled++;
-    v->loss+=((bass?.10f:.24f)+.55f*c)*(value-v->loss);
-    float pickup=bass?v->loss:.8f*value+.6f*(value-v->loss);
-    return .44f*pickup+sat(pickup*(1+edge*8))*(bass?1.12f:.91f);
+    if(bass){
+        // A damped coil and a sustained fundamental underneath the string.
+        // Derive the core from the played pitch, never a detuned course.
+        v->loss+=(.048f+.063f*c)*v->stride*(value-v->loss);
+        float coil=v->loss+.12f*c*wave(2*v->phase);
+        return .63f*fundamental(v->phase)+.36f*coil+.42f*sat(coil*(1+4*edge));
+    }
+    v->loss+=(.24f+.55f*c)*(value-v->loss);
+    float pickup=.77f*value+.62f*(value-v->loss);
+    float second=course(1,v->bandIndex,v->sub);
+    v->comb+=(.11f+.26f*c-1.1f*v->pull)*(second-v->comb);
+    pickup+=c*(.32f+.18f*edge)*(second-.66f*v->comb);
+    return .44f*pickup+sat(pickup*(1+edge*8))*.91f;
 }
 static PLAT_RAM_CODE float voice(String *v,float random){
     int j=v->track;
@@ -522,20 +721,25 @@ static PLAT_RAM_CODE float voice(String *v,float random){
     float inc=v->inc*v->stride;
     v->phase=cycle(v->phase+v->stepA);
     v->sub=cycle(v->sub+v->stepB);
-    float p=v->phase,q=v->sub,x=fundamental(p),y=fundamental(q),z;
+    float p=v->phase,q=v->sub,z;
+    float x=fundamental(p),y=fundamental(q);
     switch(v->engine){
     case TONEWHEEL:{
-        // All drawbars share one pulsing bus. High partials close more deeply;
-        // held notes and newly added notes therefore breathe in phase.
-        float bars=x+.52f*c*wave(2*p)+.37f*wave(3*p)+.21f*c*wave(4*q);
-        float rotor=.19f*y*(1-edge)+.15f*wave(2*q+amp.air*.045f);
+        // Keep the body moving through the trough. Let the bright drawbars
+        // recede faster, leaving the lead's midrange clear between pulses.
+        float bars=.89f*x+.13f*y;
+        float upper=.38f*c*wave(2*p)+.24f*wave(3*p)+.13f*c*wave(4*q);
+        float rotor=.12f*wave(2*q+amp.air*.045f);
         float gate=lerp(1,amp.trem,edge);
-        z=.86f*bars*gate+rotor*gate*gate+v->pluck*random*breath;break;}
+        z=bars*gate+(upper+rotor)*gate*gate+.52f*v->pluck*random*breath;break;}
     case AIR_LIBRARY:{
         float throat=wave(2*q+.16f*x)+.58f*wave(3*q+.11f*y);
-        float overtone=wave(4*q+.04f*amp.air)*(1-v->pluck);
+        float overtone=wave(4*q+.12f*amp.air)*(1-v->pluck);
         v->body+=.13f*(random-v->body);
-        z=.74f*x+.29f*edge*throat+.32f*c*overtone+breath*(random-v->body)*(.22f+v->pluck);break;}
+        float air=course(0,v->bandIndex,q);
+        v->comb+=.022f*(v->body-v->comb);
+        z=.32f*x+.42f*air+(.16f+.26f*edge)*throat+.23f*c*overtone+
+          breath*(v->body-v->comb)*(.85f+v->pluck);break;}
     case WAH_STACK:{
         // Moving midrange with gentle nonlinearity before and after the peak.
         float fc=.144f+.077f*c*amp.air+.057f*v->pluck;
@@ -555,14 +759,16 @@ static PLAT_RAM_CODE float voice(String *v,float random){
         v->comb+=.34f*(sat(bright*(1+edge*8))-v->comb);
         z=.81f*x+.61f*c*v->comb;break;}
     case SHEET:
-        v->half=cycle(v->half+inc*(.989f+.006f*amp.air));
-        z=(.46f*(x+y+wave(v->half))+.29f*c*wave(2*q)+breath*.11f*random)*(1-.82f*v->pluck);
+        v->half=cycle(v->half+inc*(.989f+.83f*pull));
+        v->body+=.19f*(random-v->body);
+        z=(.25f*(x+y)+.38f*course(1,v->bandIndex,v->half)+.34f*course(0,v->bandIndex,q)+.26f*c*wave(2*q)+breath*.42f*v->body)*(1-.82f*v->pluck);
         z=sat(z*(1+edge*3))*1.47f;break;
     case OFFSET_GTR:case FLATWOUND:
         z=picked(v,v->engine==FLATWOUND,c,breath,edge,random);break;
     case CLOUD:
         v->half=cycle(v->half+inc*(.995f-.007f*c+.5f*pull));
-        z=(.39f*(x+y+wave(v->half))+.29f*c*wave(2*q+edge*.11f*y)+breath*random*.14f)*(.18f+.82f*(1-v->pluck));break;
+        v->body+=.18f*(random-v->body);
+        z=(.24f*(x+y)+.47f*course(1,v->bandIndex,v->half)+.35f*c*wave(2*q+edge*.11f*y)+breath*v->body*.47f)*(.18f+.82f*(1-v->pluck));break;
     case PEDAL_TONE:
         v->half=cycle(v->half+inc*.5f*(1+pull));
         z=.53f*wave(v->half)+sat((x+.48f*y+c*wave(3*v->half)+breath*random*.45f)*(1+edge*3));break;
@@ -580,11 +786,29 @@ static PLAT_RAM_CODE float voice(String *v,float random){
         float pick=v->pluck*(random*breath+.43f*wave(3*p));
         v->body+=.31f*((pair+.29f*x+pick)-v->body);
         z=1.28f*sat((v->body+.26f*c*wave(2*q))*(1+edge*3));break;}
-    case BASS:z=.89f*x+sat((x+c*wave(2*p)+v->pluck*wave(5*p))*(1+5*edge))*.62f;break;
+    case BASS:{
+        // A centred neck pickup plus a separate, driven bridge. Keep the
+        // octave out of the drive to avoid intermodulating the low string.
+        v->half=cycle(v->half+.5f*v->stepA);
+        float sub=fm_clampf((v->inc-.00112f)*1460,0,1);
+        float core=(1.02f-.12f*sub)*x+.49f*sub*wave(v->half);
+        float second=wave(2*p),third=wave(3*p);
+        float winding=(.34f+.38f*c)*second+(.24f+.22f*edge)*third;
+        float bridge=winding+(.23f+.29f*c+.25f*breath)*wave(5*p)+.18f*x;
+        float growl=sat(bridge*(1.1f+2.35f*edge));
+        float touch=v->pluck*v->pluck;
+        v->body+=(.115f+.13f*c+.10f*touch)*(growl-v->body);
+        // A rounded finger attack from the string's lower harmonics. Let
+        // the sub fill in behind the note rather than accenting its onset.
+        z=core+(.54f+.38f*touch)*winding+(.92f+.19f*touch)*v->body+.12f*touch*x;break;}
     case DUST:
         v->body+=(.022f+c*.16f)*(random-v->body);
         v->comb+=.008f*(v->body-v->comb);
         z=.31f*x+.27f*y+breath*(v->body-v->comb)*(.67f+edge)+c*.13f*wave(q*5);break;
+    case TAPE:{
+        float worn=course(1,v->bandIndex,p)+.63f*course(0,v->bandIndex,q);
+        v->body+=(.085f+.33f*c)*(worn+breath*.27f*random-v->body);
+        z=sat(v->body*(1+edge*3))+.16f*y;break;}
     case CHOIR:z=.48f*(x+y)+.32f*wave(3*q+c*x*.25f)+.23f*wave(5*p)+random*.24f*breath;break;
     case BELL:z=wave(p+wave(3*q)*v->pluck*c*.39f)*(.35f+v->pluck);break;
     case JANGLE: // paired courses: a short pick and an independently beating octave
@@ -626,6 +850,10 @@ static PLAT_RAM_CODE float voice(String *v,float random){
     // A common post-oscillator layer also makes trims audible on pure oscillators.
     if(amp.edge[j])z+=amp.edge[j]*.34f*wave(2*p);
     z+=amp.airTrim[j]*random*.09f+amp.colour[j]*.22f*y;
+    if(j==3){
+        float fc=fm_minf(.86f,(.029f+.077f*c+.055f*edge)*v->stride+inc*6);
+        v->neck+=fc*(z-v->neck);z=v->neck;
+    }
     float rate=v->target?amp.atk[j]:amp.rel[j],tone=amp.tone[j];
     if(v->stride==2){rate*=2-rate;tone*=2-tone;v->fold*=.982f;}
     v->env=lerp(v->env,v->target,rate);
@@ -681,9 +909,8 @@ static void reduce_load(void){
 }
 static void discard_returns(void){
     amp.clearWords=sizeof lines; amp.rackMix=0;
-    rack.old=rack.now=rack.cabinet=rack.velvet=(Pair){0};
-    rack.low1=rack.low2=rack.low3=rack.dc=rack.damping=rack.roomPower=0;
-    for(int i=0;i<4;i++)rack.diffuse[i]=0;
+    for(int i=0;i<FXN;i++)reset_pedal(i,pedal_type(deck.scene,i),0);
+    amp.noiseLow=amp.noiseHigh=amp.veil=0;
 }
 static void watch_budget(void){
 #ifndef PLAT_HOST
@@ -710,7 +937,7 @@ static void watch_budget(void){
 // Render the whole pitched pool per call into fast memory. Hoist the far
 // addresses out of the sample loop on the FM-1. The host calls directly.
 static PLAT_RAM_CODE int strings_mix(Pair *direct,Pair *bus,float random,unsigned limit,unsigned clock){
-    int active=0;
+    int active=0;float bass=0;
     for(unsigned slot=0;slot<limit;slot++){
         unsigned k=amp.slots[slot];
         String *v=amp.v+k;if(!v->target&&v->env<.00012f&&fm_fabsf(v->fold)<.00012f)continue;
@@ -724,10 +951,15 @@ static PLAT_RAM_CODE int strings_mix(Pair *direct,Pair *bus,float random,unsigne
             v->lastOut=next;
         }
         if(!(clock&7))deck.meter[j]=fm_maxf(deck.meter[j],fm_fabsf(a));
-        float pan=j==3?0:(k&1?.24f:-.24f);
-        if(j==3){direct->l+=a*.72f;direct->r+=a*.72f;a*=.28f;}
+        float pan=j==3?0:(k&1?.34f:-.34f);
+        if(j==3){bass+=a;a*=.12f;}
         bus->l+=a*(1+pan);bus->r+=a*(1-pan);
     }
+    // Centre the clean bass and warm its lower register (~180 Hz shelf).
+    // Saturate the summed low band once, even when several notes overlap.
+    amp.bassLow=fm_flush(amp.bassLow+.025f*(bass-amp.bassLow));
+    float body=.84f*bass+.044f*sat(2.6f*amp.bassLow);
+    direct->l+=body;direct->r+=body;
     return active;
 }
 void app_render(int32_t *lr,uint32_t n,uint32_t master){
@@ -774,7 +1006,17 @@ void app_render(int32_t *lr,uint32_t n,uint32_t master){
         if(in){bus.l+=in[2*i]*(amp.usb/8388608.f);bus.r+=in[2*i+1]*(amp.usb/8388608.f);}
         int active=pitched(&direct,&bus,random,limit,deck.clock);
         if(active||deck.playing||peak>.0001f||fm_fabsf(bus.l)+fm_fabsf(bus.r)>.0001f)amp.idle=0;
-        else if(amp.idle<441000)amp.idle++;
+        else if(amp.idle<441000&&++amp.idle==441000)discard_returns();
+        Pair dry=bus;
+        if(!guard&&active&&amp.cloud>.001f&&rack.activity>0){
+            // Friction is driven by actual signal energy, never an idle hiss.
+            float energy=fm_fabsf(bus.l)+fm_fabsf(bus.r);
+            amp.veil+=(energy-amp.veil)*(energy>amp.veil?.0017f:.00031f);
+            amp.noiseHigh+=.29f*(random-amp.noiseHigh);
+            amp.noiseLow+=.039f*(amp.noiseHigh-amp.noiseLow);
+            float fog=amp.cloud*amp.veil*(amp.noiseHigh-amp.noiseLow)*rack.activity;
+            bus.l+=fog;bus.r+=.67f*fog;
+        }else if(!active)amp.veil=0;
         if(guard){
             direct.l+=amp.steal.l;direct.r+=amp.steal.r;
             amp.steal.l=fm_flush(amp.steal.l*.98f);amp.steal.r=fm_flush(amp.steal.r*.98f);
@@ -782,11 +1024,11 @@ void app_render(int32_t *lr,uint32_t n,uint32_t master){
         // Last resort: keep the transport, keys and drums alive at dry level.
         float targetMix=(guard>=3||amp.clearWords)?0.f:amp.mix;
         amp.rackMix+=.018f*(targetMix-amp.rackMix);
-        Pair wet=amp.clearWords||(guard>=3&&amp.rackMix<.001f)?bus:pedals(bus,amp.trem,guard);
+        Pair wet=amp.clearWords||amp.idle==441000||(guard>=3&&amp.rackMix<.001f)?dry:pedals(bus,amp.trem,guard);
         if(amp.idle>308700){
             float tail=(441000-amp.idle)*(1.f/132300.f);wet.l*=tail;wet.r*=tail;
         }
-        float l=direct.l+lerp(bus.l,wet.l,amp.rackMix),r=direct.r+lerp(bus.r,wet.r,amp.rackMix);
+        float l=direct.l+lerp(dry.l,wet.l,amp.rackMix),r=direct.r+lerp(dry.r,wet.r,amp.rackMix);
         if(deck.film<FILM_END){l+=intro.l;r+=intro.r;}
         else if(logo.gate>.00001f){l+=logo.env*logo.gate;r+=logo.env*logo.gate;}
         amp.dcL+=.0019f*(l-amp.dcL);amp.dcR+=.0019f*(r-amp.dcR);
@@ -805,6 +1047,7 @@ void mbv_audio_init(void){
 #ifdef PLAT_HOST
     // The simulator invokes app_init again without clearing application memory.
     __builtin_memset(&amp,0,sizeof amp);
+    __builtin_memset(&booth,0,sizeof booth);
     __builtin_memset(&take,0,sizeof take);
     deck=(Deck){.scene=deck.scene};
     __builtin_memset(&rack,0,sizeof rack);
@@ -815,17 +1058,20 @@ void mbv_audio_init(void){
     for(unsigned i=0;i<POLY;i++)amp.slots[i]=i;
     for(int i=0;i<1024;i++)sine[i]=fm_sin_turns(i*(1.f/1024));
     deck.arpPitch=-1;deck.arpRate=1;deck.arpSpan=1;deck.arpGate=68;
-    rack.program=tape.room;rack.time=11025;rack.route=1;
+    rack.time=5512;rack.route=1;rack.roomRate=15625;
     Board *b=board_at(deck.scene);rack.split=b->split;
-    for(int i=0;i<FXN;i++)rack.order[i]=b->path[i];
+    for(int i=0;i<FXN;i++){
+        rack.order[i]=b->path[i];reset_pedal(i,pedal_type(deck.scene,i),0);
+    }
     plat_usb_audio_route(1);
 }
 void app_panic(void){
     transport(0);skip_film();
     for(int i=0;i<POLY;i++)amp.v[i]=(String){0};
     for(int i=0;i<16;i++)amp.d[i]=(Skin){0};
-    amp.activeDrums=amp.click=0;
-    amp.master=amp.usb=amp.dcL=amp.dcR=amp.peak=amp.colourL=amp.colourR=0;
+    amp.activeDrums=amp.ringing=amp.click=0; amp.overlapL=amp.overlapR=0;
+    __builtin_memset(&booth,0,sizeof booth);
+    amp.master=amp.usb=amp.dcL=amp.dcR=amp.peak=amp.colourL=amp.colourR=amp.bassLow=0;
     amp.steal=(Pair){0};logo.gate=logo.env=0;deck.midiNote=0;
     discard_returns();
 }

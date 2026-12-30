@@ -17,10 +17,10 @@ expect position 0
 expect activeShift 0
 tap SEL
 expect queued -1
-tapkey w4
+spin SELECT 1
 expect browse 4
 tap SEL
-tapkey w3
+spin SELECT -1
 tap SEL
 expect queued 3
 expect position 0
@@ -28,26 +28,29 @@ tap HOME
 tap EDIT
 expect browse 3
 expect position 0
-wait 600
+wait 840
 expect position 3
 expect scene 3
 expect activeShift 5
 expect queued -1
 tap HOME
 tap HOME
-tapkey w5
+spin SELECT 2
+tap SEL
 expect song 1
 expect activeShift 5
 expect liveQueue 5
-tapkey w5
+tap SEL
 expect liveQueue -1
 tap EDIT
-tapkey w7
+spin SELECT 4
 tap SEL
 tap EDIT
-tapkey w1
+spin K1 -6
+spin K1 1
 expect queued 7
-tapkey w15
+spin PRESET 1
+tap SEL
 expect cueCount 13
 expect queued 7
 tap PLAY
@@ -56,20 +59,23 @@ expect playing 0
 tap EDIT
 expect browse 8
 tap OCT-
-tapkey w6
+spin SELECT 6
 tap PLAY
 expect position 6
 tap EDIT
 spin SELECT -6
-tapkey w15
+spin PRESET 1
+tap SEL
 expect position 7
-tapkey w14
+spin PRESET 2
+tap SEL
 expect position 6
 tap EDIT
-tapkey w5
+spin SELECT 4
 tap SEL
 tap EDIT
-tapkey w14
+spin PRESET 2
+tap SEL
 expect queued -1
 expect position 5
 tap PLAY
@@ -88,7 +94,8 @@ reboot
 expect bpm 100
 expect project 1
 tap SAVE
-tapkey w0
+spin K1 1
+spin SELECT -4
 tap SEL
 tap SEL
 expect bpm 120
@@ -96,7 +103,8 @@ expect project 0
 expect bootSlot 0
 tap PLAY
 tap SAVE
-tapkey w1
+spin K1 1
+spin SELECT 1
 tap SEL
 tap SEL
 expect switching 1
@@ -105,13 +113,14 @@ tap SEL
 expect switching 0
 expect bpm 120
 tap SAVE
-tapkey w1
+spin K1 1
+spin SELECT 1
 tap SEL
 tap SEL
 wait 450
 expect switching 1
 expect bpm 120
-wait 850
+wait 1150
 expect switching 0
 expect playing 1
 expect project 1
@@ -123,13 +132,15 @@ reboot
 expect project 1
 expect bpm 100
 tap SAVE
-tapkey w0
+spin K1 1
+spin SELECT -4
 tap SEL
 tap SEL
 expect bootSlot 0
 flash_fail 1
 tap SAVE
-tapkey w1
+spin K1 1
+spin SELECT 1
 tap SEL
 tap SEL
 expect project 1
@@ -138,24 +149,26 @@ flash_fail 0
 reboot
 expect project 0
 tap SAVE
-tapkey w1
+spin K1 1
+spin SELECT 1
 tap SEL
 tap SEL
 expect bootSlot 1
 tap SAVE
-tapkey w3
+spin K1 1
+spin SELECT 3
 tap SEL
 tap SEL
 expect project 1
 expect bootSlot 1
-tapkey w4
+spin K1 4
 spin SELECT 31
 tap SEL
 tap SEL
 expect playing 1
 expect bpm 89
 tap SAVE
-tapkey w4
+spin K1 4
 spin SELECT -31
 tap SEL
 tap SEL

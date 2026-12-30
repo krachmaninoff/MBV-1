@@ -55,7 +55,7 @@ const Patch bank[]={
     {"palm mute",OFFSET_GTR,8,66,2,57},{"red pawn",OFFSET_GTR,53,43,76,91},{"open coil",OFFSET_GTR,83,4,36,13},
     {"glide bar",GLIDER,81,8,98,55},{"rake",JANGLE,85,54,23,85},{"twin tank",SURF,47,38,28,12},
     {"fuzz stack",CRUSH,66,18,55,92},{"jag bite",OFFSET_GTR,79,59,36,73},{"12 string",JANGLE,99,10,26,38},
-    {"round pick",FLATWOUND,72,49,7,28},{"flat neck",FLATWOUND,17,8,9,11},{"foam mute",FLATWOUND,5,21,3,16},
+    {"deep stack",BASS,37,8,7,39},{"flat neck",FLATWOUND,17,8,9,11},{"foam mute",FLATWOUND,5,21,3,16},
     {"post punk",FLATWOUND,91,61,24,48},{"p bass",FLATWOUND,46,16,6,36},{"wool fuzz",FLATWOUND,29,25,11,88},
     {"low B",BASS,12,3,3,9},{"black pick",BASS,87,41,12,69},{"torn cone",OCTAVE,73,3,9,91},
     {"round sub",OCTAVE,19,1,6,14},{"burnt DI",FLATWOUND,74,25,3,96},{"slide bass",FLATWOUND,53,14,66,29},
@@ -76,7 +76,7 @@ const Patch bank[]={
     {"glass FM",BELL,83,11,14,75},{"vox lead",CHOIR,93,8,41,51},{"laser pen",SOLO,96,11,51,65},
     {"honey fuzz",SOLO,41,28,28,96},{"ribbon",SOLO,61,17,93,21},{"split reed",REED,61,23,38,53},
     // Ride, Slowdive, Curve, MBV, Lush and DIIV: ordinary patches 233–256.
-    {"leave organ",TONEWHEEL,78,6,9,92},{"OX4 rotor",TONEWHEEL,46,12,34,41},{"vapour twin",JANGLE,74,13,44,28},{"chrome four",FLATWOUND,87,42,6,39},
+    {"leave organ",TONEWHEEL,78,6,9,92},{"OX4 rotor",TONEWHEEL,46,12,34,41},{"vapour twin",JANGLE,74,13,44,28},{"chrome four",BASS,45,11,6,47},
     {"soft focus",CLOUD,64,7,48,37},{"lush strings",SHEET,57,9,51,14},{"shanty mist",MODULAR,65,21,34,63},{"space sea",PEDAL_TONE,66,19,64,28},
     {"horror DI",IRON_DI,76,15,12,78},{"fait wah",WAH_STACK,94,23,21,92},{"ice siren",AIR_LIBRARY,36,33,26,37},{"split loop",MODULAR,85,54,9,97},
     {"only air",AIR_LIBRARY,61,17,37,52},{"glide EQ",WAH_STACK,48,11,96,59},{"soon haze",SHEET,84,38,77,64},{"hollow VOX",AIR_LIBRARY,23,19,65,88},
@@ -99,8 +99,8 @@ const Rig rigs[]={
     {{{2,5,4,0,1,3},{16,23,32,0,24,37},0,0},5,3,56,4,32},
     {{{3,1,4,0,2,5},{19,52,17,51,33,15},0,3},0,5,78,2,31},
     {{{2,0,1,4,5,3},{21,22,23,0,13,22},0,0},2,3,46,3,21},
-    {{{0,1,2,3,4,5},{93,66,16,0,11,23},0,0},2,3,51,2,25},
-    {{{0,1,3,2,4,5},{62,52,24,14,19,29},0,0},5,3,54,3,22},
+    {{{0,1,2,3,4,5},{93,66,16,0,11,34},0,0},ABYSS,3,51,2,25},
+    {{{0,1,3,2,4,5},{68,57,24,0,19,42},0,0},ABYSS,3,54,3,22},
     {{{0,2,5,1,4,3},{49,24,32,0,17,36},0,0},5,2,62,4,30},
     {{{2,4,5,0,1,3},{7,12,43,0,24,21},0,0},7,3,45,4,33},
     {{{2,5,4,3,0,1},{0,5,32,8,35,34},0,0},6,2,65,3,29},
@@ -121,7 +121,7 @@ const Family families[]={
     {"Catherine Wheel",{{0,1,4,2,3,5},{25,51,21,0,19,16},0,2},{40,26,41,64}},
     {"Nothing",{{5,1,0,2,4,3},{36,72,12,5,9,32},0,0},{58,30,39,81}},
     {"DIIV",{{2,1,4,3,0,5},{12,26,46,17,27,17},0,0},{36,43,37,26}},
-    {"MBV",{{0,1,2,3,4,5},{82,67,17,14,13,32},0,0},{65,74,46,65}},
+    {"MBV",{{0,1,2,3,4,5},{82,67,17,0,13,38},0,0},{73,74,68,65}},
     {"Cocteau Twins",{{2,4,5,0,1,3},{21,7,52,9,36,40},0,0},{54,32,52,17}},
     {"Swirlies",{{4,1,2,3,0,5},{32,49,31,15,23,31},0,3},{54,59,34,51}},
     {"JAMC",{{1,0,4,5,3,2},{13,86,8,4,29,14},0,0},{32,12,24,86}},
@@ -173,16 +173,19 @@ typedef char kit_count[(sizeof kits/sizeof *kits==KITS)?1:-1];
 const char *const modelName[]={"auto","skin","felt","chop","alloy","dub","crush","spring","room"};
 int pad_model(int kit,int lane,int override){
     if(override)return override;
-    if(kit<16)return CLASSIC;
     // Kick / snare and rim / cymbals and shakers / shells and odd percussion.
-    static const uint8_t models[KITS-16][4]={
+    static const uint8_t models[KITS][4]={
+        {ROOM,ROOM,CLASSIC,ROOM},{CLASSIC,CLASSIC,CLASSIC,ROOM},{BREAK,BREAK,CLASSIC,BREAK},{DUB,FELT,FELT,ROOM},
+        {CLASSIC,ROOM,ROOM,ROOM},{ROOM,CLASSIC,ROOM,CLASSIC},{CLASSIC,SPRING,METAL,DUB},{DUB,CLASSIC,FELT,CLASSIC},
+        {BREAK,GRAIN,BREAK,GRAIN},{CLASSIC,BREAK,CLASSIC,BREAK},{FELT,CLASSIC,FELT,FELT},{FELT,FELT,FELT,CLASSIC},
+        {ROOM,SPRING,ROOM,SPRING},{BREAK,ROOM,BREAK,CLASSIC},{DUB,ROOM,CLASSIC,DUB},{METAL,METAL,METAL,SPRING},
         {FELT,FELT,FELT,ROOM},{FELT,ROOM,FELT,FELT},{BREAK,BREAK,GRAIN,SPRING},{DUB,BREAK,ROOM,BREAK},
         {ROOM,METAL,METAL,SPRING},{GRAIN,METAL,BREAK,METAL},{DUB,SPRING,FELT,DUB},{DUB,GRAIN,ROOM,SPRING},
         {BREAK,GRAIN,GRAIN,BREAK},{GRAIN,ROOM,GRAIN,FELT},{DUB,SPRING,METAL,SPRING},{METAL,SPRING,BREAK,METAL},
         {ROOM,ROOM,BREAK,ROOM},{ROOM,ROOM,ROOM,SPRING},{DUB,FELT,GRAIN,ROOM},{FELT,BREAK,FELT,SPRING},
         {DUB,BREAK,METAL,GRAIN},{BREAK,METAL,GRAIN,SPRING},{DUB,GRAIN,BREAK,METAL},{GRAIN,BREAK,SPRING,GRAIN}};
     int group=lane==0||lane==13?0:lane==1||lane==4||lane==12?1:((0x872cu>>lane)&1)?2:3;
-    return models[kit-16][group];
+    return models[kit][group];
 }
 const char *const beats[]={"Madchester","Bristol","Break cut","Oxford","Trip hop","Motorik","Slow dance","Baggy dub",
     "Rush hour","Ghost cut","Waltz out","Black cab","Rollers","Pale room","Warehouse","Daybreak",
@@ -196,7 +199,7 @@ const char *const beats[]={"Madchester","Bristol","Break cut","Oxford","Trip hop
 const char *const chordName[]={"5","m7","add9","maj7","sus2","m9","sus4","6"};
 static const int harmony[8][4]={{0,7,12,19},{0,7,10,15},{0,7,14,16},{0,7,11,16},{0,7,12,14},{0,3,10,14},{0,5,7,12},{0,7,9,16}};
 const char *const fxName[]={"Reverse","Fuzz","Chorus","Tremolo","Tape","Bloom"};
-const char *const roomName[]={"40 / 400","42 / 250","45 / air","46 / 500","47 / reg","49 / silk","focus","strings"};
+const char *const roomName[]={"40 / 400","42 / 250","45 / air","46 / 500","47 / reg","49 / silk","focus","strings","abyss"};
 #include "performance.h"
 
 void pattern(Scene *s,int n){
@@ -285,12 +288,31 @@ void pattern(Scene *s,int n){
         }
     }
 }
-void factory(Tape *t,int song){
+// Print the balance into editable tape settings at load time.
+typedef struct {
+    uint8_t gain[TRACKS]; // lead, chords, guitar, bass, drone, kit
+    uint8_t mix,hall;     // pedal blend and independent drum return
+} SongMix;
+static void song_mix(Tape *t,const SongMix *m){
+    for(int j=0;j<TRACKS;j++)t->gain[j]=m->gain[j];
+    t->mix=m->mix;
+    t->pad[0].level=87;t->pad[1].level=85;
+    t->drumSend=0;t->drumSpace=DRUM_HALL;t->drumDecay=53;t->drumTone=52;t->drumRoom=m->hall;
+}
+void factory_base(Tape *t,int song){
     static const Tape initial={.version=EDITION,.count=12,.bpm=110,.swing=12,.song=1,.loop=1,
         .gain={64,52,61,68,24,76},.tone={66,53,64,69,38},.attack={7,32,5,1,46},.release={42,46,34,11,52},
-        .shared={{0,1,2,3,4,5},{32,27,30,0,25,33},0,0},.room=2,.reverse=65,.rate=3,.echo=3,.regen=36,.gate=65,.drumSend=12,.mix=85};
+        .shared={{0,1,2,3,4,5},{32,27,30,0,25,33},0,0},.room=2,.reverse=65,.rate=3,.echo=3,.regen=36,.gate=65,.drumSend=0,.drumRoom=30,.mix=85,
+        .drumSpace=DRUM_PLATE,.drumDecay=DEFAULT_DECAY,.drumTone=DEFAULT_TONE};
     *t=initial;
     default_pads(t);
+    if(!song){
+        t->room=ABYSS;t->mix=91;t->reverse=57;
+        t->shared=(Board){{0,1,2,3,4,5},{61,56,24,0,17,41},0,0};
+        t->attack[0]=18;t->attack[1]=24;t->attack[2]=11;
+        t->release[0]=52;t->release[1]=49;t->release[2]=45;
+        t->gain[0]=76;t->gain[1]=61;t->gain[2]=76;t->gain[3]=62;t->gain[4]=41;
+    }
     static const uint8_t roots[4][8]={{50,55,59,52,57,54,55,50},{48,51,53,46,55,50,53,48},{52,45,50,55,47,50,45,52},{53,50,48,46,55,53,50,48}};
     static const uint8_t path[]={0,1,2,3,1,2,4,5,6,4,5,7};
     t->bpm=(int[]){110,78,146,94}[song];
@@ -302,14 +324,15 @@ void factory(Tape *t,int song){
         s->kit=(int[]){1,3,2,4}[song];
         pattern(s,song+(k==3||k==6?16:0));
         for(int j=0;j<TRACKS;j++)s->length[j]=j==DRUMS?64:16;
-        // Picked strings, two-course chimes, wound bass and slow pads replace
+        // Picked strings, two-course chimes, deep bass and slow pads replace
         // the old consecutive patch IDs (including the always-on hiss bed).
         static const uint8_t ensembles[4][5]={
-            {244,232,160,172,196},{242,237,162,173,201},
+            {244,246,160,172,203},{242,237,162,173,201},
             {220,243,241,240,204},{236,249,234,176,199}};
         for(int j=0;j<PARTS;j++)s->patch[j]=ensembles[song][j];
         if(k==4||k==5)s->patch[2]=(uint8_t[]){245,165,48,166}[song];
         s->macro[0]=42+k*5;s->macro[1]=34;s->macro[2]=56;s->macro[3]=k>=4?55:29;
+        if(!song){s->macro[HAZE]=66+k*3;s->macro[GLIDE]=62;s->macro[SWELL]=68;s->macro[BURN]=k>=4?68:54;}
         s->seq[1][0]=(Event){r,16};s->seq[4][0]=(Event){r+12,16};
         s->seq[2][2]=(Event){r+7,7};s->seq[2][10]=(Event){r+14,6};
         s->seq[3][0]=(Event){r-12,6};s->seq[3][6]=(Event){r-5,2};s->seq[3][9]=(Event){r-12,6};
@@ -321,9 +344,19 @@ void factory(Tape *t,int song){
     }
     for(int i=0;i<t->count;i++)t->order[i]=(Order){path[i],i==0?2:4,0,i==0?0:i<3?1:i==11?37:0};
 }
+void factory(Tape *t,int song){
+    static const SongMix mixes[]={
+        {{80,56,89,74,34,76},91,45},
+        {{89,78,94,93,35,82},75,48},
+        {{78,71,68,85,32,74},85,36},
+        {{91,66,79,86,33,76},80,43}
+    };
+    factory_base(t,song);song_mix(t,&mixes[song]);
+}
 int valid(const Tape *t){
     if(t->version!=EDITION||!t->count||t->count>ORDERS||t->bpm<45||t->bpm>210||t->swing>60||t->room>=ROOMS||t->rate>7||t->echo>7||t->theme>3||t->boot>3||t->input>100||t->mix>100||t->regen>94||t->drumSend>100||t->gate>100||t->reverse>100)return 0;
-    if(!board_ok(&t->shared))return 0;
+    if(!board_ok(&t->shared)||t->drumRoom>100||t->drumSpace>=DRUM_SPACES||t->drumDecay>100||t->drumTone>100)return 0;
+    for(int sc=0;sc<=SCENES;sc++)for(int i=0;i<FXN;i++)if(t->type[sc][i]>BLOOM+ROOMS)return 0;
     for(int j=0;j<TRACKS;j++)if(t->gain[j]>100)return 0;
     for(int i=0;i<ORDERS;i++)if(t->order[i].scene>=SCENES||t->order[i].bars>64||t->order[i].shift < -12||t->order[i].shift>12)return 0;
     for(int i=0;i<16;i++){

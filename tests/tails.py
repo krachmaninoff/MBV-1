@@ -26,8 +26,8 @@ checks=[]
 if '--quick' not in sys.argv:
     levels,peak=measure('factory','master 4096\ntap PLAY\nwav stress.wav\nwait 114000\ntap PLAY\nwait 12000\nwavstop\n')
     checks.append((max(levels[15:-12])<=max(levels[:15])+8 and levels[-1]<-65,'factory'))
-for i in range(8):
-    setup=f'master 4096\ntap FX\nspin PRESET {i-2}\nspin SELECT 5\nspin K1 100\nspin K4 100\ntap HOME\nspin K3 100\n'
+for i in range(9):
+    setup=f'master 4096\ntap FX\nspin SELECT 5\nspin PRESET -16\nspin PRESET {i+5}\nexpect type {i+5}\nspin K1 100\nspin K4 100\ntap HOME\nspin K3 100\n'
     levels,peak=measure(i,setup+'tap PLAY\nwav stress.wav\nwait 12500\ntap PLAY\nwait 14000\nwavstop\n')
     checks.append((levels[-1]<-65 and peak<31000,i))
 assert all(ok for ok,_ in checks),checks
