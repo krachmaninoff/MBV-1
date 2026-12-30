@@ -2,7 +2,11 @@
 
 **Candidate:** `v1.0.3` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
 
-## 1.0.3 hardware checks
+## 1.0.3 test evidence
+
+The maker confirmed all five checks for the v1.0.3 package identified by `release.json`. On a physical FM-1, installation from stock V15 and from custom firmware passed, another firmware installed successfully afterwards, and a saved project reloaded after a cold boot. The maker also confirmed the distribution review.
+
+### Retest procedure
 
 Back up existing projects. Test Factory A and a 3 + 3 Soft Focus stack at low master level with sustained chords while watching GLO twice for drops and guard state. Check mono, key attack, the falling tail, bypass, swapping a pedal, moving a ringing pedal and panic. Play repeated eighths and sixteenths on the hats, ride and crash. Compare LFO K4 at zero and above 50 with GLO K2 at zero. Check that playing in SEQ leaves the edit cursor and events intact outside REC.
 
