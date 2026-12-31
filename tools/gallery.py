@@ -19,7 +19,7 @@ shots={
     'notes':'tap SEQ;tap SEQ;tap PLAY;wait 1260',
     'arp':'tap ARP;spin K1 2;spin K2 1;spin K4 1;key 0 down;key 7 down;key 11 down;key 14 down;wait 870',
     'pedals':'tap PLAY;tap FX;spin SELECT 5;spin PRESET 16;expect type 13;wait 1460',
-    'parallel':'tap PLAY;tap FX;spin ALGO 2;tap SEL;spin PRESET 11;spin K1 -25;spin ALGO 1;'+5*'tap SEL;'+'expect focusCount 6;tap OCT+;tap OCT+;tap OCT+;spin K1 11;wait 740',
+    'parallel':'tap PLAY;tap FX;spin ALGO 2;tap SEL;spin K2 1;spin SELECT 2;spin K1 34;spin SELECT 2;spin PRESET -2;tap OCT+;tap OCT+;tap OCT+;expect split 3;expect route 213456;expect focusCount 1;wait 740',
     'space':'tap PLAY;tap FX;tap FX;spin K4 18;wait 700',
     'sleeves':'spin PRESET -256;tap ENV;tap ENV;spin SELECT 1;spin PRESET 5;wait 600',
     'guitar':'tap ENV;tap ENV;tap ENV;spin SELECT -5;expect patch 160;wait 530',
@@ -36,14 +36,6 @@ ink='#100713';pink='#ff699f';cream='#fff0e5';ice='#82f6ef'
 def font(size):return ImageFont.truetype(str(root/'base/assets/fonts/BarlowSemiCondensed-Bold.ttf'),size)
 def art(name):
     return Image.open(folder/(name+'.png')).convert('RGB')
-
-def hub_card():
-    # Original settled film pixels beneath the maker line, captured with
-    # develop(TITLE_SETTLED_MS,240,1) before the software draws its credits.
-    title=art('boot')
-    with Image.open(root/'tools/card-background.png') as background:
-        title.paste(background,(72,135))
-    return title
 
 def render():
     os.chdir(root);folder.mkdir(parents=True,exist_ok=True)
@@ -73,7 +65,7 @@ def render():
     d.rectangle((700,60,1220,580),ink,outline=pink,width=2)
     banner.paste(art('pedals').resize((480,480),Image.Resampling.NEAREST),(720,80))
     banner.save('docs/release.jpg',quality=93,subsampling=0)
-    hub_card().save(root/'docs/card.png',optimize=True)
+    (root/'docs/card.png').write_bytes((folder/'boot.png').read_bytes())
     print(len(shots),'unique native captures; contact sheet and 1280 × 640 release artwork')
 
 if __name__=='__main__':render()

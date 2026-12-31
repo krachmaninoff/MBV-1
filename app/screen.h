@@ -92,49 +92,34 @@ static inline int develop_sample(const uint8_t *plate,int x,int y){
     const uint8_t *p=plate+clamp(y>>8,0,159)*160+(x>>8);
     return p[0]+(((p[1]-p[0])*(x&255))>>8);
 }
-static void develop(int ms,int h,float light){
+static void film_palette(uint16_t *lut,float light,int base){
     static const uint16_t stock[][5]={
         {INK,RGB(96,6,53),RGB(215,11,83),RGB(255,73,125),RGB(255,195,173)},
         {RGB(2,9,24),RGB(17,42,99),RGB(23,117,166),RGB(45,209,221),RGB(242,255,194)},
         {RGB(26,3,14),RGB(102,17,26),RGB(219,61,23),RGB(254,149,43),RGB(255,244,163)},
         {INK,RGB(47,32,71),RGB(102,70,171),RGB(200,143,237),RGB(250,237,252)}};
-    uint16_t lut[256];const uint16_t *dye=stock[tape.theme];
-    float flare=0,bleed=0,focus=0;
-    int boot=ms<FILM_MS;
-    uint32_t now=tape.still?0:boot?(uint32_t)ms:plat_ms();
+    const uint16_t *dye=stock[tape.theme];
+    int exposure=clamp((int)(light*256),0,256);
+    for(int i=0;i<256;i++){
+        int j=i>>6;
+        lut[i]=ink_mix(base,ink_mix(dye[j],dye[j+1],(i&63)*4),exposure);
+    }
+}
+static void develop(int h,float light){
+    uint32_t now=tape.still?0:plat_ms();
     float phase=(now%32000)*.00019634954f;
     int reel=(now%32000)/6400;
     int a=reel,b=(reel+1)%5;
     float f=ease(((int)(now%6400)-570)/5270.f);
-    if(boot){
-        static const uint8_t frames[]={4,2,0,3,1};
-        int shot=0;
-        for(int i=0;i<CUTS;i++){
-            int dt=ms-cuts[i].ms;if(dt<0)continue;
-            float w=cuts[i].level/127.f;
-            flare+=w*fm_expf(-dt*.015f);bleed+=w*fm_expf(-dt*.0033f);
-            shot=i+1;
-        }
-        a=frames[shot];b=0;f=ease((ms-975)/760.f);
-        light*=.06f+ease((ms-120)/170.f)*.87f+flare*.14f;
-        focus=1-ease((ms-760)/790.f);
-    }else{
-        flare=desk.heat*.62f;
-        bleed=desk.heat*.31f;focus=1-ease((now-desk.changed)/310.f);
-    }
-    if(tape.still){flare=bleed=focus=f=0;a=b=0;light=boot?.74f:light;}
+    float flare=desk.heat*.62f,bleed=desk.heat*.31f,focus=1-ease((now-desk.changed)/310.f);
+    if(tape.still){flare=bleed=focus=f=0;a=b=0;}
     float swell=4*f*(1-f),wind=fm_sinf(phase*3),bend=fm_sinf(phase*7);
-    light+=.036f*wind;
-    int exposure=clamp((int)(light*256),0,256);
-    for(int i=0;i<256;i++){
-        int j=i>>6;
-        lut[i]=ink_mix(INK,ink_mix(dye[j],dye[j+1],(i&63)*4),exposure);
-    }
+    uint16_t lut[256];film_palette(lut,light+.036f*wind,INK);
     int energy=(int)(swell*188),blend=(int)(f*256);
     int dx=(int)(156-6*wind-18*swell-21*bleed);
     int bx=dx+(int)(31*swell);
     int offset=(int)(256*(1.9f+10*flare+4*swell+1.25f*bend));
-    uint32_t grain=tape.still?7:boot?now/72:deck.clock/3200;
+    uint32_t grain=tape.still?7:deck.clock/3200;
     int field[240];
     for(int x=0;x<240;x++)field[x]=(int)((410+1000*swell)*fm_sinf(x*.029f+phase*6));
     int center=h==240?120:h==124?74:49;
@@ -146,8 +131,7 @@ static void develop(int ms,int h,float light){
         int sy=80*256+(y-center)*dx+(int)(1200*wind+800*ripple);
         int ty=80*256+(y-center)*bx+(int)(1200*wind+800*ripple-1000*swell*wave);
         int row=((y/2+(int)(now/81))&127)*128;
-        int shade=boot?0:h==74?82:h==124?clamp((63-y)*4,0,131):0;
-        if(boot&&ms>1060)shade=(int)(ease((ms-1060)/520.f)*clamp(151-(y-123)*(y-123)/28,0,151));
+        int shade=h==74?82:h==124?clamp((63-y)*4,0,131):0;
         for(int x=0;x<240;x++){
             int l=develop_sample(plates[a],u,sy+field[x]);
             int r=develop_sample(plates[a],u+offset,sy+field[x]);
@@ -166,28 +150,92 @@ static void develop(int ms,int h,float light){
             cv_px[y*240+x]=swap16(col);
         }
     }
-    int elapsed=ms-(int)(accent.sample*10u/441u);
-    if(boot&&!tape.still&&elapsed>=0&&elapsed<700){
-        // Preserve the original stroke lengths and travel around the title.
-        float t=elapsed/700.f,travel=1-(1-t)*(1-t);
-        for(int j=0;j<68;j++){
-            float angle=j*2.39996f,cs=fm_cosf(angle),sn=fm_sinf(angle);
-            float radius=travel*(110+(j*73)%170);
-            float tail=radius*(.23f+.71f*t);
-            cv_line(CENTER+cs*tail,CENTER+sn*tail,CENTER+cs*radius,CENTER+sn*radius,j%3?MILK:ICE);
+}
+// Subpixel radial streaks: share the light between adjacent pixels and
+// taper both ends as the cymbal wash spreads out from the title.
+static void title_rays(int elapsed){
+    if(elapsed<=0||elapsed>=1180)return;
+    float t=elapsed/1180.f,travel=ease(t);
+    int light=(int)(142*ease(t*5)*(1-ease((t-.38f)/.62f)));
+    for(int j=0;j<68;j++){
+        float angle=j*2.39996f,cs=fm_cosf(angle),sn=fm_sinf(angle);
+        int steep=fm_fabsf(sn)>fm_fabsf(cs);
+        float major=steep?sn:cs,minor=steep?cs:sn;
+        float end=travel*(110+(j*73)%170)*fm_fabsf(major),start=end*(.23f+.71f*t);
+        if(start>=119)continue;
+        int slope=(int)(256*minor/fm_fabsf(major)),color=j%3?MILK:ICE;
+        for(int i=(int)start;i<119&&i<end;i++){
+            int u=CENTER+(major<0?-i:i),v=CENTER*256+i*slope;
+            int k=steep?u*240+(v>>8):(v>>8)*240+u;
+            int a=light*clamp((int)(32*fm_minf(i-start,end-i)),0,256)>>8;
+            int b=a*(v&255)>>8;
+            cv_px[k]=swap16(ink_mix(swap16(cv_px[k]),color,a-b));
+            k+=steep?1:240;
+            cv_px[k]=swap16(ink_mix(swap16(cv_px[k]),color,b));
         }
     }
 }
-void app_splash(void){cv_begin(240,240,INK);logotype(79,108,2,78);cv_blit(0,0);}
+// Dissolve the negatives one scanline at a time. Interpolate vertically
+// once per source row and horizontally in 16.16 to avoid one-pixel jumps.
+static void title_film(int ms){
+    float time=tape.still?1.f:ease(ms/(float)TITLE_SETTLED_MS);
+    float drift=1-time,phase=3.6f*time;
+    float pulse=0;
+    if(!tape.still)for(int i=0;i<CUTS;i++){
+        int dt=ms-cuts[i].ms;
+        if(dt>=0&&dt<410)pulse+=cuts[i].level*(1.f/127)*ease(dt/75.f)*(1-ease((dt-75)/335.f));
+    }
+    float reveal=tape.still?1:ease((ms-310)/1510.f);
+    float fade=tape.still?1:ease(ms/520.f);
+    float exposure=tape.still?.74f:fade*(.83f+.135f*reveal+.135f*pulse);
+    uint16_t lut[256];film_palette(lut,exposure,ink_mix(0,INK,(int)(256*fade)));
+    float shadeIn=ease((ms-940)/810.f);
+    int scale=(int)((150-23*drift)*256);
+    int fringe=(int)(65536*(1+drift*2.2f+.6f*pulse));
+    uint32_t grain=41;
+    for(int y=0;y<240;y++){
+        float wave=fm_sinf(y*.039f+phase),billow=fm_sinf(y*.022f-phase);
+        int blend=clamp((int)(256*reveal+reveal*(1-reveal)*98*billow),0,256);
+        int sy=clamp(80*256+(((y-CENTER)*scale)>>8)+(int)(940*time+650*wave+780*drift*billow),0,159*256-1);
+        const uint8_t *petals=plates[1]+(sy>>8)*160,*guitar=plates[0]+(sy>>8)*160;
+        int fy=sy&255;uint8_t row[160];
+        if(blend==0||blend==256){
+            const uint8_t *p=blend?guitar:petals;
+            for(int i=0;i<160;i++)row[i]=p[i]+(((p[i+160]-p[i])*fy)>>8);
+        }else for(int i=0;i<160;i++){
+            int a=petals[i]+(((petals[i+160]-petals[i])*fy)>>8);
+            int b=guitar[i]+(((guitar[i+160]-guitar[i])*fy)>>8);
+            row[i]=a+(((b-a)*blend)>>8);
+        }
+        int u=80*65536-CENTER*scale+(int)(65536*((2+drift*3)*wave-4*drift*billow-3*time));
+        // Bound both reads once per row, including their right neighbours.
+        u=clamp(u,0,159*65536-1-239*scale-fringe);
+        int shade=(int)(shadeIn*clamp(151-(y-123)*(y-123)/28,0,151));
+        for(int x=0;x<240;x++,u+=scale){
+            int i=u>>16,j=(u+fringe)>>16;
+            int l=row[i]+(((row[i+1]-row[i])*(u&65535))>>16);
+            int r=row[j]+(((row[j+1]-row[j])*((u+fringe)&65535))>>16);
+            // Fixed paper grain stays still as the emulsion moves beneath.
+            grain=grain*1664525u+1013904223u;
+            int noise=(int)(grain>>27)-16;
+            int col=(lut[clamp(l+noise,0,255)]&0xf800)|(lut[clamp(r+noise,0,255)]&0x7ff);
+            if(shade)col=ink_mix(col,INK,shade);
+            cv_px[y*240+x]=swap16(col);
+        }
+    }
+    if(!tape.still)title_rays(ms-(int)(accent.sample*10u/441u));
+}
+// Override the platform's default title while it initializes the display.
+// The opening animation supplies the only wordmark.
+void app_splash(void){cv_begin(240,240,0);cv_blit(0,0);}
 static void opening(int ms){
     if(ms>TITLE_SETTLED_MS)ms=TITLE_SETTLED_MS;
-    develop(ms,240,1);
-    int ink=(int)(ease((ms-1150)/340.f)*256);
+    title_film(ms);
+    int ink=(int)(ease((ms-1100)/780.f)*256);
     if(ink){
         // The visible mark occupies x=2..162, y=2..45 of the original plate.
-        logotype(CENTER-82,CENTER-44,1,ink);
-        if(ms>1390)row_label(CENTER,CENTER+19,0,SMALL,"k r a c h m a n i n o f f",ink_mix(INK,MILK,(int)(256*ease((ms-1390)/230.f))));
-        if(ms>1540)row_label(CENTER,CENTER+37,0,SMALL,"v" APP_VERSION,ink_mix(INK,ICE,(int)(256*ease((ms-1540)/230.f))));
+        logotype(CENTER-82,CENTER-36,1,ink);
+        if(ms>1640)row_label(CENTER,CENTER+29,0,SMALL,"v" APP_VERSION,ink_mix(INK,ICE,(int)(256*ease((ms-1640)/520.f))));
     }
 }
 static int chord_at(int x,int y,const Scene *s,int shift,int color){
@@ -517,7 +565,7 @@ static void print_page(float dt){
     Order *o=tape.order+deck.pos;
     const char *name=j==DRUMS?kits[s->kit].name:bank[s->patch[j]].name;
     int panel=desk.page;
-    if(panel!=RACK&&panel!=SPACE)develop(FILM_MS,panel==FILM?240:panel==BAND?102:panel==GRID?63:74,panel==BAND?.93f:panel==FILM?1:.65f);
+    if(panel!=RACK&&panel!=SPACE)develop(panel==FILM?240:panel==BAND?102:panel==GRID?63:74,panel==BAND?.93f:panel==FILM?1:.65f);
     if(panel==FILM){logotype(12,205,2,245);return;}
     header(panel);
     if(panel!=BAND&&panel!=RACK&&panel!=SPACE&&panel!=GRID&&panel!=PADS&&panel!=SONG&&panel!=ARCHIVE){
@@ -721,6 +769,59 @@ static void print_page(float dt){
     else if(deck.guard)row_label(80,12,0,SMALL,deck.guard==3?"DRY":"ECO",PETAL);
     else if(deck.limited&&deck.clock+1-deck.limited<11025)row_label(80,12,0,SMALL,"LIM",ROSE);
 }
+// Lights are a readout of the current page. No key is a panel command.
+static void panel_lights(uint32_t impacts,uint32_t now){
+    static const uint8_t mode[]={B_HOME,B_HOME,B_SEQ,B_EDIT,B_ENV,B_FX,B_FX,
+        B_GLO,B_GLO,B_SAVE,B_LFO,B_ENV,B_ENV,B_ARP,B_LFO};
+    int page=desk.page,j=deck.track;
+    uint32_t bright=PRESS(mode[page]),guide=0,keys=desk.keys,steps=0;
+    if(deck.playing)bright|=deck.rec?PRESS(B_PLAY):LED_PLAY_GREEN;
+    else guide|=PRESS(B_PLAY); // The mid layer addresses the primary LED.
+    if(deck.rec)bright|=PRESS(B_REC);
+    if(desk.switching){
+        guide|=PRESS(B_HOME);bright|=PRESS(B_SEL);
+    }else if(deck.rec){
+        guide|=PRESS(B_SEL);
+    }else{
+        if(page!=SETUP&&page!=SPACE&&((page!=BAND&&page!=ARPEGGIO)||tape.song))guide|=PRESS(B_SEL);
+        if(page==BAND)guide|=PRESS(B_SEQ)|PRESS(B_LFO)|PRESS(B_EDIT)|PRESS(B_SAVE);
+        if(page==PADS)guide|=PRESS(B_SEQ)|PRESS(B_ENV);
+        if(page==ARCHIVE)guide|=PRESS(B_HOME);
+        if(page==LIVE)guide|=PRESS(B_EDIT);
+        if((page==BAND||page==PADS||page==GRID||page==ARPEGGIO)&&deck.cue<0&&deck.queue<0)guide|=PRESS(B_REC);
+        if(page==GRID||page==RACK||page==SONG){
+            int pos=page==GRID?desk.bar:page==RACK?board_at(deck.scene)->split:desk.order;
+            int end=page==GRID?3:page==RACK?FXN-1:tape.count-1;
+            if(pos>0)guide|=PRESS(B_OCTDN);
+            if(pos<end)guide|=PRESS(B_OCTUP);
+        }
+        if(deck.undo||desk.stagedBeat||desk.lock||
+           (desk.confirm&&(page!=GRID||(int32_t)(desk.until-now)>0))||
+           (page==SONG&&!desk.command&&deck.cue==desk.order)||
+           (page==LIVE&&!desk.command&&deck.queue==desk.scenePick))bright|=PRESS(B_SEL);
+    }
+    if(page==GRID&&!desk.stagedBeat){
+        const Scene *s=&tape.reel[deck.scene];
+        int base=desk.bar*16;
+        for(int i=0;i<16&&base+i<s->length[j];i++){
+            int n=base+i;
+            if(j==DRUMS?hit(s,desk.lane,n):s->seq[j][n].note)steps|=PRESS(ivory[i]);
+        }
+        int cursor=deck.playing?deck.cursor[j]-base:desk.slot;
+        if(cursor<0||cursor>=16)bright|=PRESS(cursor<0?B_OCTDN:B_OCTUP);
+        else keys|=PRESS(ivory[cursor]);
+    }else if(deck.arpOn){
+        steps=desk.keys;
+        keys=deck.arpPitch<0?0:steps&PRESS(deck.arpIndex);
+    }else if(j==DRUMS){
+        keys|=impacts;
+        if(page==VOICE&&desk.layer<3)steps=PRESS(ivory[desk.lane]);
+    }
+    guide&=~bright;steps&=~keys;
+    // The FM-1 scan adds a steady mid pulse to the low background glow.
+    plat_lights(bright,keys,guide,steps,2);
+    plat_lights_mid(guide,steps);
+}
 // Optical dissolve: capture a half-resolution plate only on a cut. Re-cutting
 // mid-transition starts at the displayed exposure, not at either endpoint.
 // Only the area below the fixed header participates in a page dissolve.
@@ -735,9 +836,9 @@ void app_frame(void){
         if(age<4000)lit|=PRESS(ivory[i]);
         if(age<22050)desk.heat=fm_maxf(desk.heat,fm_expf(-(float)age/(i==1?3900:2300)));
     }
-    if(deck.track!=DRUMS)lit=0;
-    plat_leds((deck.playing?PRESS(B_PLAY):0)|(deck.rec?PRESS(B_REC):0)|(deck.arpOn?PRESS(B_ARP):0),desk.keys|lit);
     int ms=deck.film*10/441;
+    if(ms<FILM_MS){plat_lights(0,0,0,0,0);plat_lights_mid(0,0);}
+    else panel_lights(lit,t);
     int current=ms<FILM_MS?-1:desk.page;
     if(current!=last){
         cut=t;last=current;

@@ -17,7 +17,9 @@ with sync_playwright() as p:
     assert tab.locator('#status').inner_text()=='running'
     assert tab.locator('#map').bounding_box()['x']>tab.locator('main').bounding_box()['x']+tab.locator('main').bounding_box()['width']
     assert tab.locator('#encoders .mapped').count()==8 and tab.locator('#controls .mapped').count()==10
-    tab.keyboard.down('a');tab.wait_for_selector('main button.on',timeout=3000);tab.keyboard.up('a')
+    def light(condition):tab.wait_for_function(condition,timeout=4000)
+    tab.keyboard.down('a');light("pads[0].classList.contains('on')");tab.keyboard.up('a')
+    light("!pads[0].classList.contains('on') && document.querySelector('[title=HOME].on') && document.querySelector('[title=SEQ].dim')")
     tab.keyboard.press('1')
     tab.wait_for_function("document.querySelector('#mode').textContent==='rack'")
     tab.locator('[title=PRESET]').press('ArrowRight')
@@ -27,6 +29,19 @@ with sync_playwright() as p:
     tab.locator('[title=PRESET]').press('ArrowLeft')
     tab.locator('[title=SEQ]').click()
     tab.wait_for_function("document.querySelector('[data-control=SELECT] span').textContent==='Step'")
+    # Factory A lead starts on steps 4 and 12. Held black keys overlay the
+    # read-only lights; a moving playhead must not move the edit cursor.
+    light("pads[0].classList.contains('on') && pads[6].classList.contains('dim') && pads[19].classList.contains('dim')")
+    tab.keyboard.down('w');light("pads[1].classList.contains('on')");tab.keyboard.up('w')
+    tab.locator('[title=SELECT]').press('ArrowRight')
+    light("pads[2].classList.contains('on') && !pads[0].classList.contains('on')")
+    tab.keyboard.press('Space')
+    light("pads[6].classList.contains('on') && document.querySelector('[title=PLAY].on')")
+    assert tab.locator('[data-control=SELECT] kbd').text_content()=='2'
+    tab.keyboard.press('=')
+    light("document.querySelector('[title=\"OCT-\"].on') && !pads.some(p=>p.classList.contains('on'))")
+    tab.keyboard.press('Space');tab.keyboard.press('-')
+    light("pads[2].classList.contains('on') && !document.querySelector('[title=PLAY].on')")
     tab.locator('[title=HOME]').click()
     tab.keyboard.press('Space')
     tab.wait_for_function("document.querySelector('[title=PLAY]').classList.contains('on')",timeout=5000)
@@ -39,11 +54,15 @@ with sync_playwright() as p:
     tab.wait_for_function("document.querySelector('[data-control=K4] kbd').textContent==='46'")
     tab.keyboard.press('r')
     tab.wait_for_function("document.querySelector('[title=REC]').classList.contains('on') && document.querySelector('[title=PLAY]').classList.contains('on')")
+    assert tab.locator('[title=PLAY].recording').count()==1 and tab.locator('[title=SEL].dim').count()==1
     tab.locator('[title=SEL]').click()
     tab.wait_for_function("!document.querySelector('[title=REC]').classList.contains('on') && !document.querySelector('[title=PLAY]').classList.contains('on')")
     tab.locator('[title=HOME]').click()
-    for label in ['SAVE','SEL','SEL']:
-        tab.locator(f'[title={label}]').click()
+    tab.locator('[title=SAVE]').click()
+    light("document.querySelector('[title=SEL].dim') && document.querySelector('[title=SAVE].on')")
+    tab.locator('[title=SEL]').click()
+    light("document.querySelector('[title=SEL].on')")
+    tab.locator('[title=SEL]').click()
     tab.wait_for_function("localStorage.getItem('mbv1-tapes')?.length>10000",timeout=5000)
     saved=tab.evaluate("localStorage.getItem('mbv1-tapes')")
     assert tab.locator('#item option').count()==32
@@ -95,6 +114,17 @@ with sync_playwright() as p:
     tab.keyboard.press('a')
     tab.keyboard.press('0')
     tab.wait_for_function("document.querySelector('[data-control=PRESET] kbd').textContent==='snare'")
+    light("pads[7].classList.contains('dim') && pads[21].classList.contains('dim')")
+    tab.locator('[title=PRESET]').press('ArrowLeft')
+    light("pads[14].classList.contains('dim') && !pads[7].classList.contains('dim')")
+    tab.set_viewport_size({'width':1080,'height':865})
+    tab.evaluate('document.activeElement.blur();window.scrollTo(0,0)')
+    tab.wait_for_timeout(260)
+    tab.screenshot(path=site.parent/'sequence-lights.png')
+    tab.keyboard.press('9');tab.keyboard.down('a');tab.keyboard.down('g')
+    light("pads[0].classList.contains('dim') && pads[7].classList.contains('on')")
+    light("pads[7].classList.contains('dim') && pads[0].classList.contains('on')")
+    tab.keyboard.up('g');tab.keyboard.up('a');tab.keyboard.press('9')
 
     # Recreate previous on-disk layouts from slot C, side 0. The v5
     # padding byte now used for the room must be ignored, even when nonzero.

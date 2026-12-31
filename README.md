@@ -1,6 +1,6 @@
 # MBV-1
 
-**krachmaninoff / M-VAVE FM-1 / v1.0.3**
+**krachmaninoff / M-VAVE FM-1 / v1.0.4**
 
 Write a backing track, push a reverse swell through fuzz, then hold a section while you play over it. MBV-1 is a six-track shoegaze groovebox for the M-VAVE FM-1 with 256 sounds, 36 kits, 200 beats and 32 editable songs.
 
@@ -10,7 +10,7 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 
 | Play along | Program a break | Split the pedals | Build a song |
 |:---:|:---:|:---:|:---:|
-| ![Current and next chords](docs/screens/band.png) | ![Snare lane](docs/screens/drums.png) | ![Two parallel effects paths](docs/screens/parallel.png) | ![Arrangement editor](docs/screens/song.png) |
+| ![Current and next chords](docs/screens/band.png) | ![Snare lane](docs/screens/drums.png) | ![Fuzz, Reverse and Chorus in parallel with Tremolo, Tape and Soft Focus](docs/screens/parallel.png) | ![Arrangement editor](docs/screens/song.png) |
 | HOME | LFO → SEQ | FX | EDIT |
 
 | Find a band sound | Pick an instrument | Arpeggiate | Watch the film |
@@ -18,11 +18,11 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 | ![Slowdive sleeve](docs/screens/sleeves.png) | ![Offset guitar](docs/screens/guitar.png) | ![Bounce arpeggio](docs/screens/arp.png) | ![Live exposure](docs/screens/stage.png) |
 | ENV twice | ENV three times | ARP | LFO twice |
 
-[All 24 simulator screens](docs/contact.png) · [Individual 240 × 240 PNGs](docs/screens/) · [Startup film](docs/boot.mp4) · [Installation](#installation-and-return) · [Research](MASTERPLAN.md)
+[Release notes](docs/RELEASE_NOTES.md) · [All 24 simulator screens](docs/contact.png) · [Individual 240 × 240 PNGs](docs/screens/) · [Startup film](docs/boot.mp4) · [Installation](#installation-and-return) · [Research](MASTERPLAN.md)
 
 ## Installation and return
 
-Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.3.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
+Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.4.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
 
 ## Quick start
 
@@ -36,6 +36,12 @@ The four factory songs and 32 demos have individual mixes balanced against the M
 | LFO | SEQ | REC from stop | REC while playing |
 
 **All 27 keys play music on every page.** Use the panel to edit. SELECT means turn the dial; SEL means press it.
+
+**Reading the lights:** The active page lights brightly. Softer lights suggest useful controls, including available OCT directions in SEQ, EDIT and FX. PLAY is green during playback and red with REC. SEL lights brightly for confirmations, a take you can undo, or a selected launch you can cancel.
+
+* **SEQ:** The 16 white keys show the current bar of the selected part or drum lane. Dim lights mark events. The bright light follows the edit cursor when stopped and the playhead when running. If playback is on a different bar, the bright OCT button points toward it. Turn SELECT to move and press SEL to edit.
+* **Drums:** The keys flash with actual hits. On Tune, Shell and Channel the selected pad also glows softly.
+* **ARP:** Held keys glow, and the current note lights brightly.
 
 1. **PLAY** starts the current project. To switch, press **SAVE**, choose **Load** or **Demo** with K1, turn SELECT and press SEL twice. Loading replaces unsaved edits. To start fresh, stop and choose **SAVE → K1 Blank → SEL twice**.
 2. **LFO** opens the drums. Play the 16 white keys, starting with kick, snare and hat. K4 mixes the reverb. Press **ENV four times** to choose Plate or Hall and shape the tail. For a beat, press **SEQ**, turn PRESET to choose a lane, turn SELECT to a step and press SEL to toggle it. Try kick on 1, 5, 9 and 13 and snare on 5 and 13. Tap SEQ again to see the whole band.

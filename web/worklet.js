@@ -81,7 +81,8 @@ class Band extends AudioWorkletProcessor {
     w.web_render(128);outputs[0][0].set(this.left);outputs[0][1].set(this.right);
     if(this.blits!==w.web_blits()){
       this.blits=w.web_blits();const pixels=this.screen.slice();
-      const state={pixels,buttons:w.web_lit_buttons(),keys:w.web_lit_keys(),preview:w===this.preview};
+      const state={pixels,buttons:w.web_lit_buttons(),keys:w.web_lit_keys(),
+        dimButtons:w.web_dim_buttons(),dimKeys:w.web_dim_keys(),preview:w===this.preview};
       let legend='';
       for(let i=0;i<24;i++){
         const p=w.panel_label(i);

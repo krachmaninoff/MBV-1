@@ -25,7 +25,6 @@ def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def metadata():
     import tomllib
     from PIL import Image
-    from gallery import hub_card
     app=tomllib.loads(Path('app/fm1.toml').read_text())
     hub=json.loads(Path('fmhub.json').read_text())
     fw=json.loads(Path('firmware.json').read_text())
@@ -53,8 +52,7 @@ def metadata():
         with Image.open(p) as im:
             check(im.size==(240,240) and im.format=='PNG',f'bad screenshot: {p}')
             im.verify()
-    with Image.open(card) as cover:
-        check(cover.convert('RGB').tobytes()==hub_card().tobytes(),'stale Hub card')
+    check(digest(card)==digest(Path('docs/screens/boot.png')),'stale Hub card')
     for key,name in [('cheat','MBV-1.pdf'),('video','MBV-1.mp4')]:
         check(hub[key]==site+name and (Path('docs')/name).is_file(),f'bad {key} link')
     for directory,rev in pins.items():

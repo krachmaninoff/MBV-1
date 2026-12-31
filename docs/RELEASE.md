@@ -1,6 +1,12 @@
 # MBV-1 / maker handoff
 
-**Candidate:** `v1.0.3` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+**Candidate:** `v1.0.4` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the candidate. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+
+## 1.0.4 release checks
+
+* The maker approved the brighter guide lights and smoother startup. The simulator verified the blank initial splash, settled title, sequencer cursor, bar arrows, drum lanes, ARP lights, recording and save confirmation. The physical keyboard simulation retained musical input across the editors.
+* The local device build passed memory and offline M-Flasher checks. The application uses 574,084 of 581,564 bytes and retains `FM-1_917300`. The PDF and README share the same six-effect 3 + 3 rack capture.
+* Record the physical V15, custom firmware, return installation, save/cold boot and distribution checks for this package in `release.json`. When recording evidence after the tag, rerun all release jobs on the original tag.
 
 ## 1.0.3 test evidence
 

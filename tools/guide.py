@@ -106,8 +106,8 @@ def sheet():
         ('sequence','04   Write the band',[
         'SEQ loops the scene. ALGO part, SELECT step. SEL adds or removes an event.',
         'On the band grid, PRESET chooses Toggle, Double, Undo, Locks or Mute. SEL applies.',
-        'K1 pitch, K2 gate or strength. An occupied step changes in place.',
-        'K3 length, K4 swing. SEQ zooms in. OCT changes bars. EDIT then SEL returns to the song.']),
+        'K1 pitch, K2 gate or strength, K3 length, K4 swing. OCT changes bars.',
+        'White lights show steps. Bright: cursor or playhead. A lit OCT points to the playing bar.']),
         ('sleeves','05   Find a sound',[
         'On a pitched part press ENV twice. SELECT family, PRESET voice.',
         'Try Slowdive 6 or Curve 5. SEL applies the matching board.',
@@ -115,8 +115,8 @@ def sheet():
         'On drums, ENV cycles Tune, Shell, Channel and Reverb. ENV ×4 opens Plate / Hall.']),
         ('parallel','06   Rewire the rack',[
         'FX: SELECT picks a slot. PRESET changes its type. K1 wet, K2 move.',
-        'Soft Focus in slot 1 at 36%: ALGO Copy right, then press SEL five times for all six.',
-        'ALGO chooses bypass, copy, local/all or reset. SEL applies. OCT splits the paths.',
+        'Move Fuzz before Reverse. Turn on Tremolo. Set the last slot to Soft Focus.',
+        'OCT+ three times from serial splits 3 + 3. ALGO picks the action; SEL applies it.',
         'PRESET fully right: Abyss. HOME: K1 haze, K2 pitch fall, K3 bloom, K4 burn.']),
         ('song','07   Arrange the set',[
         'EDIT: SELECT browses. OCT pages. PLAY starts the pick if stopped.',

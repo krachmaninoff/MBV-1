@@ -1,4 +1,18 @@
-# MBV-1 v1.0.3
+# MBV-1 v1.0.4
+
+**Panel lights.** The current page lights brightly. Medium-bright buttons suggest useful controls, including available OCT directions. SEL lights up for confirmation, undo and cancellation. PLAY is green during playback and red with REC.
+
+**Follow a sequence.** In SEQ the 16 white keys show the selected part or drum lane. Softer lights mark events, and the bright key follows playback or the stopped cursor. A bright OCT points to playback on another bar. All 27 keys still play music.
+
+**Drums and arpeggios.** Drum strikes light their pads. On Tune, Shell and Channel the selected pad also glows between hits. Hold a chord in ARP to see the current note move through the held keys.
+
+**Smoother startup.** The opening drum hits bring up a continuous dissolve from flowers to guitar. Soft rays spread behind a single title with the wordmark and version. [Watch the new startup](https://krachmaninoff.github.io/MBV-1/boot.mp4).
+
+**Web player and guide.** The browser mirrors the panel lights and highlights suggested controls in the live legend. Page 2 of the [controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) shows how to split the rack into Fuzz → Reverse → Chorus and Tremolo → Tape → Soft Focus.
+
+![Two parallel paths with six different pedals](https://krachmaninoff.github.io/MBV-1/screens/parallel.png)
+
+## From v1.0.3
 
 **A consistent song library.** All four factory songs and 32 demos have individual mixes balanced against the MBV-1 showcase. The six part levels, rack blend and drum Hall are editable. Load a fresh copy from SAVE to hear the new settings.
 
@@ -17,8 +31,6 @@
 **Choose every pedal.** FX → SELECT a slot → PRESET selects any of 14 effects. Try Soft Focus in slot 1 at 36%, choose Copy right with ALGO and press SEL five times to fill all six slots. K2 moves a pedal, ALGO Bypass → SEL bypasses it and OCT splits the chain. Start with low volume.
 
 **Switch songs.** SAVE → K1 Load for saved projects or K1 Demo for demos. SELECT browses and SEL twice confirms. During playback the new song starts on the next bar. Stop after a live load to remember the slot for the next power-on. Unsaved edits are replaced when the switch takes effect.
-
-**New title framing.** The opening rays surround the centered wordmark, maker and version. The title now settles directly on the artwork.
 
 **Projects:** v2–v5 projects start dry and v6 retains its drum reverb mix. Saving writes v7 with pedal assignments and all four reverb controls. Use another slot to keep a copy readable by older versions.
 

@@ -70,8 +70,22 @@ def film(run):
         frame=Image.open(run/name).convert('RGB');card.paste(frame.resize((600,600),Image.Resampling.NEAREST),(620,60))
         proc.stdin.write(card.tobytes())
     proc.stdin.close();assert proc.wait()==0
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',root/'build/MBV-1-tour.mp4','-t','8','-vf','crop=600:600:620:60',
-        '-af','afade=t=out:st=7:d=1','-pix_fmt','yuv420p','-movflags','+faststart',docs/'boot.mp4'],check=True)
+def boot_clip(run):
+    # Capture the simulator's 16 ms ticks directly. The 25 fps tour used to
+    # discard most of the opening frames before the preview was even encoded.
+    script=run/'boot.txt';lines=['wav boot.wav']
+    transport={363:'press PLAY',368:'release PLAY'}
+    for i in range(500):
+        lines.append('shot boot%03d.png'%i)
+        if i in transport:lines.append(transport[i])  # button edge takes 2 ms
+        lines.append('wait 14' if i in transport else 'wait 16')
+    script.write_text('\n'.join(lines+['wavstop'])+'\n')
+    subprocess.run([host,script,run],executable=host,check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','125/2','-i',run/'boot%03d.png',
+        '-i',run/'boot.wav','-t','8','-vf','fps=60,scale=720:720:flags=neighbor',
+        '-af','volume=9dB,alimiter=limit=0.93:level=false:latency=1,afade=t=out:st=7:d=1',
+        '-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
+        '-movflags','+faststart',docs/'boot.mp4'],check=True)
 
 if __name__=='__main__':
     from gallery import render
@@ -81,8 +95,10 @@ if __name__=='__main__':
     for name in ('player','listening','phone'):
         shutil.copyfile('build/'+name+'.png',docs/(name+'.png'))
     sheet()
-    if '--video' in sys.argv:
-        with tempfile.TemporaryDirectory(dir=root/'build') as temp:film(Path(temp))
+    if '--video' in sys.argv or '--boot' in sys.argv:
+        with tempfile.TemporaryDirectory(dir=root/'build') as temp:
+            if '--video' in sys.argv:film(Path(temp))
+            boot_clip(Path(temp))
     hub=json.loads(Path('fmhub.json').read_text())
     assert 20<=len(hub['what'])<=300 and Path(hub['image']).stat().st_size<300000
     assert Image.open(hub['image']).size==(240,240)

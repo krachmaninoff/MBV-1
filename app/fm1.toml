@@ -11,7 +11,8 @@ toolchain = "open"
 audio_ahead = true
 o2 = ["sound.c"]
 gen = ["print.py {gen}"]
-font_full = ["L", "M", "B"]
+# Large type is used only for note roots and scene letters.
+font_full = ["M", "B"]
 repo = "https://github.com/krachmaninoff/MBV-1"
 install = "https://github.com/krachmaninoff/MBV-1/releases"
 site = "https://krachmaninoff.github.io/MBV-1/"

@@ -23,6 +23,19 @@ main.large{z-index:5}#map{margin:14px 0 0;padding:0 5px 0 19px;border-left:1px s
 @media(min-width:981px){.instrument{min-width:0}.studio #listening{grid-template-columns:repeat(4,1fr)}.studio #kind,.studio #item{grid-column:span 2}}
 @media(max-width:980px){.studio{display:block}#map{margin:16px 2%;padding:12px 0;border:0;border-top:1px solid #713452}.mapped{min-height:24px}#map h2{margin-bottom:8px}}
 @media(min-width:620px) and (max-width:980px){#legend{display:grid;gap:18px;grid-template-columns:1fr 1fr}#performance{grid-column:1/-1}}
+main button.dim .led{fill:#ff94b9;stroke:#ff94b9;filter:drop-shadow(0 0 2px var(--pink))}
+main button.dim rect{fill:#78254a;stroke:#ffabc8}
+main button.note.dim rect{fill:#9d305f}
+main button.note.on rect{fill:var(--ice);stroke:#fff}
+main button.note.on text{fill:#130b19}
+main button.on .led{stroke:var(--ice);filter:drop-shadow(0 0 3px var(--ice))}
+main [title=PLAY].on{--ink:#87ffd7}
+main [title=PLAY].on rect{fill:#145249}
+main [title=PLAY].recording,main [title=REC].on{--ink:#fff5ee}
+main [title=PLAY].recording rect,main [title=REC].on rect{fill:#ae1746}
+main [title=PLAY].on .led,main [title=REC].on .led{fill:var(--ink);stroke:var(--ink);filter:none}
+.mapped.suggested strong{color:var(--pink)}
+.mapped.suggested strong::after{content:' •'}
 </style>
 <header><h1>mbv-1</h1><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
 <div class="studio">
@@ -47,6 +60,7 @@ main.large{z-index:5}#map{margin:14px 0 0;padding:0 5px 0 19px;border-left:1px s
 </aside>
 </div>
 <details><summary>PLAY band · LFO drums · SEQ steps · REC loop</summary>
+<p><b>Lights:</b> Bright buttons show the active page and transport. A softer glow suggests useful controls. In SEQ the white keys show the current 16 steps. The bright key follows playback or the stopped cursor. A bright OCT points to playback on another bar. The keys always play music.</p>
 <p><b>Mix a song:</b> Press GLO, choose a part with ALGO and set its level with K1. SEL mutes the part. On LFO, K1 chooses a kit and K2 sets its level. Switching kits keeps your pad edits.</p>
 <p><b>Change songs:</b> SAVE → K1 Load or Demo → SELECT. SEL twice replaces unsaved edits, on the next bar if playing. SEL cancels a queued switch. Stop before powering off to remember the last loaded slot. Save a demo to a slot to keep it.</p>
 <p><b>EDIT:</b> SELECT browses cues. SEL queues the pick for the next bar; the same pick cancels it. When stopped, PLAY starts the pick. EDIT again opens the cue editor. PRESET chooses an action; SEL applies it.</p>
@@ -113,14 +127,14 @@ function hold(b,op,n){
 });
 'FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC OCT- OCT+'.split(' ').forEach((label,i)=>{
   const oct=i>=12,w=oct?79:51,h=oct?31:43;
-  const b=control(label,oct?73+(i-12)*105:608+i%6*64,oct?285:181+68*Math.floor(i/6),w,h,`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="7"/><circle class="led" cx="${w-8}" cy="8" r="1.9"/><text x="${w/2}" y="${h/2+5}">${label}</text>`);
+  const b=control(label,oct?73+(i-12)*105:608+i%6*64,oct?285:181+68*Math.floor(i/6),w,h,`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="7"/><circle class="led" cx="${w-8}" cy="8" r="2.6"/><text x="${w/2}" y="${h/2+5}">${label}</text>`);
   buttons.push(b);hold(b,'btn',i);
 });
 let whites=0;
 Array.from(keys,(c,i)=>{
   const black=[1,3,5,8,10].includes(i%12),h=black?55:114,n=['F','F♯','G','G♯','A','A♯','B','C','C♯','D','D♯','E'][i%12];
   const b=control(n+' · '+c,69+56.9*(black?whites-.5:whites++),black?388:454,44,h,`<rect x="1" y="1" width="42" height="${h-2}" rx="21"/><text x="22" y="${h-25}">${n}</text><text class="cap" x="22" y="${h-10}">${c.toUpperCase()}</text>`);
-  pads.push(b);hold(b,'note',i);
+  b.classList.add('note');pads.push(b);hold(b,'note',i);
 });
 const down=new Set();
 const shortcuts=['1','2','3','4','5','6','7','8','9','0','Space','R','-','+'];
@@ -165,9 +179,19 @@ function screen({data}){
   if(data.audition){previewState(data);return}
   if(data.tapes){try{localStorage.setItem('mbv1-tapes',JSON.stringify(data.tapes.map(t=>t?[...t]:null)))}catch{statusLine.textContent='Storage unavailable'}return}
   for(let i=0;i<57600;i++){const v=data.pixels[i],c=(v>>>8)|((v&255)<<8),j=i*4;image.data[j]=c>>11<<3;image.data[j+1]=(c>>5&63)<<2;image.data[j+2]=(c&31)<<3;image.data[j+3]=255}
-  ctx.putImageData(image,0,0);buttons.forEach((b,i)=>b.classList.toggle('on',!!(data.buttons>>i&1)));pads.forEach((b,i)=>b.classList.toggle('on',!!(data.keys>>i&1)));
+  ctx.putImageData(image,0,0);
+  pads.forEach((b,i)=>{
+    b.classList.toggle('on',!!(data.keys>>i&1));
+    b.classList.toggle('dim',!!(data.dimKeys>>i&1));
+  });
   if(data.legend)showMap(data.legend.split('|'),data.preview);
-  buttons.forEach((b,i)=>rows[b.title].classList.toggle('active',!!(data.buttons>>i&1)));
+  buttons.forEach((b,i)=>{
+    const active=!!(data.buttons>>i&1),hint=!!(data.dimButtons>>i&1);
+    b.classList.toggle('on',active);b.classList.toggle('dim',hint);
+    rows[b.title].classList.toggle('active',active);
+    rows[b.title].classList.toggle('suggested',hint);
+  });
+  buttons[10].classList.toggle('recording',buttons[11].classList.contains('on'));
 }
 $('#start').onclick=async function(){
   this.disabled=true;
