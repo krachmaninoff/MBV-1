@@ -37,6 +37,14 @@ def font(size):return ImageFont.truetype(str(root/'base/assets/fonts/BarlowSemiC
 def art(name):
     return Image.open(folder/(name+'.png')).convert('RGB')
 
+def hub_card():
+    # Original settled film pixels beneath the maker line, captured with
+    # develop(TITLE_SETTLED_MS,240,1) before the software draws its credits.
+    title=art('boot')
+    with Image.open(root/'tools/card-background.png') as background:
+        title.paste(background,(72,135))
+    return title
+
 def render():
     os.chdir(root);folder.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root/'build') as temp:
@@ -65,7 +73,7 @@ def render():
     d.rectangle((700,60,1220,580),ink,outline=pink,width=2)
     banner.paste(art('pedals').resize((480,480),Image.Resampling.NEAREST),(720,80))
     banner.save('docs/release.jpg',quality=93,subsampling=0)
-    (root/'docs/card.png').write_bytes((folder/'boot.png').read_bytes())
+    hub_card().save(root/'docs/card.png',optimize=True)
     print(len(shots),'unique native captures; contact sheet and 1280 × 640 release artwork')
 
 if __name__=='__main__':render()
