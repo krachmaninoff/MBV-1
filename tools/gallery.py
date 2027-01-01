@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 folder=root/'docs/screens'
 host=root/'app/build/host/mbv1_host'
 shots={
-    'boot':'wait 3250',
+    'boot':'wait 2900',
     'band':'tap PLAY;wait 4750',
     'pads':'tap LFO;wait 680;tapkey w1',
     'sequence':'tap SEQ;spin ALGO 2;spin SELECT 2;tap PLAY;wait 1260',
@@ -18,14 +18,14 @@ shots={
     'locks':'spin ALGO 5;tap SEQ;spin PRESET 1;spin SELECT 4;tap SEQ;spin PRESET 3;tap SEL;spin K1 2;spin K2 -1;spin K3 3;spin K4 55;wait 450',
     'notes':'tap SEQ;tap SEQ;tap PLAY;wait 1260',
     'arp':'tap ARP;spin K1 2;spin K2 1;spin K4 1;key 0 down;key 7 down;key 11 down;key 14 down;wait 870',
-    'pedals':'tap PLAY;tap FX;spin SELECT 5;spin PRESET 16;expect type 13;wait 1460',
+    'pedals':'tap PLAY;tap FX;spin SELECT 5;spin PRESET 16;expect type 15;wait 1460',
     'parallel':'tap PLAY;tap FX;spin ALGO 2;tap SEL;spin K2 1;spin SELECT 2;spin K1 34;spin SELECT 2;spin PRESET -2;tap OCT+;tap OCT+;tap OCT+;expect split 3;expect route 213456;expect focusCount 1;wait 740',
     'space':'tap PLAY;tap FX;tap FX;spin K4 18;wait 700',
     'sleeves':'spin PRESET -256;tap ENV;tap ENV;spin SELECT 1;spin PRESET 5;wait 600',
     'guitar':'tap ENV;tap ENV;tap ENV;spin SELECT -5;expect patch 160;wait 530',
     'voice':'tap ENV;spin SELECT 1;spin K3 21;spin K4 17;key 9 down;wait 390',
     'snare':'spin ALGO 5;tap ENV;spin K1 1;tapkey w1;tap ENV;spin K1 7;spin K2 16;wait 560;tapkey w1;wait 25',
-    'mixer':'tap PLAY;wait 5550;tap GLO;spin ALGO 3;wait 810',
+    'mixer':'tap PLAY;tap GLO;spin ALGO 2;tap OCT+;expect solo 1;wait 810',
     'song':'tap PLAY;tap EDIT;spin SELECT 4;tap SEL;spin SELECT 1;wait 540',
     'tapes':'tap SAVE;spin K1 4;spin K2 7;wait 800',
     'system':'tap GLO;tap GLO;wait 620',

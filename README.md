@@ -1,6 +1,6 @@
 # MBV-1
 
-**krachmaninoff / M-VAVE FM-1 / v1.0.4**
+**krachmaninoff / M-VAVE FM-1 / v1.0.5**
 
 Write a backing track, push a reverse swell through fuzz, then hold a section while you play over it. MBV-1 is a six-track shoegaze groovebox for the M-VAVE FM-1 with 256 sounds, 36 kits, 200 beats and 32 editable songs.
 
@@ -22,9 +22,22 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 
 ## Installation and return
 
-Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.4.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
+Back up the FM-1 and keep a known-good return package. MBV-1 does not import projects from other firmware. Switching firmware can erase user data. Download the `.fwsc`, `SHA256SUMS` and the notices archive together. Compare `Get-FileHash .\MBV-1-v1.0.5.fwsc -Algorithm SHA256` with the firmware entry. Use the normal **firmware** operation in [M-Flasher](https://github.com/jvitkauskas/m-flasher) with your existing m-bootloader, or the Hub installer. Never select **Flash Bootloader**. Stop on any model, verification or flash error. To leave MBV-1, use the normal update path with another known-compatible package or M-VAVE's updater and official FM-1 firmware. Changing back does not restore data. See [release testing](docs/RELEASE.md) and [notices](THIRD_PARTY.md).
 
 ## Quick start
+
+**Hold HOME** for a control map of the current page. Release to return. In the web player hold **7**. The four dials follow K1–K4 from left to right. Home has a separate button strip below them. The full map follows the FM-1's two physical rows of six buttons.
+
+| Task | Panel controls |
+|---|---|
+| Change instrument | Home → ALGO part → PRESET sound. ENV → OCT+ browses instrument types; OCT− browses bands. |
+| Mix one part | GLO → ALGO part → K1 level. SEL toggles its scene mute. CUE marks a part muted by the current song cue. |
+| Hear only one part | GLO → OCT+. ALGO moves the solo. OCT+ restores the mix. Solo is temporary and follows the selected track. A mute edit ends solo. |
+| Write a loop | SEQ → ALGO part → SELECT step → SEL to add or erase. REC captures a pass. |
+| Trigger a fill | On GLO or Live press OCT− once. The next complete final beat plays a tom fill. Press again to cancel. |
+| Build a song | EDIT → SELECT cue. K1 scene, K2 bars, K3 transpose, K4 cue count. PRESET lists actions. SEL applies. |
+
+[Hands-on workflow review](docs/UX.md)
 
 **Hear the new sound.** If your last project opens, save any edits first. Choose SAVE → K1 Factory → K2 A → SEL twice. Press PLAY. Try raising Glide and Bloom, then stop and listen to the tail. For the six-pedal experiment, see [Wire a board](#wire-a-board). [Research and listening tests](docs/AUDIO.md).
 
@@ -70,12 +83,12 @@ Power on the [browser player](https://krachmaninoff.github.io/MBV-1/) and scroll
 
 ## First take
 
-Open the locally built `build/MBV-1.html` in Edge or Chrome and choose **Power on**. Start at low volume. The four shell hits open a three-second film, followed by a 2.6-second title hold. Play or turn anything to skip. Space runs the band. Drag or scroll dials and play the printed letter keys. On the hardware use PLAY, ALGO for part and PRESET for sound. The screen and synth run the same C sources in both builds.
+Open the locally built `build/MBV-1.html` in Edge or Chrome and choose **Power on**. Start at low volume. Four shell hits cut between exposures, then the crash brings up the title. The artwork keeps moving behind the lettering. Play or turn anything to skip. For a still background, press GLO twice and set K2 to Still, then save. Space runs the band. Drag or scroll dials and play the printed letter keys. On the hardware use PLAY, ALGO for part and PRESET for sound. The screen and synth run the same C sources in both builds.
 
 The **Live key map** lists the current encoder values, panel actions and performance shortcuts on the right, or below the instrument on small screens. Use **1–0** for the ten panel buttons in order, **Space** for PLAY, **R** for REC, **−/+** for OCT and **Escape** for panic. The letters printed on the keyboard play the selected part.
 
 1. On a pitched part press **ENV twice**, turn SELECT to Slowdive and try PRESET 5 and 6. Turning a family or variant edits the selected part. **SEL** also copies a board and macros into this scene. On voices 5–8 it sets the global room, pulse rate/depth, echo division and feedback as well. **ENV a third time** opens guitar / bass / pad / drone / noise / lead. Turn SELECT for type and PRESET for sound. HOME returns to the band. All **256 patches** are available through normal PRESET browsing.
-2. Press **FX**. Select Reverse, raise K1 wet, and move it through Fuzz with K2. Listen to the difference on a short note. **PRESET replaces the selected pedal.** Turn fully right for Abyss. FX again exposes tremolo rate and depth, tape time and feedback. Try rate 4 for two pulses per beat.
+2. Press **FX**. Select Reverse, raise K1 wet, and move it through Fuzz with K2. Listen to the difference on a short note. **PRESET replaces the selected pedal.** Turn fully right for Mist, back one for Prism or two for Abyss. FX again exposes tremolo rate and depth, tape time and feedback. Try rate 4 for two pulses per beat.
 3. From Band press **HOME** for Live. SELECT picks a scene A–H and returns the action to Launch. SEL queues the scene for the next bar or cancels that launch. Use PRESET to choose Mute, Fill, Copy, Paste, Latch or Voicing, then SEL to apply. ALGO picks the part to mute or play. Copy includes the current scene's local board. **EDIT → SELECT → SEL** returns to the arrangement at the selected cue.
 
 ### Write a song
@@ -89,8 +102,8 @@ The **Live key map** lists the current encoder values, panel actions and perform
 * **Drums**: LFO opens pads. Black keys play softer hits. K1 or PRESET chooses one of 36 kits, K2 gain, K3 length, K4 reverb mix. GLO K2 sends drums through the pedals separately. In drum detail, PRESET picks the lane, SELECT the step and K2 the strength. K1 stages a replacement beat. Press SEQ to replace drums and drum locks or SEL to cancel. Beats 1–128 are 32 grooves with four treatments each: core, dub cut, sticks, blown-out fills. 129–192 add 32 grooves with cut and roll variations. 193–200 are industrial rhythms.
 * **Locks**: choose a drum lane in detail, press SEQ for the overview, then choose PRESET Locks → SEL. SELECT picks a step. K1 rolls 1–4, K2 probability 25–100%, K3 chooses a macro, K4 locks it for this step (1–63, zero releases). One drum lane and one macro per step. Drum locks follow the drum loop; macro locks repeat every 64 steps. Press SEL again to exit.
 * **EDIT** browses cues. NOW is playing, PICK is the cursor, NEXT is queued. SELECT picks without triggering; OCT moves eight cues. During playback SEL queues the pick for the next bar. Press SEL on the same pick to cancel, or choose another and press SEL to replace it. Stopped, SEL readies a cue and PLAY starts the pick. Stop clears the queue.
-* **EDIT again** toggles the cue editor without moving the cursor. K1 scene, K2 bars (0 holds), K3 transpose ±12, K4 cue count. PRESET chooses Queue, Duplicate, Delete, Mute or Voicing; SEL applies it. Mute affects the ALGO part for that cue; Voicing changes the referenced scene. Changes to the playing cue take effect on a bar boundary. Stop to remove the active cue. ARP then SEL holds, SEL on Band advances at the next bar.
-* **GLO**: part gain, drum send, USB return, rack mix. SEL mutes. GLO again: boot (1 audible, 2 silent, 3 short, 4 skip), reduced motion, colour stock, loop song. Save the project to retain its settings. **LFO twice** opens the full-screen film, SELECT changes colour. Macros on band/live/film: Haze, Glide, Bloom, Burn.
+* **EDIT again** switches between the cue strip and the scenes view. Both allow edits: K1 scene, K2 bars (0 holds), K3 transpose ±12, K4 cue count. PRESET chooses Queue, Duplicate, Delete, Mute, Voicing, Fill once or Hold. SEL applies. Delete needs a second SEL within three seconds. Mute affects the ALGO part for that cue; Voicing changes the referenced scene. Changes to the playing cue take effect on a bar boundary. Stop to remove the active cue. ARP then SEL holds, SEL on Home advances at the next bar.
+* **GLO**: ALGO selects a part. K1 controls its gain, K2 its FX send, K3 the USB return and K4 the overall rack mix. SEL mutes. GLO again: boot (1 audible, 2 silent, 3 short, 4 skip), reduced motion, colour stock, loop song. Save the project to retain its settings. **LFO twice** opens the full-screen film, SELECT changes colour. Macros on band/live/film: Haze, Glide, Bloom, Burn.
 
 ### Shape a sound
 
@@ -109,15 +122,21 @@ The **Live key map** lists the current encoder values, panel actions and perform
 
 **Try the showcase sound:** select Oxford, then press ENV four times. Choose Hall, decay 53, tone 52 and mix 45. Plate builds faster and sounds brighter. For a long tail, try decay 88. Mix controls the stereo return independently of decay.
 
-Model 0 follows the kit. Override just the snare or build a hybrid kit: 1 skin, 2 felt, 3 chopped, 4 metallic, 5 dub, 6 crushed, 7 spring, 8 room. v2–v5 projects start with the reverb mix at zero; v6 retains its mix. Saving writes v7. Use a spare slot to keep a copy readable by older firmware.
+Model 0 follows the kit. Override just the snare or build a hybrid kit: 1 skin, 2 felt, 3 chopped, 4 metallic, 5 dub, 6 crushed, 7 spring, 8 room. v2–v5 projects start with the reverb mix at zero; v6 and v7 retain their mix. Saving writes v8. Use a spare slot to keep a copy readable by older firmware.
 
 ### Wire a board
 
-**Six slots, any combination.** Press FX. SELECT picks a slot. PRESET chooses Reverse, Fuzz, Chorus, Tremolo, Tape, 40, 42, 45, 46, 47, 49, Soft Focus, Strings or Abyss. Each slot has its own effect, wet level, bypass and history. Swapping the type fades and clears just that pedal. Moving a pedal carries its sound and tail with it.
+**Which instruments go through FX?** One six-pedal board processes the parts you send to it. Press **GLO**, choose a row with **ALGO** and turn **K2**. Zero keeps that part dry; 100 sends it fully to the board. The starting sends are 100 for lead, chords, guitar and drone, 12 for bass and zero for drums. Drum pad offsets can still feed the board (shown as “pads”). The separate drum reverb stays independent. USB audio also feeds the board when enabled.
 
-**Six Soft Focus pedals:** select slot 1, turn PRESET fully right and back two steps, then set K1 to 36. Choose **ALGO → Copy right** and press **SEL five times**. Each press replaces the next slot with a copy and moves selection there. Press OCT+ three times from serial for two parallel chains of three. Try a short chord, leave a gap, then switch to mono. Six 100% wet reverbs can take seconds to build up.
+**Guitar only:** choose guitar on Home or Mixer with ALGO. Press **FX**, turn **ALGO** fully right to *guitar only* and press **SEL**. The other parts keep playing dry. Repeat **ALGO fully right → SEL** to restore the previous part sends and pad offsets, including after a save and reboot. Restoring replaces send edits made since the shortcut. GLO → OCT+ is different: solo lets you hear just the selected part.
 
-K1 wet, K2 move, K3 reverse rise, K4 master FX mix. OCT changes the split. ALGO chooses the action for SEL: Bypass, Copy right, Local / all or Reset. Local / all gives the scene its own board or rejoins the shared board. Reset requires SEL twice and restores stock types and order, clears bypass and split, and retains wet levels. FX again edits global pulse and tape; PRESET here changes the selected custom room or the stock Bloom program. Timing and rack mix are shared.
+**Six slots, any combination.** Press FX. SELECT picks a slot. PRESET chooses Reverse, Fuzz, Chorus, Tremolo, Tape, 40, 42, 45, 46, 47, 49, Soft Focus, Strings, Abyss, Prism or Mist. Each slot has its own effect, wet level, bypass and history. Swapping the type fades and clears just that pedal. Moving a pedal carries its sound and tail with it.
+
+**Prism** adds a fifth above and an octave below the rhythmic echo. Try 30% wet, then FX again → K3 time and K4 feedback. **Mist** builds a granular stereo cloud. Try 35% wet behind Fuzz, then Home → K1 Haze for drift and K3 Bloom for longer, denser grains. Demos 13 and 17 use these effects. Save to a spare slot if returning to older firmware; older builds cannot load the new effect IDs.
+
+**Six Soft Focus pedals:** select slot 1, turn PRESET fully right and back four steps, then set K1 to 36. Choose **ALGO → Copy right** and press **SEL five times**. Each press replaces the next slot with a copy and moves selection there. Press OCT+ three times from serial for two parallel chains of three. Try a short chord, leave a gap, then switch to mono. Six 100% wet reverbs can take seconds to build up.
+
+K1 wet, K2 move, K3 reverse rise, K4 master FX mix. OCT changes the split. ALGO chooses the action for SEL: Bypass, Copy right, Scene / shared, Reset or the one-part shortcut. Scene / shared gives the scene its own pedal settings or rejoins the shared board. Reset requires SEL twice and restores stock types and order, clears bypass and split, and retains wet levels. FX again edits global pulse and tape; PRESET here changes the selected custom room or the stock Bloom program. Sends, timing and rack mix apply across scenes.
 
 USB/TRS MIDI channels 1–5 play the pitched tracks, 10 the drum kit from note 36, other channels follow selection. CC16–19 control macros, CC64 holds the arrangement, CC65 advances, FA/FC start and stop. USB return is host audio, enabled with GLO K3. Disable host monitoring of the returned signal before raising it. The browser build uses simulated ports. External MIDI clock, individual drum nudges, deep undo and a project librarian are outstanding.
 

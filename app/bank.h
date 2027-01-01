@@ -199,7 +199,7 @@ const char *const beats[]={"Madchester","Bristol","Break cut","Oxford","Trip hop
 const char *const chordName[]={"5","m7","add9","maj7","sus2","m9","sus4","6"};
 static const int harmony[8][4]={{0,7,12,19},{0,7,10,15},{0,7,14,16},{0,7,11,16},{0,7,12,14},{0,3,10,14},{0,5,7,12},{0,7,9,16}};
 const char *const fxName[]={"Reverse","Fuzz","Chorus","Tremolo","Tape","Bloom"};
-const char *const roomName[]={"40 / 400","42 / 250","45 / air","46 / 500","47 / reg","49 / silk","focus","strings","abyss"};
+const char *const roomName[]={"40 / 400","42 / 250","45 / air","46 / 500","47 / reg","49 / silk","focus","strings","abyss","Prism","Mist"};
 #include "performance.h"
 
 void pattern(Scene *s,int n){
@@ -305,7 +305,7 @@ void factory_base(Tape *t,int song){
         .shared={{0,1,2,3,4,5},{32,27,30,0,25,33},0,0},.room=2,.reverse=65,.rate=3,.echo=3,.regen=36,.gate=65,.drumSend=0,.drumRoom=30,.mix=85,
         .drumSpace=DRUM_PLATE,.drumDecay=DEFAULT_DECAY,.drumTone=DEFAULT_TONE};
     *t=initial;
-    default_pads(t);
+    default_pads(t);default_sends(t);
     if(!song){
         t->room=ABYSS;t->mix=91;t->reverse=57;
         t->shared=(Board){{0,1,2,3,4,5},{61,56,24,0,17,41},0,0};
@@ -354,6 +354,10 @@ void factory(Tape *t,int song){
     factory_base(t,song);song_mix(t,&mixes[song]);
 }
 int valid(const Tape *t){
+    if(t->savedSends>1)return 0;
+    for(int j=0;j<TRACKS;j++)if(t->priorSend[j]>100)return 0;
+    for(int i=0;i<16;i++)if(t->priorPad[i]>100)return 0;
+    for(int j=0;j<PARTS;j++)if(t->send[j]>100)return 0;
     if(t->version!=EDITION||!t->count||t->count>ORDERS||t->bpm<45||t->bpm>210||t->swing>60||t->room>=ROOMS||t->rate>7||t->echo>7||t->theme>3||t->boot>3||t->input>100||t->mix>100||t->regen>94||t->drumSend>100||t->gate>100||t->reverse>100)return 0;
     if(!board_ok(&t->shared)||t->drumRoom>100||t->drumSpace>=DRUM_SPACES||t->drumDecay>100||t->drumTone>100)return 0;
     for(int sc=0;sc<=SCENES;sc++)for(int i=0;i<FXN;i++)if(t->type[sc][i]>BLOOM+ROOMS)return 0;

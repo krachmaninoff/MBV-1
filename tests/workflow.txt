@@ -1,0 +1,145 @@
+tap GLO
+spin ALGO 2
+expect track 2
+tap SEL
+expect mute 4
+tap OCT+
+expect solo 1
+spin ALGO 1
+expect track 3
+expect solo 1
+press HOME
+wait 450
+expect help 1
+tap SEL
+spin ALGO 1
+expect track 3
+release HOME
+wait 90
+expect help 0
+expect page 7
+tap OCT+
+expect solo 0
+expect mute 4
+tap OCT-
+expect fill 2
+tap OCT-
+expect fill 0
+spin SELECT 10
+tap PLAY
+tap OCT-
+wait 1410
+expect fill 3
+wait 520
+expect fill 0
+tap PLAY
+tap HOME
+tap HOME
+tap OCT+
+expect solo 1
+spin PRESET 2
+tap SEL
+expect fill 1
+tap PLAY
+wait 2260
+expect fill 1
+tap OCT-
+expect fill 0
+tap OCT+
+expect solo 0
+tap PLAY
+tap EDIT
+spin SELECT 2
+spin K1 2
+spin K2 1
+expect pickedScene 4
+expect pickedBars 5
+spin PRESET 1
+tap SEL
+expect cueCount 13
+expect browse 3
+expect pickedScene 4
+expect pickedBars 5
+spin PRESET 5
+tap SEL
+expect fill 2
+tap PLAY
+wait 2020
+expect fill 0
+tap PLAY
+tap ENV
+tap OCT+
+expect page 12
+tap HOME
+tap LFO
+tap ENV
+tap OCT+
+expect page 4
+spin K4 4
+expect drumRoom 49
+tap FX
+spin PRESET 14
+expect type 14
+spin SELECT 1
+spin PRESET 16
+expect type 15
+tap GLO
+tap OCT+
+expect solo 1
+tap SAVE
+tap SEL
+tap SEL
+reboot
+expect solo 0
+expect valid 1
+expect cueCount 13
+tap FX
+expect type 14
+spin SELECT 1
+expect type 15
+tap GLO
+expect track 0
+expect send 100
+spin K2 -37
+expect send 63
+spin ALGO 3
+expect send 12
+spin ALGO 2
+expect send 0
+spin K2 28
+tap ENV
+spin SELECT 2
+spin K4 17
+expect padSend 67
+tap GLO
+spin ALGO -3
+expect track 2
+tap FX
+spin ALGO 4
+expect action 4
+tap SEL
+expect send 100
+expect padSend 50
+expect solo 0
+expect type 15
+tap GLO
+spin ALGO -2
+expect send 0
+spin ALGO 5
+expect send 0
+tap SAVE
+tap SEL
+tap SEL
+reboot
+expect valid 1
+expect send 0
+tap FX
+spin ALGO 4
+tap SEL
+expect send 63
+expect padSend 67
+tap GLO
+spin ALGO 3
+expect send 12
+spin ALGO 2
+expect send 28

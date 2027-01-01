@@ -69,12 +69,16 @@ tap SEL
 expect position 7
 spin PRESET 2
 tap SEL
+expect position 7
+tap SEL
 expect position 6
 tap EDIT
 spin SELECT 4
 tap SEL
 tap EDIT
 spin PRESET 2
+tap SEL
+expect queued 5
 tap SEL
 expect queued -1
 expect position 5

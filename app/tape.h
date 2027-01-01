@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "app.h"
-#define EDITION 0x4d425607u
+#define EDITION 0x4d425608u
 enum { DRUM_PLATE, DRUM_HALL, DRUM_SPACES, DEFAULT_DECAY=64, DEFAULT_TONE=57 };
 enum { PARTS=5, DRUMS=5, TRACKS=6, SCENES=8, ORDERS=128, FXN=6, KITS=36, BEATS=200 };
-enum { SOFT_FOCUS=6, LUSH_STRINGS, ABYSS, ROOMS };
+enum { FILL_OFF, FILL_REPEAT, FILL_ARMED, FILL_ONCE };
+// Append only: existing board assignments are stored by number in v7 tapes.
+enum { SOFT_FOCUS=6, LUSH_STRINGS, ABYSS, PRISM, MIST, ROOMS };
 enum { AUTO, CLASSIC, FELT, BREAK, METAL, DUB, GRAIN, SPRING, ROOM, MODELS };
 typedef struct { uint8_t model, level, noise, snap, pan, send, colour, grit; } Pad;
 typedef struct { int8_t colour, air, drift, edge; } Shape;
@@ -59,14 +61,22 @@ typedef struct {
     uint8_t type[SCENES+1][FXN];
     uint8_t drumRoom;
     uint8_t drumSpace,drumDecay,drumTone;
+    uint8_t send[PARTS]; // v8: percentage routed to the shared six-pedal bus
+    uint8_t savedSends,priorSend[TRACKS],priorPad[16];
 } Tape;
+static inline void default_sends(Tape *t){
+    for(int j=0;j<PARTS;j++)t->send[j]=j==3?12:100;
+    t->savedSends=0;
+    __builtin_memset(t->priorSend,0,sizeof t->priorSend);
+    __builtin_memset(t->priorPad,0,sizeof t->priorPad);
+}
 static inline void default_pads(Tape *t){
     for(int k=0;k<16;k++)t->pad[k]=(Pad){AUTO,75,50,50,50,50,50,50};
     for(int i=0;i<SCENES;i++)for(int j=0;j<PARTS;j++)t->shape[i][j]=(Shape){0};
 }
 typedef char fits_generation[(sizeof(Tape)<=3*3840)?1:-1];
 typedef struct {
-    volatile int scene, step, repeat, playing, rec, queue, pos, hold, track, fill, latch, cursor[TRACKS];
+    volatile int scene, step, repeat, playing, rec, queue, pos, hold, track, fill, solo, latch, cursor[TRACKS];
     volatile int cue,loopNext,loadScene,loaded,voicing;
     volatile Order sounding;
     volatile int countIn, recorded, undo;
@@ -84,6 +94,7 @@ typedef struct { uint16_t ms; uint8_t lane, level; uint32_t sample; } Cue;
 // exchanges pointers; no flash access or project copies in the callback.
 extern Tape *currentTape,*stagingTape;
 #define tape (*currentTape)
+static inline uint8_t *part_send(int j){return j==DRUMS?&tape.drumSend:&tape.send[j];}
 extern Deck deck;
 static inline Board *board_at(int sc){return (tape.local>>sc&1)?&tape.boards[sc]:&tape.shared;}
 static inline uint8_t *types_at(int sc){return tape.type[(tape.local>>sc&1)?sc:SCENES];}
@@ -97,7 +108,7 @@ int pad_model(int kit,int lane,int override);
 extern const Patch bank[];
 typedef struct { uint32_t sample; uint8_t kick,ride,crash; } Accent;
 extern const Accent accent;
-enum { CUTS=4, TITLE_SETTLED_MS=3000, FILM_MS=TITLE_SETTLED_MS+2600,
+enum { CUTS=4, FILM_MS=5600,
        FILM_END=FILM_MS*441/10, SHORT_FILM=FILM_END-22050 };
 extern const Cue cuts[CUTS];
 extern const char *const beats[], *const fxName[], *const roomName[], *const chordName[];

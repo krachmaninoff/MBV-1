@@ -12,6 +12,7 @@ def run(name):
 run('tests/rehearsal.txt')
 run('tests/cues.txt')
 run('tests/stack.txt')
+run('tests/workflow.txt')
 # Every panel key is playable in the editors. Check for accidental changes
 # to the project by comparing saved flash images after identical navigation.
 def key_audit(play):
@@ -38,7 +39,34 @@ def kit_audit(browse):
     script.write_text('\n'.join(cmds)+'\n');run(script)
     return (out/(fixture+'.bin')).read_bytes()
 assert kit_audit(True)==kit_audit(False),'kit browsing changed saved mix or pad edits'
-assert (out/'title.png').read_bytes()==(out/'hold.png').read_bytes()
+def boot_motion():
+    # Each hit has its own cut. Allow a display tick and one audio block
+    # before the capture sees it. Detect a returned static title separately.
+    from PIL import ImageChops,ImageStat
+    script=out/'motion.txt'
+    script.write_text('expect splash_lit.0.239 0\n'+''.join(f'wait 16\nshot motion{i}.png\n' for i in range(1,69)))
+    run(script)
+    def diff(a,b):return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+    frames=[]
+    for i in range(1,69):
+        path=out/f'motion{i}.png'
+        with Image.open(path) as frame:frames.append(frame.convert('RGB'))
+        path.unlink()
+    change={16*i:diff(a,b) for i,(a,b) in enumerate(zip(frames,frames[1:]),2)}
+    for sample in (9702,17052,24402,31752,39102):
+        hit=sample/44.1
+        assert max(v for t,v in change.items() if hit<=t<hit+34)>20,hit
+    a,b=[Image.open(out/name).convert('RGB') for name in ('title.png','hold.png')]
+    assert diff(a,b)>5,'background stopped moving behind title'
+    # Anti-aliased edges can cross the threshold over the moving plate.
+    # A shifted glyph changes hundreds of pixels; allow a few edge pixels.
+    ma,mb=[im.getchannel('G').point(lambda g:255 if g>180 else 0) for im in (a,b)]
+    assert ma.getbbox()==mb.getbbox() and ma.histogram()[255]>3000
+    assert ImageChops.difference(ma,mb).histogram()[255]<24,'title text moved with background'
+    script.write_text('tap GLO\ntap GLO\nspin K2 1\ntap SAVE\ntap SEL\ntap SEL\nreboot\nwait 2200\nshot still1.png\nwait 2600\nshot still2.png\n')
+    run(script)
+    assert (out/'still1.png').read_bytes()==(out/'still2.png').read_bytes()
+boot_motion()
 assert (out/'ready.png').read_bytes()!=(out/'hold.png').read_bytes()
 sheet=Image.new('RGB',(960,960),'#11051d')
 for i,name in enumerate(('tear','hold','band','live','kit','rack','song','sleeves','shape','roll','shell','channel','demos','sounds')):
@@ -171,7 +199,7 @@ print('96 newly selectable patches rendered')
 with wave.open(str(out/'impulse.wav'),'wb') as f:
     f.setparams((2,2,44100,0,'NONE',''))
     f.writeframes(array.array('h',[31000,31000]*10+[0]*88200).tobytes())
-for n in (6,7,8):
+for n in (6,7,8,9,10):
     commands=['tap GLO','spin K3 100','spin K4 100','tap FX','spin SELECT 5','spin PRESET -16',f'spin PRESET {n+5}',f'expect type {n+5}']
     for i in range(6):
         commands.extend(['spin SELECT -6',f'spin SELECT {i}',f'spin K1 {100 if i==5 else -100}'])

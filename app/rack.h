@@ -26,6 +26,11 @@ typedef struct {
     unsigned head;
 } Abyss;
 typedef struct {
+    float age[4],offset[4],speed[4],length[4];
+    float envelope,flutter,drift,feedback,base,air;
+    uint32_t seed;
+} Texture;
+typedef struct {
     int type,clear,ptr;
     uint32_t phase,focusEcho;
     float depth,low1,low2,low3,damping;
@@ -33,7 +38,7 @@ typedef struct {
     float diffuse[4],mod1,mod2,dc,roomPower;
     Pair cabinet,velvet,cone,bass,reverse,reverseOld;
     float sag,reverseInput,reverseHP;
-    Abyss tank;
+    union { Abyss tank; Texture texture; };
 } Pedal;
 static struct {
     Pedal unit[FXN];
@@ -42,7 +47,7 @@ static struct {
     float feedback,flutter,time,route,drive,swirl,swirlSlow,activity,roomRate;
     uint16_t delays[16];
     unsigned rise;
-    float drift,slow,blendLift;
+    float drift,slow,blendLift,haze,bloom;
 } rack;
 static inline int16_t pack_sample(float a){return (int16_t)(fm_clampf(a,-2,2)*16000);}
 // First-order allpass with an integer delay. The delay memory is shared
@@ -158,6 +163,72 @@ static PLAT_RAM_CODE Pair focus_return(Pedal *u,int16_t *memory,float x){
     float width=lush?.77f:.54f;
     return (Pair){core+left*width,core+right*width};
 }
+// Prism and Mist share the slot's ring but never share state across slots.
+// 0..8191 mono history; 8192..16383 input and stereo output diffusion.
+// Run at half the room clock. Reset a grain's position only at zero weight.
+static PLAT_RAM_CODE Pair texture_tick(Pedal *u,int16_t *mem,float input,int mist){
+    Texture *g=&u->texture;
+    if(u->focusEcho++&1u){
+        Pair y={.5f*(u->reverse.l+u->reverseOld.l),.5f*(u->reverse.r+u->reverseOld.r)};
+        u->reverseOld=u->reverse;return y;
+    }
+    unsigned h=u->ptr++&8191;u->ptr&=8191;
+    g->seed=1664525u*g->seed+1013904223u;
+    float rnd=(g->seed>>8)*(1.f/8388608)-1.f;
+    float energy=fm_fabsf(input);
+    g->envelope+=(energy-g->envelope)*(energy>g->envelope?.018f:.00082f);
+    // Tape drift is continuous. Filtered breath follows actual input energy
+    // and is outside the loop, so neither effect makes an idle noise floor.
+    g->flutter+=.004f*(rnd-g->flutter);
+    g->drift+=.009f*(g->flutter-g->drift);
+    g->air+=.36f*(rnd-g->air);
+    float wobble=(g->drift*220+wave(u->mod2)*7)*rack.haze;
+    u->mod2=cycle(u->mod2+.000061f);
+    float l,r,feedback;
+    if(!mist){
+        // Two pairs of complementary heads: up a fifth and down an octave.
+        // The unshifted tap holds the rhythm while pitched echoes recirculate.
+        float target=fm_clampf(.50f*rack.time,360,5970);
+        g->base+=.0012f*(target-g->base);
+        float p=u->mod1,q=cycle(p+.5f),w=4*p*(1-p);
+        u->mod1=cycle(p+1.f/3072);
+        float d=g->base+wobble;
+        float up=lerp(slide(mem,8191,h,d+1536*(1-q)),slide(mem,8191,h,d+1536*(1-p)),w);
+        float down=lerp(slide(mem,8191,h,d+1536*q),slide(mem,8191,h,d+1536*p),w);
+        float repeat=slide(mem,8191,h,g->base+32);
+        feedback=.55f*repeat+.27f*up+.18f*down;
+        l=.71f*repeat+.86f*up+.15f*down;
+        r=.71f*repeat+.24f*up+.72f*down;
+    }else{
+        // Stagger four overlapping windows. Each new grain takes its own
+        // delay, duration and playback rate from the slot's local stream.
+        input=smear(mem+8192,1023,h,337,input,.61f);
+        float sum[2]={0,0};
+        static const float speed[]={.994f,1.008f,.5f,-.998f};
+        for(int i=0;i<4;i++){
+            if(g->age[i]>=1||!g->length[i]){
+                g->age[i]=g->length[i]?g->age[i]-1:i*.25f;
+                g->seed=1664525u*g->seed+1013904223u;
+                float random=(g->seed>>8)*(1.f/16777216);
+                g->offset[i]=320+random*(850+2200*rack.haze);
+                g->length[i]=1.f/(850+920*rack.bloom+260*random);
+                g->speed[i]=1-speed[i]+(random-.5f)*.037f*rack.haze;
+            }
+            float t=g->age[i],w=4*t*(1-t);
+            sum[i&1]+=w*w*slide(mem,8191,h,g->offset[i]+wobble);
+            g->offset[i]+=g->speed[i];g->age[i]+=g->length[i];
+        }
+        float diffuse=smear(mem+9216,1023,h,701,slide(mem,8191,h,2347),-.63f);
+        feedback=.72f*diffuse+.064f*(sum[0]+sum[1]);
+        l=smear(mem+10240,2047,h,577,.91f*sum[0]+.43f*diffuse,.63f);
+        r=smear(mem+12288,2047,h,883,.91f*sum[1]-.43f*diffuse,-.58f);
+    }
+    g->feedback+=.56f*(feedback-g->feedback);
+    float regen=mist?.52f+.40f*rack.bloom:.18f+.68f*rack.feedback;
+    mem[h]=pack_sample(input+sat(g->feedback)*regen);
+    float breath=g->envelope*rack.haze*(g->air-.32f*rnd)*(mist?.63f:.23f);
+    u->reverse=(Pair){l+breath,r-.65f*breath};return u->reverseOld;
+}
 // Clock the original fixed programs at 23437.5 Hz. Filter before decimating;
 // interpolate between *completed* ticks rather than reading future input.
 static Pair chamber(Pedal *u,int16_t *memory,float x,unsigned interval){
@@ -171,7 +242,9 @@ static Pair chamber(Pedal *u,int16_t *memory,float x,unsigned interval){
         int program=u->type-BLOOM;
         u->phase-=29400;
         u->old=u->now;
-        if(program==ABYSS){
+        if(program==PRISM||program==MIST){
+            u->now=PLAT_FAR(texture_tick)(u,memory,sat(u->low3),program==MIST);
+        }else if(program==ABYSS){
             u->now=PLAT_FAR(abyss_tick)(&u->tank,memory,sat(u->low3));
         }else if(program>=SOFT_FOCUS){
             u->now=PLAT_FAR(focus_return)(u,memory,sat(u->low3));
@@ -199,8 +272,13 @@ static Pair chamber(Pedal *u,int16_t *memory,float x,unsigned interval){
 }
 static void reset_pedal(int id,int type,int clear){
     rack.unit[id]=(Pedal){.type=type,.clear=clear,.phase=4900u*id,.mod1=.13f*id,.mod2=.07f*id};
+    if(type==BLOOM+PRISM||type==BLOOM+MIST){
+        rack.unit[id].texture.seed=1991u+id*173u;
+        rack.unit[id].texture.base=2800;
+    }
 }
 static void rack_control(const float *m){
+    rack.haze=m[HAZE];rack.bloom=m[SWELL];
     if(rack.rise!=tape.reverse+1u){
         static const int spacing[]={111,313,632,1081,1367,1751,2123,2551,2917,3203,3683,3907,4111,4481,4717,5009};
         for(int i=0;i<16;i++)rack.delays[i]=spacing[i]*(56+tape.reverse*3)>>7;

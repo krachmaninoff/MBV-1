@@ -1,4 +1,18 @@
-# MBV-1 v1.0.4
+# MBV-1 v1.0.5
+
+**Find the right control.** Home restores the taller animated artwork above the dials and shortcut strip. Hold HOME to see the current controls in the FM-1’s two physical rows. Release it to resume editing. Available buttons glow even when their shortcuts are not printed on the screen. The browser mirrors the lights.
+
+**Mix and perform.** Open GLO and press OCT+ to solo the current part. Turn ALGO to audition another part. OCT+ restores the original mix. OCT− cues one fill on Mixer or Live. The mixer now shows named levels, meters and cue mutes.
+
+**Choose who gets the pedals.** On GLO, ALGO selects the part and K2 adjusts its FX send. On FX, turn ALGO fully right and press SEL to route only that part through the board. Repeat to restore sends. K1 sets the selected pedal’s wet level; K4 blends the whole board. The second FX page shows pulse and echo timing. Button descriptions now share a fixed baseline across the editors.
+
+**Arrange directly.** EDIT shows a strip of cues with scene letters and bar lengths. K1–4 edit the picked cue immediately. PRESET lists actions and SEL applies them. In SEQ the edit step and playing position are separate, with explicit add and erase prompts.
+
+**Two textures, six slots.** Prism pairs fifth-up and octave-down echoes. Mist scatters overlapping grains through a stereo diffusion network. Try Glass Lift and Sea Loom.
+
+**Startup film.** Four hits cut between red double exposures. A radial burst reveals the larger centered wordmark on the crash. Grain and ripples continue behind the title until Home opens. GLO twice → K2 Still reduces motion.
+
+## From v1.0.4
 
 **Panel lights.** The current page lights brightly. Medium-bright buttons suggest useful controls, including available OCT directions. SEL lights up for confirmation, undo and cancellation. PLAY is green during playback and red with REC.
 
@@ -6,7 +20,7 @@
 
 **Drums and arpeggios.** Drum strikes light their pads. On Tune, Shell and Channel the selected pad also glows between hits. Hold a chord in ARP to see the current note move through the held keys.
 
-**Smoother startup.** The opening drum hits bring up a continuous dissolve from flowers to guitar. Soft rays spread behind a single title with the wordmark and version. [Watch the new startup](https://krachmaninoff.github.io/MBV-1/boot.mp4).
+**Single title.** The opening film replaces the old preliminary splash. [Watch the current startup](https://krachmaninoff.github.io/MBV-1/boot.mp4).
 
 **Web player and guide.** The browser mirrors the panel lights and highlights suggested controls in the live legend. Page 2 of the [controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) shows how to split the rack into Fuzz → Reverse → Chorus and Tremolo → Tape → Soft Focus.
 
@@ -28,11 +42,11 @@
 
 **All 27 keys play on every page.** Use the panel to edit. In SEQ, ALGO picks the part, SELECT the step and SEL toggles it. PRESET chooses a lane in drum detail or an action in the overview. The browser's Live key map shows encoder values, panel actions and performance shortcuts. The updated offset artwork appears on the web panel and in the firmware.
 
-**Choose every pedal.** FX → SELECT a slot → PRESET selects any of 14 effects. Try Soft Focus in slot 1 at 36%, choose Copy right with ALGO and press SEL five times to fill all six slots. K2 moves a pedal, ALGO Bypass → SEL bypasses it and OCT splits the chain. Start with low volume.
+**Choose every pedal.** FX → SELECT a slot → PRESET assigns an effect. Try Soft Focus in slot 1 at 36%, choose Copy right with ALGO and press SEL five times to fill all six slots. K2 moves a pedal, ALGO Bypass → SEL bypasses it and OCT splits the chain. Start with low volume.
 
 **Switch songs.** SAVE → K1 Load for saved projects or K1 Demo for demos. SELECT browses and SEL twice confirms. During playback the new song starts on the next bar. Stop after a live load to remember the slot for the next power-on. Unsaved edits are replaced when the switch takes effect.
 
-**Projects:** v2–v5 projects start dry and v6 retains its drum reverb mix. Saving writes v7 with pedal assignments and all four reverb controls. Use another slot to keep a copy readable by older versions.
+**Projects:** v2–v5 projects start with dry drum reverb. v6 and v7 retain their reverb mix. Saving writes v8 with part routing, pedal assignments and all four reverb controls. Use another slot to keep a copy readable by older versions.
 
 A six-track shoegaze groovebox for the **M-VAVE FM-1**, by krachmaninoff. Try [the player](https://krachmaninoff.github.io/MBV-1/) or watch [MBV-1 (0:58)](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4).
 

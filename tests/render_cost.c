@@ -186,6 +186,37 @@ static void check_string_clocks(void){
         assert(fabsf(lag/expected-1)<.01f);
     }
 }
+static void check_sends(void){
+    // Test actual stereo samples: a dry channel must not change when rack
+    // blend changes, while a routed channel must respond to it.
+    int32_t reference[2*APP_BLOCK];
+    for(int j=0;j<TRACKS;j++)for(int routed=0;routed<=1;routed++){
+        for(int wet=0;wet<=1;wet++){
+            factory(&tape,0);deck=(Deck){0};tape.mix=wet*100;*part_send(j)=routed*100;
+            mbv_audio_init();skip_film();render_frames(16000);
+            if(j==DRUMS)strike(1,110);else note(j,1,j==3?43:60,1,0);
+            render_frames(3072);
+            if(!wet){
+                memcpy(reference,audio,sizeof reference);
+                int peak=0;for(int k=0;k<2*APP_BLOCK;k++)if(abs(audio[k])>peak)peak=abs(audio[k]);
+                assert(peak>100);
+            }else assert((memcmp(audio,reference,sizeof reference)!=0)==routed);
+        }
+    }
+    puts("Six parts: dry isolation and audible rack paths verified");
+}
+static void check_monitor(void){
+    factory(&tape,0);deck=(Deck){0};mbv_audio_init();skip_film();
+    tape.reel[0].mute=1<<2;deck.track=2;deck.solo=1;
+    transport(1);render_frames(18000);
+    for(int i=0;i<TRACKS;i++)assert(i==2?amp.gain[i]>.2f:amp.gain[i]<.0001f);
+    deck.track=3;render_frames(12000);
+    assert(amp.gain[3]>.2f&&amp.gain[2]<.0001f);
+    deck.solo=0;render_frames(12000);
+    assert(amp.gain[2]==0||amp.gain[2]<.0001f);
+    assert(amp.gain[0]>.2f&&amp.gain[DRUMS]>.2f&&tape.reel[0].mute==4);
+    app_panic();puts("Solo and restore passed with a previously muted part");
+}
 static void check_glide(void){
     for(int depth=0;depth<=100;depth+=50){
         factory(&tape,0);deck=(Deck){0};mbv_audio_init();skip_film();
@@ -234,7 +265,7 @@ static void check_catalog(void){
 int main(int argc,char **argv){
     if(argc==2&&!strcmp(argv[1],"--catalog")){check_catalog();return 0;}
     factory(&tape,0);mbv_audio_init();
-    check_pitch();check_guard();check_recorder();check_launch_clock();check_pedal_banks();check_string_clocks();check_glide();
+    check_pitch();check_guard();check_recorder();check_launch_clock();check_pedal_banks();check_string_clocks();check_glide();check_monitor();check_sends();
     if(argc>1)return 0;
     for(int repeat=0;repeat<3;repeat++){
         measure(-2);measure(-1);measure(0);measure(1);measure(2);measure(7);measure(-3);measure(-4);measure(-5);

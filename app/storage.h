@@ -30,6 +30,7 @@ static int read_generation(unsigned slot,Tape *t,Directory dir){
     else if(dir.version==0x4d425604u)bytes=(__builtin_offsetof(Tape,type)+3)&~3u;
     else if(dir.version==0x4d425605u)bytes=(__builtin_offsetof(Tape,drumRoom)+3)&~3u;
     else if(dir.version==0x4d425606u)bytes=(__builtin_offsetof(Tape,drumSpace)+3)&~3u;
+    else if(dir.version==0x4d425607u)bytes=(__builtin_offsetof(Tape,send)+3)&~3u;
     unsigned obj=OBJ_DATA+slot*6+dir.side*3;
     for(unsigned offset=0;offset<bytes;offset+=3840,obj++){
         uint8_t *p=(uint8_t*)t+offset;
@@ -49,8 +50,8 @@ static int read_generation(unsigned slot,Tape *t,Directory dir){
     if(dir.version<0x4d425606u)t->drumRoom=0;
     if(dir.version<0x4d425607u){
         t->drumSpace=DRUM_PLATE;t->drumDecay=DEFAULT_DECAY;t->drumTone=DEFAULT_TONE;
-        t->version=EDITION;
     }
+    if(dir.version<EDITION){default_sends(t);t->version=EDITION;}
     return valid(t);
 }
 static int load_tape(unsigned slot,Tape *t,Reference *ref){

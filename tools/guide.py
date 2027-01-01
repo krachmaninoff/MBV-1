@@ -52,17 +52,17 @@ def sheet():
         ('ALGO','Lead, chords, guitar, bass, drone or drums.'),
         ('PRESET','Voice or kit. In FX: pedal type. In Tapes: song.'),
         ('K1–K4','Edit the four values shown along the bottom.'),
-        ('HOME','Return to Band. Tap on Band for Live scenes.'),
+        ('HOME','Go home. Tap again for Live. Hold for help.'),
         ('PLAY','Start or stop. Stop also releases held voices.'),
         ('REC','One pass. Tap again to finish. SEL undoes.'),
-        ('OCT− / +','Octave. In SEQ: bar. In FX: parallel split point.'),
+        ('OCT− / +','Mix / Live: fill / solo. SEQ: bar. FX: split.'),
         ('27 KEYS','Notes, drum hits or held arpeggios on every page.')])
     column(307,'B   /   Open a mode',[
         ('FX','Pedalboard. Tap again for pulse and echo.'),
         ('SEL','Context button: see the right column below.'),
         ('ENV','Voice. Tap again for bands, then instrument types.'),
         ('LFO','16 drum pads. Tap again for the film.'),
-        ('EDIT','Browse cues. Press again to edit your pick.'),
+        ('EDIT','Edit cues directly. Tap again for scenes.'),
         ('GLO','Mixer. Tap again for system and DSP readings.'),
         ('SAVE','K1 action, SELECT slot or demo. SEL twice.'),
         ('ARP','Hold keys to arpeggiate. Tap again to leave.'),
@@ -77,8 +77,8 @@ def sheet():
           ('Drums: channel','Level','Tone','Pan','Send','Mute kit'),('Drums: reverb','Plate / Hall','Decay','Tone','Mix','Mute kit'),
           ('Steps','Note / beat','Gate / hit','Length','Swing','Toggle / cancel beat'),
           ('Step lock','Roll','Odds','Macro','Depth','Back to steps'),('Rack','Wet','Move','Rise','Mix','Apply ALGO action'),
-          ('Space','Rate','Chop','Time','Regen','—'),('Arp','Direction','Rate','Gate','Octaves','Hold / resume cue'),
-          ('Song: EDIT twice','Scene','Bars','Shift','Cue count','Apply PRESET action'),('Mixer','Part level','Drum FX','USB in','Mix','Mute part'),
+          ('Space','Trem rate','Depth','Echo','Regen','—'),('Arp','Direction','Rate','Gate','Octaves','Hold / resume cue'),
+          ('Song: EDIT','Scene','Bars','Shift','Cue count','Apply PRESET action'),('Mixer','Part level','FX send','USB in','FX mix','Mute part'),
           ('System','Boot','Still','Colour','Loop','—'),('Tapes','Action','Slot / demo','—','—','Confirm twice')]
     for i,row in enumerate([('MODE','K1','K2','K3','K4','SEL BUTTON')]+rows):
         y=488+i*13.2
@@ -93,11 +93,11 @@ def sheet():
         'LFO for pads or ALGO for a part. REC counts four beats, or waits for the next bar if playing.',
         'Play one pass. It loops automatically. REC ends early; SEL undoes while shown.',
         'Stop, SAVE → K2 slot → SEL twice. Boot recalls the last saved or loaded slot.']),
-        ('live','02   Play along',[
-        'From Band press HOME. SELECT a scene, SEL to launch on the next bar.',
-        'PRESET chooses launch, mute, fill, copy, paste, latch or voicing. SEL applies.',
-        'ALGO selects the part to mute or play. All 27 keys stay musical.',
-        'To return to the timeline, press EDIT, turn SELECT and press SEL.']),
+        ('mixer','02   Hear one part',[
+        'GLO opens the mixer. ALGO picks a part. K1 sets its level. SEL mutes or unmutes.',
+        'OCT+ solos that part. Turn ALGO to compare. OCT+ restores the previous mix.',
+        'OCT− cues a fill on the next final beat. Press again to cancel.',
+        'From Home tap HOME for Live. SELECT a scene, SEL launches it on the next bar.']),
         ('locks','03   Build a break',[
         'LFO: K1 picks a kit, K2 kit level, K4 reverb. Kit changes keep your pad edits.',
         'SEQ: PRESET lane, SELECT step, SEL toggles a hit. OCT changes the 16-step page.',
@@ -109,22 +109,22 @@ def sheet():
         'K1 pitch, K2 gate or strength, K3 length, K4 swing. OCT changes bars.',
         'White lights show steps. Bright: cursor or playhead. A lit OCT points to the playing bar.']),
         ('sleeves','05   Find a sound',[
-        'On a pitched part press ENV twice. SELECT family, PRESET voice.',
-        'Try Slowdive 6 or Curve 5. SEL applies the matching board.',
-        'A third ENV opens guitar, bass, pad, drone, noise and lead. Twelve per type.',
-        'On drums, ENV cycles Tune, Shell, Channel and Reverb. ENV ×4 opens Plate / Hall.']),
+        'Home: ALGO part, PRESET sound. Press ENV for attack, release, tone and level.',
+        'OCT− opens bands. SELECT family, PRESET voice, SEL applies the matching board.',
+        'ENV → OCT+ opens instrument types. SELECT type, PRESET voice, SEL accepts.',
+        'Drums: ENV → OCT+ opens reverb. OCT− returns to Tune. K1 picks the lane.']),
         ('parallel','06   Rewire the rack',[
-        'FX: SELECT picks a slot. PRESET changes its type. K1 wet, K2 move.',
-        'Move Fuzz before Reverse. Turn on Tremolo. Set the last slot to Soft Focus.',
-        'OCT+ three times from serial splits 3 + 3. ALGO picks the action; SEL applies it.',
-        'PRESET fully right: Abyss. HOME: K1 haze, K2 pitch fall, K3 bloom, K4 burn.']),
+        'One board. Press GLO, turn ALGO to a part. K2 sends it to FX. K4 blends the rack.',
+        'Press FX, turn ALGO fully right, press SEL for just that part. Repeat to restore sends.',
+        'SELECT slot, PRESET effect, K1 wet, K2 move. ALGO picks an action; SEL applies it.',
+        'OCT+ three times from serial splits 3 + 3. FX again opens pulse and echo.']),
         ('song','07   Arrange the set',[
-        'EDIT: SELECT browses. OCT pages. PLAY starts the pick if stopped.',
-        'SEL queues for the next bar. Same pick cancels. EDIT again edits that cue.',
-        'In edit: PRESET chooses queue, duplicate, delete, mute or voicing. SEL applies.',
+        'EDIT: SELECT cue. K1 scene, K2 bars, K3 transpose, K4 count. EDIT changes view.',
+        'SEL queues the cue for the next bar. Same pick cancels. PLAY starts a stopped pick.',
+        'PRESET shows actions such as duplicate, fill and hold. SEL applies. Confirm deletion.',
         'SAVE: choose Load or Demo with K1. SELECT, SEL twice. Replaces unsaved edits.']),
         ('system','08   Set up the stage',[
-        'GLO: ALGO part, K1 level, K2 drum FX, K3 USB in, K4 mix. Disable host monitoring first.',
+        'GLO: ALGO part, K1 level, K2 FX send, K3 USB in, K4 mix. Disable host monitoring first.',
         'GLO again: boot 1 sound, 2 silent, 3 short, 4 skip. K2 reduces motion.',
         'K3 chooses film stock. K4 loops the song. Stop after a live load to remember its slot.',
         'DSP marks heavy load. If sound runs away, press both OCT buttons together.'])]

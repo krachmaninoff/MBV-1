@@ -4,7 +4,7 @@ Run after build.py web. Only the continuous MIDI pass feeds the audio track.
 Panel cutaways run separately so count-in clicks and pattern playback never
 double the performance. No MIDI data or rendered movie is stored in source.
 """
-import array, functools, json, math, os, subprocess, tempfile, wave
+import argparse, array, functools, json, math, os, subprocess, tempfile, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from classics import excerpt
@@ -68,15 +68,16 @@ def timeline(cmds,events,ms,shots=None):
         now+={'press':2,'release':2,'spin':1,'key':2,'tap':80,'tapkey':90}.get(op.split()[0],0)
     if now<ms:cmds.append(f'wait {ms-now}')
 
-def capture(tmp):
+def capture(tmp,screens_only=False):
     frames=[tmp/f'f{i:04}.png' for i in range(FRAMES)]
     performance=packets(24,22)
     assert all(op.startswith('packet ') for _,op in performance)
     fixed=['expect bpm 91','expect playing 0','expect route 123456','expect split 0','expect bypass 0',
            'expect focusCount 0','expect drumRoom 45','expect drumSpace 1','expect drumDecay 53','expect drumTone 52','expect valid 1']
-    cmds=setup()+fixed+['wav performance.wav']
-    timeline(cmds,performance,round(LENGTH*1000))
-    run(tmp,'music',cmds+['wavstop']+fixed)
+    if not screens_only:
+        cmds=setup()+fixed+['wav performance.wav']
+        timeline(cmds,performance,round(LENGTH*1000))
+        run(tmp,'music',cmds+['wavstop']+fixed)
     cmds=setup()
     timeline(cmds,performance+screen_moves(),round(LENGTH*1000),frames)
     run(tmp,'panel',cmds+fixed+['tap FX','expect type 13','expect wet 31'])
@@ -112,6 +113,7 @@ def capture(tmp):
            (ms(2.64),'spin SELECT 1'),(ms(2.94),'tap PLAY'),(ms(3),'tap SAVE'),(ms(3.08),'spin K1 4'),
            (ms(3.39),'spin K2 1'),(ms(3.66),'spin K2 6')]
     run(tmp,'arrange',insert(17,21,clips,keys)+['expect page 9','expect valid 1'])
+    if screens_only:return frames
     with wave.open(str(tmp/'performance.wav')) as f:
         assert f.getframerate()==44100 and f.getnchannels()==2 and abs(f.getnframes()/44100-LENGTH)<.01
         samples=array.array('h',f.readframes(f.getnframes()))
@@ -226,7 +228,41 @@ def film(tmp,screens,peaks):
     (tmp/'showcase.mp4').replace(dest)
     print(dest,FRAMES,'frames',round(LENGTH,2),'seconds')
 
+def refresh_screens(tmp):
+    """Keep the approved edit, waveform and AAC packets; replace just the LCD."""
+    original=ROOT/'docs/MBV-1.mp4'
+    result=tmp/'refresh.mp4'
+    screens=capture(tmp,screens_only=True)
+    assert len(screens)==FRAMES
+    # Keep the original threefold nearest-neighbour magnification and fade.
+    # rgb24 overlay avoids rounding the odd top coordinate to an even row.
+    filters=('[1:v]scale=720:720:flags=neighbor,format=rgb24,fade=out:st=57.56:d=0.44[lcd];'
+             '[0:v][lcd]overlay=x=1084:y=171:format=rgb:shortest=1,'
+             'scale=out_color_matrix=bt709,format=yuv420p[video]')
+    cmd=['ffmpeg','-v','error','-y','-i',original,'-f','rawvideo','-s','240x240','-pix_fmt','rgb24',
+         '-framerate',str(FPS),'-i','-','-filter_complex',filters,'-map','[video]','-map','0:a:0',
+         '-c:a','copy','-c:v','libx264','-preset','veryfast','-crf','16','-colorspace','bt709',
+         '-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',result]
+    with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
+        for path in screens:
+            with Image.open(path) as im:proc.stdin.write(im.convert('RGB').tobytes())
+        proc.stdin.close()
+        if proc.wait():raise subprocess.CalledProcessError(proc.returncode,cmd)
+    def audio(path):
+        return subprocess.check_output(['ffmpeg','-v','error','-i',path,'-map','0:a:0','-c','copy','-f','hash','-hash','sha256','-'])
+    def timing(path):
+        return subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,nb_frames,duration,width,height,r_frame_rate,start_time,time_base','-of','compact',path])
+    if audio(original)!=audio(result) or timing(original)!=timing(result):
+        raise ValueError('Showcase audio or timeline changed')
+    print(timing(result).decode(),audio(result).decode())
+    result.replace(OUT/'MBV-1.mp4')
+
 if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--screens-only',action='store_true',help='Use the existing showcase soundtrack and edit')
+    args=parser.parse_args()
     os.chdir(ROOT);OUT.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as folder:
-        tmp=Path(folder);film(tmp,*capture(tmp))
+        tmp=Path(folder)
+        if args.screens_only:refresh_screens(tmp)
+        else:film(tmp,*capture(tmp))

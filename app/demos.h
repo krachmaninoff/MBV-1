@@ -107,6 +107,9 @@ void demo_song(Tape *t,int index){
         const Rig *r=&rigs[4*extra];t->shared=r->board;t->room=r->room;
         t->rate=r->rate;t->gate=r->gate;t->echo=r->echo;t->regen=r->regen;
     }
+    // Replace the ambience in the existing board, respecting its routing.
+    if(index==12){t->room=PRISM;t->shared.wet[BLOOM]=29;} // Glass Lift
+    if(index==16){t->room=MIST;t->shared.wet[BLOOM]=40;}  // Sea Loom
     for(int k=0;k<8;k++){
         Scene *s=&t->reel[k];*s=(Scene){0};
         int chord=k%4,r=p->root+p->changes[chord];

@@ -17,9 +17,11 @@ body{max-width:1450px}h1{margin-right:auto}.studio{display:grid;grid-template-co
 main.large{z-index:5}#map{margin:14px 0 0;padding:0 5px 0 19px;border-left:1px solid #713452;min-width:0}
 #map h2{display:flex;align-items:center;justify-content:space-between;margin:0;font:700 15px/1.4 monospace;text-transform:uppercase}
 #mode,#map h3{color:var(--ice);font:700 11px/1.3 monospace;text-transform:uppercase;letter-spacing:.08em}#map h3{color:var(--pink);background:#301328;border-left:2px solid currentColor;padding:4px 8px;margin:9px 0 4px}
-.mapped{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:5px;min-height:clamp(18px,1.58vw,23px);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+.mapped{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:baseline;gap:5px;min-height:clamp(19px,1.58vw,23px);font-size:13px;font-variant-numeric:tabular-nums}
+.mapped>*{white-space:nowrap;line-height:17px!important}.mapped kbd{max-width:118px;overflow:hidden;text-overflow:ellipsis}
 .mapped span:first-letter{text-transform:uppercase}.mapped strong{font:11px monospace;color:#f5bbcf}kbd{padding:1px 5px;color:var(--ice);font:600 11px/1.25 monospace;background:#1e2831;border-radius:3px}kbd:empty{display:none}.mapped.active{color:var(--ice);background:#251527}.mapped.active strong{color:var(--ice)}
-#hint{color:#f9d2de;margin:7px 0;min-height:2.7em;font-size:13px;line-height:1.35}
+#hint{color:#f9d2de;margin:7px 0;min-height:4.05em;font-size:13px;line-height:1.35}
+#liveState{display:block;min-height:1.5em}
 @media(min-width:981px){.instrument{min-width:0}.studio #listening{grid-template-columns:repeat(4,1fr)}.studio #kind,.studio #item{grid-column:span 2}}
 @media(max-width:980px){.studio{display:block}#map{margin:16px 2%;padding:12px 0;border:0;border-top:1px solid #713452}.mapped{min-height:24px}#map h2{margin-bottom:8px}}
 @media(min-width:620px) and (max-width:980px){#legend{display:grid;gap:18px;grid-template-columns:1fr 1fr}#performance{grid-column:1/-1}}
@@ -55,22 +57,24 @@ main [title=PLAY].on .led,main [title=REC].on .led{fill:var(--ink);stroke:var(--
 </div>
 <aside id="map" aria-label="Live key map">
   <h2>Live key map <span id="mode" aria-live="polite">Band</span></h2>
-  <p id="hint"></p>
+  <p id="hint"></p><b id="liveState" role="status"></b>
   <div id="legend"><div id="encoders"><h3>Encoders</h3></div><div id="controls"><h3>Panel</h3></div><div id="performance"><h3>Performance</h3></div></div>
 </aside>
 </div>
 <details><summary>PLAY band · LFO drums · SEQ steps · REC loop</summary>
 <p><b>Lights:</b> Bright buttons show the active page and transport. A softer glow suggests useful controls. In SEQ the white keys show the current 16 steps. The bright key follows playback or the stopped cursor. A bright OCT points to playback on another bar. The keys always play music.</p>
-<p><b>Mix a song:</b> Press GLO, choose a part with ALGO and set its level with K1. SEL mutes the part. On LFO, K1 chooses a kit and K2 sets its level. Switching kits keeps your pad edits.</p>
+<p><b>Hear one part:</b> Press GLO, turn ALGO to the part and press OCT+. Turn ALGO to compare parts. OCT+ restores the full mix. SEL mutes the part. OCT− cues one fill. Hold HOME (7) for a map of this page.</p>
 <p><b>Change songs:</b> SAVE → K1 Load or Demo → SELECT. SEL twice replaces unsaved edits, on the next bar if playing. SEL cancels a queued switch. Stop before powering off to remember the last loaded slot. Save a demo to a slot to keep it.</p>
-<p><b>EDIT:</b> SELECT browses cues. SEL queues the pick for the next bar; the same pick cancels it. When stopped, PLAY starts the pick. EDIT again opens the cue editor. PRESET chooses an action; SEL applies it.</p>
+<p><b>EDIT:</b> SELECT picks a cue. K1–4 change scene, bars, transpose and cue count directly. SEL queues the pick for the next bar; press again to cancel. EDIT switches views. PRESET shows actions, SEL applies. Delete needs a second SEL.</p>
 <p><b>PLAY</b> starts the band. <b>LFO</b> opens 16 drum pads on the white keys. PRESET picks a kit. LFO again opens the film. To start empty, stop and use SAVE → K1 Blank → SEL twice. This replaces unsaved edits.</p>
 <p><b>REC</b> records the selected part. Wait four clicks when stopped, or until the next bar during playback. Play a phrase. One pass loops automatically. REC finishes early, PLAY stops, SEL undoes while shown. Change part with ALGO.</p>
 <p><b>SEQ</b> loops the scene. ALGO picks a part, SELECT moves the cursor, SEL toggles a step. K1 changes pitch, K2 gate or hit strength, K3 loop steps, K4 swing. OCT changes bars. SEQ again switches views. In drum detail PRESET picks a lane, K1 browses beats, SEQ applies, SEL cancels.</p>
 <p><b>Make a variation:</b> On the six-row SEQ grid use PRESET to choose Double, Undo, Locks or Mute and SEL to apply. A doubled part can be up to 64 steps.</p>
 <p><b>ARP</b> plays held keys. K1 direction, K2 rate, K3 gate, K4 octaves. SEL holds or resumes a song cue. Press ARP again to leave. <b>Escape</b> stops voices and clears FX.</p>
-<p><b>FX:</b> SELECT picks a slot. PRESET chooses its effect. K1 sets wet, K2 moves it. ALGO selects bypass, copy right, local/all or reset, then SEL applies. Try Soft Focus at 36% in slot 1 and copy five times. OCT splits the board. FX again edits pulse and echo.</p>
-<p><b>Drum reverb:</b> LFO → K4 for mix. From the pads press ENV four times: K1 Plate or Hall, K2 decay, K3 tone, K4 mix. GLO → K2 sends drums through the guitar pedals separately. <b>Abyss:</b> In FX, turn PRESET fully right. Hold a chord. On HOME, K1 adds haze, K2 deepens the fall, K3 lengthens the bloom, K4 drives fuzz.</p>
+<p><b>FX sends:</b> One board serves six parts. GLO → ALGO picks the part; K2 sends it to the board. To use the rack on just that part, press FX, turn ALGO all the way right and press SEL. Repeat to restore sends. USB input also feeds the board. Drum reverb is separate.</p>
+<p><b>FX:</b> SELECT picks a slot. PRESET changes the effect immediately. K1 sets wet, K2 moves the pedal, K3 adjusts reverse rise and K4 blends the rack. SEL bypasses or enables. ALGO selects actions, including a scene-specific board. OCT splits the path. FX again edits pulse and echo.</p>
+<p><b>Drum reverb:</b> LFO → K4 for mix. LFO → ENV → OCT+ opens Plate / Hall, decay, tone and mix. GLO → K2 sends drums through the pedals separately.</p>
+<p><b>Texture:</b> In FX, turn PRESET fully right for Mist, back one for Prism, back two for Abyss. Start with K1 wet at 35. HOME K1 adds motion, K3 lengthens the bloom. FX twice opens time and feedback for Prism.</p>
 <p><b>HOME</b> alternates band and live. In Live, SELECT picks a scene and SEL launches. PRESET chooses other actions. <b>EDIT → SEL</b> returns to the song. Stop before saving: <b>SAVE</b>, K2 for slot, SEL twice. Browser saves are local to this origin.</p></details>
 <details><summary>Shape a sound / 256 patches · 36 kits · 200 beats</summary><p><b>Pitched parts:</b> ENV then turn SELECT right for colour, air, drift and edge. 50 is neutral. ENV three times from HOME opens guitar, bass, pad, drone, noise and lead. SELECT type, PRESET voice.</p><p><b>Edit any demo:</b> Stop the transport, SAVE → K1 demo → K2 song → SEL twice. This replaces working edits. The listening room above keeps them.</p><p><b>Drums:</b> press LFO, then ENV. On Tune, K1 picks the lane. Play any pad without changing the selection. ENV cycles through Shell (model, wire, snap, grit), Channel (level, tone, pan, send) and Reverb (type, decay, tone, mix). Model 0 follows the kit; send 50 follows the mixer.</p></details>
 <script id="processor" type="text/plain">@@WORKLET@@</script>
@@ -138,7 +142,23 @@ Array.from(keys,(c,i)=>{
 });
 const down=new Set();
 const shortcuts=['1','2','3','4','5','6','7','8','9','0','Space','R','-','+'];
-const hints={band:'Play notes, start the band or record a pass. ALGO changes the part.',live:'SELECT a scene, then SEL to launch. PRESET picks another action.',seq:'SELECT a step. SEL toggles it. ALGO picks the part. PRESET selects actions or a drum lane.',song:'SELECT a cue. SEL queues it on the next bar. EDIT switches to cue editing.',rack:'SELECT a pedal. PRESET changes its type. ALGO chooses the SEL action.',space:'Edit the pulse, tape delay and room. FX returns to the pedalboard.',drums:'Play the kit. K4 mixes drum reverb. Press ENV four times for Plate or Hall.',voice:'SELECT changes the sound editing layer. For drums, K1 on Tune selects the lane.',arp:'Hold notes to arpeggiate. ARP exits.',tapes:'Choose Load or Demo with K1, browse with SELECT and press SEL twice.',system:'Set startup, motion, colour and looping. GLO returns to the mixer.',mixer:'ALGO chooses a part. Drum FX feeds the pedalboard. LFO → K4 mixes drum reverb.',sleeves:'Browse families. SEL applies the matching board. ENV opens sound banks.',sounds:'Choose a category, audition the sound and press SEL to keep it.',film:'SELECT changes the colour. SEL returns home.'};
+const hints={
+  band:'ALGO picks the part. PRESET changes its sound. GLO opens the mixer. Hold HOME for help.',
+  live:'SELECT a scene, SEL to launch. OCT− cues one fill. OCT+ solos the part.',
+  seq:'ALGO part, SELECT step, SEL toggle. SEQ zooms. PRESET shows actions or picks a drum lane.',
+  song:'SELECT a cue. SEL queues it on the next bar. K1–4 edit it. PRESET shows actions.',
+  rack:'GLO adjusts sends. SELECT slot, PRESET effect, K1 wet.',
+  space:'Edit pulse, tape and room. FX returns to the board.',
+  drums:'Play the kit. K4 mixes drum reverb. ENV then OCT+ opens the reverb controls.',
+  voice:'SELECT changes layer. OCT− opens bands and OCT+ opens the instrument bank.',
+  arp:'Hold notes to arpeggiate. ARP returns to the previous page.',
+  tapes:'Choose the action with K1, browse with SELECT and press SEL twice.',
+  system:'Set startup, motion, colour and looping. GLO returns to the mixer.',
+  mixer:'ALGO picks the part. K1 level, K2 send to FX. OCT+ solos or restores. OCT− cues a fill.',
+  sleeves:'SELECT family, PRESET voice. SEL applies its board. ENV opens the instrument bank.',
+  sounds:'SELECT type, PRESET sound. SEL applies and returns Home.',
+  film:'SELECT changes colour. SEL returns home.'
+};
 const rows={};
 function row(group,name,label,value=''){
   if(!rows[name]){
@@ -151,12 +171,19 @@ function row(group,name,label,value=''){
 function showMap(state,preview=false){
   const [mode,part]=state;
   const reverb=mode==='voice'&&part==='drums'&&state[3]==='4';
-  $('#mode').textContent=preview?'Preview':reverb?'Reverb':mode;
-  $('#hint').textContent=preview?'Listening room active. Stop the preview to return to the panel.':state[18]==='Finish take'?'Record one pass. REC finishes early. SEL cancels or undoes.':reverb?'K1 selects Plate or Hall for all pads. K2 decay, K3 tone, K4 mix. ENV returns to Tune.':hints[mode];
+  $('#mode').textContent=preview?'Preview':state[28]?'Help':reverb?'Reverb':mode;
+  $('#hint').textContent=preview?'Listening room active. Stop the preview to return to the panel.':state[28]?'Release HOME to return to your current page.':state[18]==='Finish take'?'Record one pass. REC finishes early. SEL cancels or undoes.':reverb?'K1 Plate / Hall, K2 decay, K3 tone, K4 mix. ENV returns to Tune.':mode==='voice'&&part==='drums'?'K1 on Tune picks a lane. SELECT changes layer. OCT+ opens reverb.':hints[mode];
+  if(mode==='rack'&&!preview&&!state[28])$('#hint').textContent=hints.rack+' ALGO far right → SEL: '+state[30]+'.';
+  $('#liveState').textContent=[mode==='rack'&&`${part} send: ${state[29]}%`,state[26]&&'Solo: '+state[26],state[27]].filter(Boolean).join(' · ');
   row('encoders','MASTER','Output volume',Math.round(volume/40.96)+'%');
   ['SELECT','PRESET','ALGO','K1','K2','K3','K4'].forEach((n,i)=>row('encoders',n,state[2+i*2],state[3+i*2]));
-  const labels=[mode==='rack'?'Space':'Pedalboard',state[16],state[23],mode==='drums'?'Film':'Drums',state[19],mode==='mixer'?'System':'Mixer',mode==='band'?'Live scenes':'Band','Projects',mode==='arp'?'Exit arp':'Arpeggiator',state[20],state[17],state[18],state[21]+' −',state[21]+' +'];
-  buttons.forEach((b,i)=>row(i<10?'controls':'performance',b.title,labels[i],shortcuts[i]));
+  const labels=[mode==='rack'?'Space':'Pedalboard',state[16],state[23],mode==='drums'?'Film':'Drums',state[19],mode==='mixer'?'System':'Mixer',mode==='band'?'Live / hold: help':'Back / hold: help','Projects',mode==='arp'?'Exit arp':'Arpeggiator',state[20],state[17],state[18],state[24]||state[21]+' −',state[25]||state[21]+' +'];
+  if(mode==='rack'||mode==='space')labels[5]='Part sends';
+  if(mode==='rack')labels[0]='Timing / room';
+  if(state[18]==='Finish take')labels[6]='Hold for help';
+  if(state[16]==='Cancel switch')labels[6]='Cancel switch';
+  const mask=state[31]===undefined?0x3fff:Number(state[31]);
+  buttons.forEach((b,i)=>row(i<10?'controls':'performance',b.title,mask>>i&1?labels[i]:'',shortcuts[i]));
   row('performance','KEYS',part==='drums'?'Play kit':mode==='arp'?'Play arp':'Play '+part,part==='drums'?'16 pads':state[21]==='Octave'?'Oct '+state[22]:'27 notes');
   row('performance','PANIC','Stop all sound','Esc');
 }
@@ -169,10 +196,10 @@ onkeydown=e=>{
   const j=shortcuts.indexOf(e.key===' '?'Space':e.key==='='?'+':e.key.toUpperCase());
   if(j<0)return;e.preventDefault();
   if(previewing&&j===10){$('#listen').click();return}
-  send('btn',j,1);send('btn',j,0);
+  send('btn',j,1);if(j!==6)send('btn',j,0);
 };
-onkeyup=e=>{const i=keys.indexOf(e.key.toLowerCase());if(down.delete(i))send('note',i,0)};
-onblur=()=>{for(const n of down)send('note',n,0);down.clear()};
+onkeyup=e=>{if(e.code==='Digit7'||e.key==='7')send('btn',6,0);const i=keys.indexOf(e.key.toLowerCase());if(down.delete(i))send('note',i,0)};
+onblur=()=>{if(port)send('btn',6,0);for(const n of down)send('note',n,0);down.clear()};
 $('#zoom').onclick=canvas.onclick=()=>panel.classList.toggle('large');
 function screen({data}){
   if(data.catalog){catalog=data.catalog;showBank();previewState({});document.querySelectorAll('#listening button,#listening select').forEach(e=>e.disabled=false);return}

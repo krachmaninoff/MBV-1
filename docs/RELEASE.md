@@ -1,6 +1,10 @@
 # MBV-1 / maker handoff
 
-**Version:** `v1.0.4` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the tested package. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+**Candidate:** `v1.0.5` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the package. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+
+## 1.0.5 listening and usability checks
+
+Try the [hands-on review](UX.md) on the FM-1. Compare demos 13 and 17 in stereo and mono and check GLO twice for missed blocks during sustained chords. Check the audition mix after loading an existing project. Save new pedal assignments in a spare slot. Confirm the four installation, return and cold boot results and distribution review for this candidate before publishing.
 
 ## 1.0.4 test evidence
 
@@ -16,7 +20,7 @@ The maker confirmed all five checks for the v1.0.3 package identified by `releas
 
 Back up existing projects. Test Factory A and a 3 + 3 Soft Focus stack at low master level with sustained chords while watching GLO twice for drops and guard state. Check mono, key attack, the falling tail, bypass, swapping a pedal, moving a ringing pedal and panic. Play repeated eighths and sixteenths on the hats, ride and crash. Compare LFO K4 at zero and above 50 with GLO K2 at zero. Check that playing in SEQ leaves the edit cursor and events intact outside REC.
 
-Load a v4 project and verify the reverb mix starts at zero. On LFO → ENV ×4 set Hall, decay, tone and mix. Save as v7 in a spare slot, then cold boot and verify all four controls, pedal order, type and wet levels. Record separate results for installation from stock V15, installation from custom firmware, return to another firmware and save/reboot. Review the [audio changes](AUDIO.md), Hub sound declaration, CC0 drum sources, supplied MIDI uses, effects and packaging inputs in the [notices](../THIRD_PARTY.md) before signing off on distribution.
+Load a v4 project and verify the reverb mix starts at zero. On LFO → ENV ×4 set Hall, decay, tone and mix. Set a custom part send, then try guitar only. Save as v8 in a spare slot, cold boot and verify all four controls, pedal order, type, wet levels and Restore sends. Record separate results for installation from stock V15, installation from custom firmware, return to another firmware and save/reboot. Review the [audio changes](AUDIO.md), Hub sound declaration, CC0 drum sources, supplied MIDI uses, effects and packaging inputs in the [notices](../THIRD_PARTY.md) before signing off on distribution.
 
 ## 1.0.2 test evidence
 

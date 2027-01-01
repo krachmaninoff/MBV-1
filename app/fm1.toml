@@ -13,6 +13,7 @@ o2 = ["sound.c"]
 gen = ["print.py {gen}"]
 # Large type is used only for note roots and scene letters.
 font_full = ["M", "B"]
+font_trim = true
 repo = "https://github.com/krachmaninoff/MBV-1"
 install = "https://github.com/krachmaninoff/MBV-1/releases"
 site = "https://krachmaninoff.github.io/MBV-1/"

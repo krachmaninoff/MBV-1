@@ -86,9 +86,9 @@ chapters=[
  ('USB return','stomp','tap GLO;tapkey 0',[
     (0,'GLO    /    K3  USB','Send host audio in. Disable monitoring.',[(100,'usb_play source.wav'),(350,'spin K3 93;spin K4 -100')]),
     (4500,'K4  MIX    /    FX','Hear the same part through the rack.',[(0,'spin K4 100'),(700,'tap FX'),(1400,'spin K1 51')]),
-    (9600,'PRESET    /    FOCUS','Let the wet signal spread out.',[(0,'spin SELECT 5'),(450,'spin PRESET 14;spin PRESET -2'),(1250,'spin K1 33')])]),
+    (9600,'PRESET    /    FOCUS','Let the wet signal spread out.',[(0,'spin SELECT 5'),(450,'spin PRESET -16;spin PRESET 11'),(1250,'spin K1 33')])]),
  ('take it home','stomp',load(13)+';tap GLO',[
-    (0,'GLO    /    K1  LEVEL','Rebalance the part and drum send.',[(600,'spin K1 -22'),(2100,'spin K2 36')]),
+    (0,'GLO    /    K1  LEVEL','Rebalance the part and its FX send.',[(600,'spin K1 -22'),(2100,'spin K2 -36')]),
     (4200,'GLO AGAIN    /    K3  INK','Choose a colour and set song looping.',[(0,'tap GLO'),(600,'spin K3 1'),(1950,'spin K4 1')]),
     (8950,'STOP    /    SAVE    /    SEL ×2','Boot recalls the saved slot.',[(0,'tap PLAY;tap SAVE'),(1100,'spin K2 1'),(2000,'tap SEL'),(3550,'tap SEL')])]),
  ('afterimage','wash',load(32)+';tap LFO;tap LFO',[

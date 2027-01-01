@@ -18,17 +18,52 @@ with sync_playwright() as p:
     assert tab.locator('#map').bounding_box()['x']>tab.locator('main').bounding_box()['x']+tab.locator('main').bounding_box()['width']
     assert tab.locator('#encoders .mapped').count()==8 and tab.locator('#controls .mapped').count()==10
     def light(condition):tab.wait_for_function(condition,timeout=4000)
+    def lit(*labels):
+        light(f"{list(labels)!r}.every(name=>buttons.some(b=>b.title===name && b.matches('.dim,.on')))")
     tab.keyboard.down('a');light("pads[0].classList.contains('on')");tab.keyboard.up('a')
     light("!pads[0].classList.contains('on') && document.querySelector('[title=HOME].on') && document.querySelector('[title=SEQ].dim')")
+    lit('LFO','EDIT','GLO','HOME','SAVE','SEQ')
+    tab.keyboard.press('6');tab.keyboard.press('=')
+    light("document.querySelector('#liveState').textContent==='Solo: lead'")
+    lit('OCT-','OCT+','SEL','GLO')
+    tab.locator('[title=ALGO]').press('ArrowRight')
+    light("document.querySelector('#liveState').textContent==='Solo: chords'")
+    tab.keyboard.down('7');light("document.querySelector('#mode').textContent==='Help'")
+    lit('FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC','OCT-','OCT+')
+    tab.keyboard.up('7');light("document.querySelector('#mode').textContent==='mixer'")
+    tab.keyboard.press('=');tab.keyboard.press('-')
+    light("document.querySelector('#liveState').textContent==='fill queued'")
+    tab.keyboard.press('-');tab.locator('[title=ALGO]').press('ArrowLeft')
+    light("!document.querySelector('#liveState').textContent")
+    tab.keyboard.press('7');light("document.querySelector('#mode').textContent==='band'")
     tab.keyboard.press('1')
     tab.wait_for_function("document.querySelector('#mode').textContent==='rack'")
+    lit('FX','SEL','GLO','OCT-','OCT+')
+    def legend_positions():
+        return tab.evaluate('''() => Array.from(document.querySelectorAll('.mapped'), row => {
+          const label=row.querySelector('strong'), job=row.querySelector('span');
+          return [label.offsetTop, job.offsetTop,job.offsetHeight];
+        })''')
+    before=legend_positions()
     tab.locator('[title=PRESET]').press('ArrowRight')
     tab.wait_for_function("document.querySelector('[data-control=PRESET] kbd').textContent==='Fuzz'")
     tab.locator('[title=ALGO]').press('ArrowRight')
     tab.wait_for_function("document.querySelector('[data-control=SEL] span').textContent==='copy right'")
+    assert legend_positions()==before
+    for _ in range(3):tab.locator('[title=ALGO]').press('ArrowRight')
+    light("document.querySelector('[data-control=SEL] span').textContent==='lead only'")
+    tab.keyboard.press('2');tab.keyboard.press('6')
+    tab.locator('[title=ALGO]').press('ArrowRight')
+    light("document.querySelector('[data-control=K2] kbd').textContent==='0'")
+    tab.locator('[title=ALGO]').press('ArrowLeft');tab.keyboard.press('1')
+    for _ in range(4):tab.locator('[title=ALGO]').press('ArrowRight')
+    light("document.querySelector('[data-control=SEL] span').textContent==='restore sends'")
+    assert legend_positions()==before
+    tab.keyboard.press('2')
     tab.locator('[title=PRESET]').press('ArrowLeft')
     tab.locator('[title=SEQ]').click()
     tab.wait_for_function("document.querySelector('[data-control=SELECT] span').textContent==='Step'")
+    lit('SEL','SEQ','REC','OCT-','OCT+')
     # Factory A lead starts on steps 4 and 12. Held black keys overlay the
     # read-only lights; a moving playhead must not move the edit cursor.
     light("pads[0].classList.contains('on') && pads[6].classList.contains('dim') && pads[19].classList.contains('dim')")
@@ -50,6 +85,7 @@ with sync_playwright() as p:
     tab.keyboard.press('Space')
     tab.locator('[title=LFO]').click()
     tab.wait_for_function("document.querySelector('[data-control=K4] span').textContent==='reverb'")
+    lit('SEL','ENV','LFO','SEQ')
     tab.locator('[title=K4]').press('ArrowRight')
     tab.wait_for_function("document.querySelector('[data-control=K4] kbd').textContent==='46'")
     tab.keyboard.press('r')
@@ -60,6 +96,7 @@ with sync_playwright() as p:
     tab.locator('[title=HOME]').click()
     tab.locator('[title=SAVE]').click()
     light("document.querySelector('[title=SEL].dim') && document.querySelector('[title=SAVE].on')")
+    lit('SEL','HOME','SAVE')
     tab.locator('[title=SEL]').click()
     light("document.querySelector('[title=SEL].on')")
     tab.locator('[title=SEL]').click()
@@ -128,10 +165,10 @@ with sync_playwright() as p:
 
     # Recreate previous on-disk layouts from slot C, side 0. The v5
     # padding byte now used for the room must be ignored, even when nonzero.
-    for version,size in [(4,11404),(5,11456),(6,11456)]:
+    for version,size in [(4,11404),(5,11456),(6,11456),(7,11460)]:
         legacy=first.copy()
         body=bytearray(sum(first[16:19],[]))[:size]
-        assert len(body)==size and body[0]==7
+        assert len(body)==size and body[0]==8
         body[0]=version
         if version>=5:body[11449]=12  # shared slot 1: Soft Focus
         stamp=0
@@ -143,13 +180,18 @@ with sync_playwright() as p:
         tab.wait_for_function("document.querySelector('#status').textContent==='running'")
         tab.keyboard.press('4')
         tab.wait_for_function("document.querySelector('#mode').textContent==='drums'")
-        mix='46' if version==6 else '0'
+        mix='46' if version>=6 else '0'
         assert tab.locator('[data-control=K4] kbd').text_content()==mix
         for _ in range(4):tab.keyboard.press('3')
-        tab.wait_for_function("document.querySelector('[data-control=K1] kbd').textContent==='Plate'")
-        assert [tab.locator(f'[data-control=K{i}] kbd').text_content() for i in [2,3,4]]==['64','57',mix]
-        tab.locator('[title=K1]').press('ArrowRight')
-        tab.wait_for_function("document.querySelector('[data-control=K1] kbd').textContent==='Hall'")
+        expected='Hall' if version==7 else 'Plate'
+        light(f"document.querySelector('[data-control=K1] kbd').textContent==='{expected}'")
+        assert [tab.locator(f'[data-control=K{i}] kbd').text_content() for i in [2,3,4]]==(['53','52',mix] if version==7 else ['64','57',mix])
+        if version<7:
+            tab.locator('[title=K1]').press('ArrowRight')
+            light("document.querySelector('[data-control=K1] kbd').textContent==='Hall'")
+        tab.keyboard.press('6');light("document.querySelector('#mode').textContent==='mixer'")
+        for _ in range(2):tab.locator('[title=ALGO]').press('ArrowLeft')
+        light("document.querySelector('[data-control=K2] kbd').textContent==='12'")
         tab.keyboard.press('1')
         tab.wait_for_function("document.querySelector('#mode').textContent==='rack'")
         effect=tab.locator('[data-control=PRESET] kbd').text_content()

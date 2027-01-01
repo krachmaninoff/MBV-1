@@ -59,7 +59,7 @@ static struct {
     float noiseLow,noiseHigh,veil,cloud,bassLow;
     unsigned clearWords,idle,guard,streak,quietBlocks,previousXruns;
     uint8_t slots[POLY];
-    float rackMix;
+    float rackMix,send[PARTS];
     Pair steal;
     unsigned arpWait,arpCount,arpCarry;
 } amp;
@@ -432,7 +432,7 @@ void next_order(void){
 }
 void launch_tape(int scene){
     Tape *old=currentTape;currentTape=stagingTape;stagingTape=old;
-    cancel_jump();deck.scene=scene;deck.pos=deck.repeat=deck.hold=deck.fill=deck.undo=deck.latch=0;
+    cancel_jump();deck.scene=scene;deck.pos=deck.repeat=deck.hold=deck.fill=deck.undo=deck.latch=deck.solo=0;
     deck.sounding=tape.order[0];deck.voicing=tape.reel[scene].shape;deck.loadScene=-1;
     amp.rolls=amp.motion=amp.barstep=amp.carry=0;
     for(int k=0;k<POLY;k++)amp.v[k].target=0;
@@ -597,7 +597,11 @@ static void tick(void){
     }
     amp.started=1;
     Scene *s=&tape.reel[deck.scene];Order o=deck.sounding;
+    // Keep every unmuted part running behind solo so returning mid-bar
+    // restores held notes. A solo can also audition a muted part.
     int mute=s->mute|(tape.song?o.mute:0);
+    if(deck.solo)mute&=~(1<<deck.track);
+    if(i==12&&deck.fill==FILL_ARMED)deck.fill=FILL_ONCE;
     for(int j=0;j<TRACKS;j++)deck.cursor[j]=amp.barstep%s->length[j];
     for(int j=0;j<POLY;j++){
         String *v=&amp.v[j]; if(v->left>0&&!--v->left)v->target=0;
@@ -616,7 +620,7 @@ static void tick(void){
     if(!(mute>>DRUMS&1))for(int j=0;j<16;j++){
         if(take.track==DRUMS&&(take.skip>>j&1))continue;
         int v=hit(s,j,cursor);
-        if(deck.fill&&i>=12&&j==6+(i&1))v=i;
+        if(i>=12&&(deck.fill==FILL_ONCE||deck.fill==FILL_REPEAT)&&j==6+(i&1))v=i;
         if(v&&(lock&15)==(unsigned)j){
             if((amp.chance>>30)<(lock>>6))continue;
             amp.rolls=(lock>>4)&3;amp.interval=amp.countdown=amp.remaining/(amp.rolls+1);
@@ -624,6 +628,7 @@ static void tick(void){
         }
         if(v)strike(j,8*v+4);
     }
+    if(i==15&&deck.fill==FILL_ONCE)deck.fill=FILL_OFF;
     take.skip=0;amp.barstep++;
 }
 static void control(void){
@@ -633,12 +638,14 @@ static void control(void){
         amp.macro[j]=lerp(amp.macro[j],target,.025f);
     }
     for(int j=0;j<TRACKS;j++){
-        // The kit and bass bypass the lossy series rack. Set their reference
-        // levels here, so the faders still cover the same range on old tapes.
+        // Keep the calibrated gains independent of routing.
         static const float trim[TRACKS]={1.51f,1.35f,1.10f,1.41f,1.32f,.82f};
-        amp.gain[j]=lerp(amp.gain[j],(s->mute>>j&1)?0:tape.gain[j]*.01f*trim[j],.06f);
+        int silent=deck.solo?j!=deck.track:(s->mute>>j&1);
+        amp.gain[j]=lerp(amp.gain[j],silent?0:tape.gain[j]*.01f*trim[j],.06f);
         deck.meter[j]=fm_flush(deck.meter[j]*.995f);
         if(j==DRUMS)continue;
+        float send=tape.send[j]*.01f;
+        amp.send[j]=fm_fabsf(send-amp.send[j])<.00001f?send:lerp(amp.send[j],send,.06f);
         const Shape *shape=&tape.shape[deck.scene][j];
         amp.colour[j]=lerp(amp.colour[j],shape->colour*.012f,.04f);
         amp.airTrim[j]=lerp(amp.airTrim[j],shape->air*.012f,.04f);
@@ -952,13 +959,21 @@ static PLAT_RAM_CODE int strings_mix(Pair *direct,Pair *bus,float random,unsigne
         }
         if(!(clock&7))deck.meter[j]=fm_maxf(deck.meter[j],fm_fabsf(a));
         float pan=j==3?0:(k&1?.34f:-.34f);
-        if(j==3){bass+=a;a*=.12f;}
-        bus->l+=a*(1+pan);bus->r+=a*(1-pan);
+        float send=amp.send[j];
+        if(j==3){bass+=a;a*=send;}
+        float l=a*(1+pan),r=a*(1-pan);
+        if(j!=3&&send<1.f){
+            direct->l+=l*(1-send);direct->r+=r*(1-send);
+            l*=send;r*=send;
+        }
+        bus->l+=l;bus->r+=r;
     }
     // Centre the clean bass and warm its lower register (~180 Hz shelf).
     // Saturate the summed low band once, even when several notes overlap.
     amp.bassLow=fm_flush(amp.bassLow+.025f*(bass-amp.bassLow));
     float body=.84f*bass+.044f*sat(2.6f*amp.bassLow);
+    // At the original 12% setting, preserve the calibrated clean body exactly.
+    body*=(1.f-amp.send[3])/.88f;
     direct->l+=body;direct->r+=body;
     return active;
 }
@@ -1055,6 +1070,7 @@ void mbv_audio_init(void){
     __builtin_memset(&logo,0,sizeof logo);
 #endif
     amp.rng=1991;cancel_jump();deck.loadScene=-1;deck.sounding=tape.order[0];deck.film=FILM_END;
+    for(int j=0;j<PARTS;j++)amp.send[j]=tape.send[j]*.01f;
     for(unsigned i=0;i<POLY;i++)amp.slots[i]=i;
     for(int i=0;i<1024;i++)sine[i]=fm_sin_turns(i*(1.f/1024));
     deck.arpPitch=-1;deck.arpRate=1;deck.arpSpan=1;deck.arpGate=68;
@@ -1066,7 +1082,7 @@ void mbv_audio_init(void){
     plat_usb_audio_route(1);
 }
 void app_panic(void){
-    transport(0);skip_film();
+    transport(0);skip_film();deck.solo=0;
     for(int i=0;i<POLY;i++)amp.v[i]=(String){0};
     for(int i=0;i<16;i++)amp.d[i]=(Skin){0};
     amp.activeDrums=amp.ringing=amp.click=0; amp.overlapL=amp.overlapR=0;

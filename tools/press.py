@@ -30,7 +30,7 @@ actions={5800:'tap PLAY',6030:'key 14 down',6700:'key 14 up',7100:'key 21 down',
 titles=[(0,'mbv-1','Power on  /  four impacts'),(5800,'the band','PLAY  /  a chord bends into fuzz'),
         (8250,'drum pads','LFO  /  K4 drum reverb'),(9240,'cut a beat','SEQ  /  SELECT step, SEL hit'),(12300,'three strikes','SEL  /  roll and probability'),
         (15300,'second bar','OCT+  /  a different break'),(16300,'spring snare','ENV twice  /  K1 model'),(17800,'take the stage','HOME  /  scene D and a live fill'),
-        (24500,'reverse first','FX  /  move through the chain'),(29900,'abyss','PRESET  /  let the pitch fall'),
+        (24500,'reverse first','FX  /  move through the chain'),(29900,'mist','PRESET  /  scatter the chord'),
         (35200,'make a song','EDIT  /  double a cue, shift it up'),(39500,'stay here','ARP + SEL  /  hold this cue'),
         (43900,'sleeves','ENV twice  /  Slowdive to DIIV'),(49000,'32 demos','SAVE  /  K1 demo, K2 song'),
         (52000,'peach vox','SEL twice  /  edit the arrangement'),(53500,'afterimage','LFO twice  /  choose a film stock'),(57200,'goodnight','PLAY  /  leave the tail running')]

@@ -84,7 +84,7 @@ class Band extends AudioWorkletProcessor {
       const state={pixels,buttons:w.web_lit_buttons(),keys:w.web_lit_keys(),
         dimButtons:w.web_dim_buttons(),dimKeys:w.web_dim_keys(),preview:w===this.preview};
       let legend='';
-      for(let i=0;i<24;i++){
+      for(let i=0;i<32;i++){
         const p=w.panel_label(i);
         for(let j=p;j<p+48&&this.panelMemory[j];j++)legend+=String.fromCharCode(this.panelMemory[j]);
         legend+='|';

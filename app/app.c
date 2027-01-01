@@ -14,7 +14,8 @@ static const char *const notes[]={"C","C#","D","Eb","E","F","F#","G","Ab","A","B
 static const uint8_t ivory[]=PLAT_WHITE_KEYS, ebony[]=PLAT_BLACK_KEYS;
 static struct {
     int page,slot,oct,bar,lane,pitch,len,vel,order,fx,file,action,confirm,copy,hasCopy,lock;
-    uint32_t buttons,keys,frame,changed,until;
+    uint32_t buttons,keys,frame,changed,until,homeStart;
+    int homePending,help,showActions;
     const char *msg;
     float dial[4],velocity[4],cx[FXN],cy[FXN],vx[FXN],vy[FXN],heat;
     uint32_t stomp;
@@ -33,8 +34,23 @@ static struct {
 } desk;
 #define scratch (*stagingTape)
 #define PRESS(b) (1u<<(b))
+// Every editor accepts the page shortcuts unless a take or project switch
+// owns the panel. Keep the physical lights, help and web legend in sync.
+static uint32_t panel_available(void){
+    uint32_t transport=PRESS(B_PLAY)|PRESS(B_SEL)|PRESS(B_HOME);
+    if(desk.switching)return transport;
+    if(deck.rec)return transport|PRESS(B_REC)|PRESS(B_OCTDN)|PRESS(B_OCTUP);
+    uint32_t available=PRESS(NB)-1;
+    if(desk.page==SETUP||desk.page==SPACE)available&=~PRESS(B_SEL);
+    if(deck.cue>=0||deck.queue>=0)available&=~PRESS(B_REC);
+    return available;
+}
 static int mb_equal(const char *a,const char *b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
 int app_expect(const char *what,int *got){
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
+    // Sample the simulator's actual post-mapping outputs, including green PLAY.
+    if(mb_equal(what,"panelLEDs")){*got=lit_btn|dim_btn;return 1;}
+#endif
     if(mb_equal(what,"page"))*got=desk.page;
     else if(mb_equal(what,"playing"))*got=deck.playing;
     else if(mb_equal(what,"rec"))*got=deck.rec;
@@ -42,6 +58,15 @@ int app_expect(const char *what,int *got){
     else if(mb_equal(what,"undo"))*got=deck.undo;
     else if(mb_equal(what,"song"))*got=tape.song;
     else if(mb_equal(what,"track"))*got=deck.track;
+    else if(mb_equal(what,"solo"))*got=deck.solo;
+    else if(mb_equal(what,"fill"))*got=deck.fill;
+    else if(mb_equal(what,"mute"))*got=tape.reel[deck.scene].mute;
+    else if(mb_equal(what,"help"))*got=desk.help;
+    else if(mb_equal(what,"pickedScene"))*got=tape.order[desk.order].scene;
+    else if(mb_equal(what,"pickedBars"))*got=tape.order[desk.order].bars;
+    else if(mb_equal(what,"partLevel"))*got=tape.gain[deck.track];
+    else if(mb_equal(what,"send"))*got=*part_send(deck.track);
+    else if(mb_equal(what,"padSend"))*got=tape.pad[desk.lane].send;
     else if(mb_equal(what,"detail"))*got=desk.detail;
     else if(mb_equal(what,"note"))*got=tape.reel[deck.scene].seq[0][0].note;
     else if(mb_equal(what,"gate"))*got=tape.reel[deck.scene].seq[0][0].len;
@@ -101,9 +126,42 @@ int app_expect(const char *what,int *got){
 void app_say(const char *a,const char *b){(void)b;desk.msg=a;desk.until=plat_ms()+1100;}
 static void release_steps(void){desk.grid.edited=0;}
 static const char *const gridCmd[]={"toggle","double","undo","locks","mute"};
-static const char *const rackCmd[]={"bypass","copy right","local / all","reset"};
-static const char *const liveCmd[]={"launch","mute","fill","copy","paste","latch","voicing"};
-static const char *const songCmd[]={"queue","duplicate","delete","mute","voicing"};
+static const char *const rackCmd[]={"bypass","copy right","scene / shared","reset","one part"};
+static const char *send_action(void){
+    static const char *const target[]={"lead only","chords only","guitar only","bass only","drone only","drums only"};
+    return tape.savedSends?"restore sends":target[deck.track];
+}
+// Store only routing, not faders, mutes or the board. A focused kit uses
+// neutral pad offsets, so even a custom pad cannot leak into a dry part.
+static void toggle_sends(void){
+    for(int j=0;j<TRACKS;j++){
+        uint8_t *send=part_send(j);
+        if(tape.savedSends)*send=tape.priorSend[j];
+        else{tape.priorSend[j]=*send;*send=j==deck.track?100:0;}
+    }
+    for(int i=0;i<16;i++){
+        if(tape.savedSends)tape.pad[i].send=tape.priorPad[i];
+        else{tape.priorPad[i]=tape.pad[i].send;tape.pad[i].send=50;}
+    }
+    tape.savedSends^=1;
+}
+static const char *const liveCmd[]={"launch","mute","repeat fill","copy","paste","latch","voicing"};
+static const char *const songCmd[]={"queue","duplicate","delete","mute","voicing","fill once","hold"};
+static const char *mute_label(void){return tape.reel[deck.scene].mute>>deck.track&1?"unmute":"mute";}
+static const char *fill_label(void){return deck.fill?"stop fill":"fill once";}
+static const char *solo_label(void){return deck.solo?"end solo":"solo";}
+static void cue_fill(void){
+    if(deck.fill){deck.fill=FILL_OFF;return;}
+    if(deck.solo&&deck.track!=DRUMS){app_say("End solo to hear drums",0);return;}
+    if(!tape.gain[DRUMS]||(!deck.solo&&((tape.reel[deck.scene].mute|(tape.song?deck.sounding.mute:0))&PRESS(DRUMS)))){
+        app_say("Drums off / check mix or cue",0);return;
+    }
+    deck.fill=FILL_ARMED;
+}
+static void mute_part(void){
+    // Mute explicitly returns to normal monitoring so the change is audible.
+    deck.solo=0;tape.reel[deck.scene].mute^=PRESS(deck.track);
+}
 // Storage and library operations run outside SEQ. Borrow their scratch space
 // for one grid gesture, and discard the reference on every page change.
 static void remember_grid(Scene *s){
@@ -161,7 +219,7 @@ static void page_to(int p){
         uint32_t f=plat_lock();arp_clear();deck.arpOn=0;plat_unlock(f);
         if(desk.returnTrack==DRUMS&&p!=SLEEVES&&p!=CRATES)deck.track=DRUMS;
     }
-    release_steps();desk.grid.undo=desk.command=0;
+    release_steps();desk.grid.undo=desk.command=desk.showActions=0;
     if(p==LIVE)desk.scenePick=deck.scene;
     deck.undo=desk.stagedBeat=desk.lock=0;
     desk.changed=plat_ms();desk.page=p;desk.confirm=0;desk.msg=0;
@@ -247,8 +305,10 @@ static void browse_part(int part){
 }
 static void panel_action(void);
 static void change_page(int b){
+    desk.showActions=0;
+    if(desk.page==SONG&&b!=B_SEL){desk.command=desk.confirm=0;desk.msg=0;}
     if(desk.page==GRID){release_steps();if(b!=B_SEL)desk.confirm=0;}
-    if(deck.rec&&b!=B_REC&&b!=B_PLAY&&b!=B_SEL&&b!=B_OCTUP&&b!=B_OCTDN){
+    if(deck.rec&&(b==B_HOME||!(panel_available()&PRESS(b)))){
         app_say("REC finish   SEL undo",0);return;
     }
     switch(b){
@@ -322,7 +382,15 @@ static void change_page(int b){
         {uint32_t f=plat_lock();for(int k=0;k<27;k++)if(desk.keys&PRESS(k))play_key(k,0,0);
          deck.arpKeys=desk.keys;plat_unlock(f);}break;
     case B_OCTDN:case B_OCTUP:
-        if(desk.page==SONG)desk.order=clamp(desk.order+(b==B_OCTUP?8:-8),0,tape.count-1);
+        if(desk.page==VOICE){
+            if(deck.track==DRUMS)desk.layer=b==B_OCTUP?3:0;
+            else if(b==B_OCTUP){browse_part(deck.track);page_to(CRATES);}
+            else change_page(B_ENV);
+        }else if(desk.page==MIX||desk.page==LIVE){
+            uint32_t f=plat_lock();
+            if(b==B_OCTUP)deck.solo=!deck.solo;else cue_fill();
+            plat_unlock(f);
+        }else if(desk.page==SONG)desk.order=clamp(desk.order+(b==B_OCTUP?8:-8),0,tape.count-1);
         else if(desk.page==GRID)desk.bar=clamp(desk.bar+(b==B_OCTUP?1:-1),0,3);
         else if(desk.page==RACK){
             Board *board=board_at(deck.scene);
@@ -364,8 +432,7 @@ static void change_page(int b){
         else if(desk.page==ARPEGGIO){
             if(tape.song)deck.hold=!deck.hold;else app_say("already looping",0);
         }
-        else if(desk.page==PADS)tape.reel[deck.scene].mute^=1<<deck.track;
-        else if(desk.page==MIX||desk.page==VOICE)tape.reel[deck.scene].mute^=1<<deck.track;
+        else if(desk.page==PADS||desk.page==MIX||desk.page==VOICE)mute_part();
         else if(desk.page==FILM)page_to(BAND);
         break;
     }
@@ -374,17 +441,27 @@ static int move_by(int v,int d,int lo,int hi){return clamp(v+d,lo,hi);}
 static void edit_value(int role,int d){
     Scene *s=&tape.reel[deck.scene];int j=deck.track,k=role-EN_K1;
     Order *o=&tape.order[desk.order];desk.confirm=0;
-    if(desk.page==SONG){
-        if(role==EN_SELECT||(!desk.cueEdit&&role==EN_PRESET)){desk.order=move_by(desk.order,d,0,tape.count-1);return;}
-        if(role==EN_PRESET){desk.command=move_by(desk.command,d,0,4);return;}
-        if(!desk.cueEdit&&role!=EN_ALGO)return;
+    desk.showActions=0;
+    if((role==EN_ALGO&&desk.page==RACK)||(role==EN_PRESET&&
+       (desk.page==LIVE||desk.page==SONG||
+        (desk.page==GRID&&!desk.lock&&!desk.stagedBeat&&!(j==DRUMS&&desk.detail))))){
+        desk.showActions=1;desk.changed=plat_ms();desk.msg=0;
     }
-    if(desk.page==RACK&&role==EN_ALGO){desk.command=move_by(desk.command,d,0,3);return;}
+    if(desk.page==SONG){
+        if(role==EN_SELECT){desk.order=move_by(desk.order,d,0,tape.count-1);desk.command=0;return;}
+        if(role==EN_PRESET){desk.command=move_by(desk.command,d,0,6);return;}
+    }
+    if(desk.page==RACK&&role==EN_ALGO){desk.command=move_by(desk.command,d,0,4);return;}
+    // Editing a pedal returns SEL to its footswitch. Consecutive presses
+    // still copy along the board without another turn.
+    if(desk.page==RACK)desk.command=0;
     if(desk.page==LIVE){
         if(role==EN_SELECT){desk.scenePick=move_by(desk.scenePick,d,0,7);desk.command=0;return;}
         if(role==EN_PRESET){desk.command=move_by(desk.command,d,0,6);return;}
     }
     if(desk.page==GRID){
+        if(desk.stagedBeat&&role!=EN_K1)return;
+        if(desk.lock&&role==EN_PRESET&&j!=DRUMS)return;
         if(role==EN_ALGO||role==EN_SELECT||role==EN_PRESET)release_steps();
         if(role==EN_SELECT){desk.slot=move_by(desk.slot,d,0,15);return;}
         if(role==EN_PRESET){
@@ -465,7 +542,7 @@ static void edit_value(int role,int d){
         break;
     case BAND:case LIVE:case FILM:ADJ(s->macro[k],0,100);break;
     case MIX:
-        if(!k)ADJ(tape.gain[j],0,100);else if(k==1)ADJ(tape.drumSend,0,100);
+        if(!k)ADJ(tape.gain[j],0,100);else if(k==1)ADJ(*part_send(j),0,100);
         else if(k==2)ADJ(tape.input,0,100);else ADJ(tape.mix,0,100);break;
     case SETUP:
         if(!k)ADJ(tape.boot,0,3);else if(k==1)ADJ(tape.still,0,1);
@@ -585,6 +662,8 @@ static void panel_action(void){
             }
             tape.local^=PRESS(sc);
             desk.command=0;
+        }else if(cmd==4){
+            toggle_sends();desk.command=0;
         }else{
             if(!desk.confirm){desk.confirm=1;app_say("SEL confirm reset",0);return;}
             for(int i=0;i<FXN;i++)board->path[i]=i;
@@ -595,8 +674,8 @@ static void panel_action(void){
     }
     if(desk.page==LIVE){
         if(!cmd)scene_jump(desk.scenePick);
-        else if(cmd==1)s->mute^=1<<j;
-        else if(cmd==2)deck.fill=!deck.fill;
+        else if(cmd==1)mute_part();
+        else if(cmd==2)deck.fill=deck.fill==FILL_REPEAT?FILL_OFF:FILL_REPEAT;
         else if(cmd==3){
             desk.clipboard=*s;desk.copiedLocal=(tape.local>>sc)&1;desk.copiedBoard=*board_at(sc);
             __builtin_memcpy(desk.copiedTypes,types_at(sc),FXN);
@@ -616,14 +695,19 @@ static void panel_action(void){
         return;
     }
     if(desk.page==SONG){
-        if(!desk.cueEdit||!cmd){song_cue(desk.order);return;}
+        if(!cmd){song_cue(desk.order);return;}
+        if(cmd==5){cue_fill();desk.command=0;return;}
+        if(cmd==6){if(tape.song)deck.hold=!deck.hold;else app_say("already looping",0);return;}
         Order *o=&tape.order[desk.order];
         if(cmd==3)o->mute^=1<<j;
         if(cmd==4)tape.reel[o->scene].shape=(tape.reel[o->scene].shape+1)%8;
-        if(cmd==2&&tape.count>1){
+        if(cmd==2){
+            if(tape.count==1){app_say("keep one cue",0);return;}
             if(deck.playing&&tape.song&&desk.order==deck.pos){
                 app_say("stop to cut active cue",0);return;
             }
+            if(!desk.confirm||(int32_t)(desk.until-plat_ms())<=0){desk.confirm=1;app_say("Delete cue? SEL again",0);desk.until+=2000;return;}
+            desk.confirm=0;
             if(deck.cue==desk.order)deck.cue=-1;
             else if(deck.cue>desk.order)deck.cue--;
             if(deck.pos>desk.order)deck.pos--;
@@ -631,6 +715,7 @@ static void panel_action(void){
             tape.order[--tape.count]=(Order){0};desk.order=clamp(desk.order,0,tape.count-1);
             if(deck.pos>=tape.count)deck.pos=tape.count-1;
         }
+        if(cmd==1&&tape.count==ORDERS){app_say("128 cue limit",0);return;}
         if(cmd==1&&tape.count<128){
             if(deck.cue>desk.order)deck.cue++;
             if(deck.pos>desk.order)deck.pos++;
@@ -648,7 +733,7 @@ static void panel_action(void){
         desk.command=0;
         if(cmd==2){undo_grid(s);return;}
         if(cmd==3){desk.detail=desk.lock=1;return;}
-        if(cmd==4){s->mute^=1<<j;return;}
+        if(cmd==4){mute_part();return;}
         int w=desk.bar*16+desk.slot;
         remember_grid(s);
         if(w<s->length[j]&&(j==DRUMS?hit(s,desk.lane,w):s->seq[j][w].note)){
@@ -677,7 +762,7 @@ void app_input_only(void){
     if(down||pressed)skip_film();
     const uint32_t panic=PRESS(B_OCTDN)|PRESS(B_OCTUP);
     if((now&panic)==panic){
-        release_steps();desk.confirm=0;
+        release_steps();desk.confirm=desk.homePending=desk.help=0;
         if(down&panic){
             uint32_t f=plat_lock();app_panic();tape.input=0;plat_unlock(f);
             app_say("panic / USB muted",0);
@@ -688,7 +773,7 @@ void app_input_only(void){
     // launch or cancellation. Never let grid undo or another load reuse it.
     if(desk.switching){
         uint32_t f=plat_lock();
-        if(down&(PRESS(B_SEL)|PRESS(B_HOME)|PRESS(B_PLAY))){
+        if(down&panel_available()){
             deck.loadScene=-1;
             if(down&PRESS(B_PLAY))transport(0);
         }
@@ -698,6 +783,23 @@ void app_input_only(void){
         else if(cancel){desk.switching=0;page_to(BAND);app_say("load cancelled",0);}
         down=0;
     }
+    // Tap HOME to return. Hold for a momentary panel map, with no change
+    // to the current editor, selection, transport or performance keys.
+    if(down&PRESS(B_HOME)){
+        desk.homePending=1;desk.homeStart=plat_ms();down&=~PRESS(B_HOME);
+    }
+    if(desk.homePending){
+        if(plat_ms()-desk.homeStart>=350)desk.help=1;
+        if(!(now&PRESS(B_HOME))){
+            if(!desk.help)down|=PRESS(B_HOME);
+            desk.help=desk.homePending=0;
+        }
+    }
+    if(desk.help){
+        // Looking up a control must never commit a save or change a part.
+        down&=PRESS(B_PLAY);for(int i=0;i<NE;i++)plat_enc(i);
+    }
+    if(desk.confirm&&desk.page==SONG&&(int32_t)(desk.until-plat_ms())<=0)desk.confirm=0;
     if(desk.stagedBeat&&deck.scene!=desk.proposedScene)desk.stagedBeat=0;
     // The encoder and its push switch can arrive in the same scan. Browse
     // first so SEL targets the displayed cue and a changed slot disarms save.
@@ -746,7 +848,7 @@ void app_init(void){
     for(int i=0;i<FXN;i++){
         int id=board_at(deck.scene)->path[i];
         desk.cx[id]=10+38*i;
-        desk.cy[id]=69;
+        desk.cy[id]=57;
     }
     mbv_audio_init();
     if(loaded==2||desk.file!=desk.bootSlot){app_say(loaded==2?"recovered prior save":"boot slot unavailable",0);desk.until+=FILM_MS;}
@@ -788,23 +890,23 @@ const char *panel_label(unsigned i){
     if(i==1)return parts[j];
     if(i==2)return page==GRID?"Step":page==SONG?"Cue":page==LIVE?"Scene":page==RACK?"Slot":page==VOICE?"Layer":page==FILM?"Colour":page==ARCHIVE?"Project":page==SLEEVES?"Band":page==CRATES?"Category":"Tempo";
     if(i==3)return page==GRID?decimal(1+desk.bar*16+desk.slot):page==SONG?decimal(1+desk.order):page==LIVE?letter(desk.scenePick):page==RACK?decimal(1+desk.fx):page==VOICE?decimal(desk.layer+1):page==FILM?decimal(tape.theme+1):page==ARCHIVE?file:page==SLEEVES?families[desk.family].name:page==CRATES?crates[desk.category]:decimal(tape.bpm);
-    if(i==4)return page==GRID?(desk.detail&&drums?"Lane":"Action"):page==LIVE||page==SONG&&desk.cueEdit?"Action":page==SONG?"Cue":page==RACK?"Type":page==SPACE?"Room":page==ARCHIVE?"Project":drums?"Kit":"Patch";
+    if(i==4)return page==GRID?(desk.stagedBeat||(!drums&&desk.lock)?"":desk.detail&&drums?"Lane":"Action"):page==LIVE||page==SONG?"Action":page==RACK?"Type":page==SPACE?"Room":page==ARCHIVE?"Project":drums?"Kit":"Patch";
     if(i==5){
-        if(page==GRID)return desk.detail&&drums?pads[desk.lane]:action;
-        if(page==LIVE||(page==SONG&&desk.cueEdit))return action;
-        if(page==SONG)return decimal(desk.order+1);
+        if(page==GRID)return desk.stagedBeat||(!drums&&desk.lock)?"":desk.detail&&drums?pads[desk.lane]:action;
+        if(page==LIVE||page==SONG)return action;
         if(page==RACK)return pedal_label(type);
         if(page==SPACE)return roomName[type>=BLOOM?type-BLOOM:tape.room];
         if(page==ARCHIVE)return file;
         return drums?kits[s->kit].name:bank[s->patch[j]].name;
     }
-    if(i==6)return page==RACK?"Action":page==ARCHIVE||deck.rec?"":"Part";
-    if(i==7)return page==RACK?action:page==ARCHIVE||deck.rec?"":parts[j];
+    if(i==6)return page==RACK?"Action":page==ARCHIVE||deck.rec||desk.stagedBeat?"":"Part";
+    if(i==7)return page==RACK?sel_job():page==ARCHIVE||deck.rec||desk.stagedBeat?"":parts[j];
     if(i>=8&&i<16){
         int k=(i-8)/2;
+        if(desk.stagedBeat&&k)return "";
         if(page==ARCHIVE)return k>1?"":k?(i&1?file:"Project"):(i&1?op:"Action");
         if(page==FILM||page==BAND||page==LIVE)return i&1?decimal(s->macro[k]):((const char*[]){"Haze","Glide","Bloom","Burn"})[k];
-        if(page==SONG&&!desk.cueEdit)return "";
+        if(page==SONG&&(i&1)&&!k)return letter(tape.order[desk.order].scene);
         if(!mapLabels[k])return "";
         if(i&1){
             if(page==GRID&&!desk.lock&&!drums&&!k)return pitch_name(mapValues[k]);
@@ -815,20 +917,24 @@ const char *panel_label(unsigned i){
         return mapLabels[k];
     }
     if(i==16){
-        if(deck.rec||deck.undo)return "Undo take";
-        if(page==GRID)return desk.stagedBeat?"Cancel beat":desk.lock?"Exit locks":action;
-        if(page==RACK||page==LIVE)return action;
-        if(page==SONG)return desk.command?action:deck.cue==desk.order?"Cancel cue":deck.playing?"Queue cue":"Ready cue";
         if(page==ARCHIVE)return desk.switching?"Cancel switch":desk.confirm?"Confirm":op;
-        return ((const char*[]){"Next cue","","","","Mute","","","Mute","","","Return","Apply board","Apply sound","Hold cue","Mute"})[page];
+        return sel_job();
     }
     if(i==17)return deck.playing?"Stop":"Play";
     if(i==18)return deck.rec?"Finish take":"Record pass";
-    if(i==19)return page==SONG&&desk.cueEdit?"Browse cues":page==SONG?"Edit cue":"Song cues";
+    if(i==19)return page==SONG&&desk.cueEdit?"Cue strip":page==SONG?"Scene view":"Song cues";
     if(i==20)return page==GRID?(desk.stagedBeat?"Apply beat":desk.detail?"Band grid":"Detail"):"Sequencer";
     if(i==21)return page==SONG?"Cue page":page==RACK?"Split":page==GRID?"Bar":"Octave";
     if(i==22)return page==GRID?decimal(desk.bar+1):page==RACK?decimal(board->split):page==SONG?decimal(1+desk.order/8):decimal(desk.oct);
     if(i==23)return page==VOICE?(drums?"Next layer":"Bands"):page==SLEEVES?"Sound banks":"Voice";
+    if(i==24)return page==MIX||page==LIVE?fill_label():page==VOICE?(drums?"Tune":"Bands"):"";
+    if(i==25)return page==MIX||page==LIVE?solo_label():page==VOICE?(drums?"Reverb":"Sounds"):"";
+    if(i==26)return deck.solo?parts[j]:"";
+    if(i==27)return deck.fill?fill_state():"";
+    if(i==28)return desk.help?"help":"";
+    if(i==29)return decimal(*part_send(j));
+    if(i==30)return send_action();
+    if(i==31)return decimal(panel_available());
     return "";
 }
 __attribute__((export_name("audition_playing")))

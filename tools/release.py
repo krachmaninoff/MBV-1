@@ -119,7 +119,7 @@ def package():
 def pages():
     # Deploy only the named site assets, never a general build directory.
     dest=Path('build/pages');dest.mkdir(parents=True,exist_ok=True)
-    media=('MBV-1.pdf','MBV-1.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
+    media=('MBV-1.pdf','MBV-1.mp4','boot.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
     allowed={'index.html',*media,*('notices/'+p for p in notices)}
     # Keep the link in the original release and cached Hub cards playable.
     legacy=None
