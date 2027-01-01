@@ -2,9 +2,11 @@
 
 **Candidate:** `v1.0.5` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the package. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
 
-## 1.0.5 listening and usability checks
+## 1.0.5 test evidence
 
-Try the [hands-on review](UX.md) on the FM-1. Compare demos 13 and 17 in stereo and mono and check GLO twice for missed blocks during sustained chords. Check the audition mix after loading an existing project. Save new pedal assignments in a spare slot. Confirm the four installation, return and cold boot results and distribution review for this candidate before publishing.
+The maker confirmed all five checks for the v1.0.5 firmware (SHA-256 `eab707fece92f9d4e694ab33fbdb02ef82561e3ef54a0359c8db89b7556e12f3`). Installation on the FM-1 passed from stock V15 and from custom firmware. The device returned to another firmware successfully. A saved project reloaded after a cold boot with its FX routing intact. The maker also confirmed distribution review, including the startup percussion, drum samples, effects, supplied MIDI uses, updated showcase and packaging components.
+
+See the [hands-on review](UX.md) for additional listening and usability checks.
 
 ## 1.0.4 test evidence
 
