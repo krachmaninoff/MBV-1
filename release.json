@@ -6,5 +6,5 @@
   "tested_from_custom": true,
   "tested_return": true,
   "tested_save_reboot": true,
-  "distribution_reviewed": false
+  "distribution_reviewed": true
 }

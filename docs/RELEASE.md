@@ -4,7 +4,7 @@
 
 ## 1.1.0 test evidence
 
-The maker confirmed the FM-1 tests for v1.1.0 (SHA-256 `3557f51273adac7e90f1d24325084649ded41ca0b1bff8904790873f67dc07cf`): installation from stock V15 and from custom firmware, return to another firmware and project reload after a cold boot. The simulator also checked the panel map and tip navigation across 28 states. Distribution review is recorded separately in `release.json`.
+The maker confirmed the FM-1 tests for v1.1.0 (SHA-256 `3557f51273adac7e90f1d24325084649ded41ca0b1bff8904790873f67dc07cf`): installation from stock V15 and from custom firmware, return to another firmware and project reload after a cold boot. The simulator also checked the panel map and tip navigation across 28 states. The maker confirmed distribution review and authorized publication of this release.
 
 ## 1.0.5 test evidence
 
