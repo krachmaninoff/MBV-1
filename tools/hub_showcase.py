@@ -201,18 +201,22 @@ def render_frame(i,screens,peaks):
     label(d,1627,951,'krachmaninoff',29,PAPER)
     return card
 
-def film(tmp,screens,peaks):
+def film(tmp,screens,peaks,keep_audio=False):
     maximum=max(peaks)
     envelope=[max(3,round(56*(max(peaks[j:j+12])/maximum)**.74)) for j in range(0,FRAMES,12)]
-    # Two-pass loudness measurement of the board's stereo output.
-    af='afade=t=in:d=0.035,afade=t=out:st=56.62:d=1.38,loudnorm=I=-15:LRA=10:TP=-1.5'
-    report=subprocess.run(['ffmpeg','-hide_banner','-i',tmp/'performance.wav','-af',af+':print_format=json','-f','null','-'],
-                          capture_output=True,text=True,check=True).stderr
-    stats,_=json.JSONDecoder().raw_decode(report[report.rindex('{'):]);print(stats,flush=True)
-    af+=':linear=true'+''.join(f':measured_{x}={stats["input_"+x.lower()]}' for x in ('I','LRA','TP','thresh'))+':offset='+stats['target_offset']
+    if keep_audio:
+        audio=['-i',ROOT/'docs/MBV-1.mp4','-map','0:v:0','-map','1:a:0','-c:a','copy']
+    else:
+        # Two-pass loudness measurement of the board's stereo output.
+        af='afade=t=in:d=0.035,afade=t=out:st=56.62:d=1.38,loudnorm=I=-15:LRA=10:TP=-1.5'
+        report=subprocess.run(['ffmpeg','-hide_banner','-i',tmp/'performance.wav','-af',af+':print_format=json','-f','null','-'],
+                              capture_output=True,text=True,check=True).stderr
+        stats,_=json.JSONDecoder().raw_decode(report[report.rindex('{'):]);print(stats,flush=True)
+        af+=':linear=true'+''.join(f':measured_{x}={stats["input_"+x.lower()]}' for x in ('I','LRA','TP','thresh'))+':offset='+stats['target_offset']
+        audio=['-i',tmp/'performance.wav','-af',af,'-ar','44100','-c:a','aac','-b:a','224k']
     dest=OUT/'MBV-1.mp4'
     proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-s','1920x1080','-pix_fmt','rgb24',
-        '-framerate',str(FPS),'-i','-','-i',tmp/'performance.wav','-af',af,'-ar','44100','-c:a','aac','-b:a','224k',
+        '-framerate',str(FPS),'-i','-',*audio,
         '-vf','scale=out_color_matrix=bt709,format=yuv420p,fade=out:st=57.56:d=0.44','-colorspace','bt709',
         '-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-crf','19',
         '-movflags','+faststart','-metadata','title=MBV-1',
@@ -260,9 +264,10 @@ def refresh_screens(tmp):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--screens-only',action='store_true',help='Use the existing showcase soundtrack and edit')
+    parser.add_argument('--keep-audio',action='store_true',help='Redraw the film and copy the existing AAC track')
     args=parser.parse_args()
     os.chdir(ROOT);OUT.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as folder:
         tmp=Path(folder)
         if args.screens_only:refresh_screens(tmp)
-        else:film(tmp,*capture(tmp))
+        else:film(tmp,*capture(tmp),keep_audio=args.keep_audio)

@@ -62,6 +62,7 @@ jobs:
         CC=clang python3 -B build.py host
         python3 -B tests/run.py
         python3 -B tests/layout.py
+        python3 -B tests/help.py
         node tests/package.mjs
         python3 -B tools/release.py package
         # The shared builder creates its own SHA256SUMS for all uploaded assets.
@@ -87,10 +88,12 @@ jobs:
           sha256sum -c build/release/SHA256SUMS
           echo "$(jq -r .sha256 release.json)  build/release/MBV-1-$GITHUB_REF_NAME.fwsc" | sha256sum -c -
           cmp firmware.json build/release/firmware.json
-          cmp docs/MBV-1.pdf "build/release/MBV-1-$GITHUB_REF_NAME-controls.pdf"
+          cmp docs/MBV-1-controls.pdf "build/release/MBV-1-$GITHUB_REF_NAME-controls.pdf"
+          cmp docs/MBV-1-quick-start.pdf "build/release/MBV-1-$GITHUB_REF_NAME-quick-start.pdf"
+          cmp docs/MBV-1.pdf "build/release/MBV-1-$GITHUB_REF_NAME-manual.pdf"
           test -s "build/release/MBV-1-$GITHUB_REF_NAME-screens.zip"
           test -s "build/release/MBV-1-$GITHUB_REF_NAME-notices.zip"
-          test "$(ls -1 build/release | wc -l)" = 6
+          test "$(ls -1 build/release | wc -l)" = 8
           for file in build/release/MBV-1-* build/release/firmware.json; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
               --signer-workflow zvenson/fm1-build/.github/workflows/build.yml \

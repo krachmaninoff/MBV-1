@@ -54,9 +54,6 @@ static void row_label(int anchor,int centerY,int align,const felucca_font_t *fon
 static void rail(int y,int h){
     cv_rect(0,y,240,h,RGB(34,11,30));cv_rect(EDGE,y,220,1,ROSE);
 }
-static void badge(int x,int y,int w,const char *label,int color){
-    cv_rect(x,y-7,w,14,color);row_label(x+w/2,y,0,SMALL,label,INK);
-}
 // Encoders have no LED and use quieter, unboxed type.
 static const char *const panelKey[NB]={"FX","SEL","ENV","LFO","EDIT","GLO","HOME","SAVE","ARP","SEQ","PLAY","REC","OCT-","OCT+"};
 // Measure the entire pair, including the keycap and the visible ink of the
@@ -344,8 +341,8 @@ static void chord_pair(const Scene *from,int shift,const Scene *to,int nextShift
     row_label(x,117,-1,SMALL,"to",PETAL);
     chord_at(x+span+gap-left[1],102,to,nextShift,ICE);
 }
-#ifdef PLAT_WEB
 static const char *mapLabels[4];
+#ifdef PLAT_WEB
 static int mapValues[4];
 #endif
 static void dial_value(int i,const felucca_font_t *font,const char *label,int col){
@@ -358,8 +355,9 @@ static void strip(float dt,const char *a,const char *b,const char *c,const char 
     cv_rect(0,DIAL_TOP,240,RAIL-DIAL_TOP,INK);
     for(int i=0;i<4;i++){
         int col=i==0?ICE:i==3?ROSE:PETAL,mid=cell(i,4);
+        mapLabels[i]=names[i];
         #ifdef PLAT_WEB
-        mapLabels[i]=names[i];mapValues[i]=values[i];
+        mapValues[i]=values[i];
         #endif
         float v=fm_clampf(values[i]*.01f,0,1);
         desk.dial[i]=tape.still?v:follow(desk.dial[i],&desk.velocity[i],v,dt);
@@ -1019,43 +1017,143 @@ static void print_page(float dt){
     else if(deck.solo||deck.fill)row_label(79,12,0,SMALL,deck.solo?"SOLO":"FILL",ROSE);
     else if(deck.limited&&deck.clock+1-deck.limited<11025)row_label(80,12,0,SMALL,"LIM",ROSE);
 }
-// Holding HOME reveals the physical two-by-six panel, in printed order.
-static void control_map(void){
-    uint32_t mask=panel_available();
-    int p=desk.page,drums=deck.track==DRUMS;
-    const char *next[]={p==RACK?"space":"rack","action",p==VOICE?drums?"next":"bands":p==SLEEVES?"sounds":"voice",
-        p==PADS?"film":"pads",p==SONG?desk.cueEdit?"cues":"scenes":"song",p==MIX?"setup":"mixer",
-        p==BAND?"live":"home","files",p==ARPEGGIO?"exit":"arp",p==GRID?desk.stagedBeat?"apply":desk.detail?"grid":"zoom":"steps",
-        deck.playing?"stop":"play",deck.rec?"finish":"record"};
-    const char *select=p==GRID?"step":p==SONG?"cue":p==LIVE?"scene":p==RACK?"slot":p==ARCHIVE?"slot/demo":p==VOICE?"page":p==CRATES?"type":p==SLEEVES?"family":p==FILM?"ink":"tempo";
-    const char *preset=p==GRID?(desk.detail&&drums?"lane":"actions"):p==RACK?"type":p==SPACE?"room":p==SONG||p==LIVE?"actions":p==ARCHIVE?"slot/demo":drums?"kit":"sound";
-    int quick=p==MIX||p==LIVE;
-    const char *oct=p==GRID?"bar":p==SONG?"cue page":p==RACK?"split":"octave";
-    const char *algo=p==RACK?"action":p==ARCHIVE||deck.rec?"-":"part";
-    cv_rect(0,0,240,240,INK);
-    row_label(EDGE,17,-1,BOLD,"CONTROLS",MILK);row_label(RIGHT,17,1,BOLD,pages[p],ICE);
-    cv_rect(EDGE,30,220,1,ROSE);
-    encoders(44,"SELECT",desk.stagedBeat?"-":select,"ALGO",desk.stagedBeat?"-":algo);
-    encoders(64,"PRESET",desk.stagedBeat||(!drums&&desk.lock)?"-":preset,"K1-4","dial strip");
-    pair_buttons(87,B_OCTDN,quick?fill_label():p==VOICE?(drums?"tune":"bands"):oct,
-                    B_OCTUP,quick?solo_label():p==VOICE?(drums?"reverb":"sounds"):oct);
-    cv_rect(EDGE,103,220,1,SHADOW);
-    for(int i=0;i<12;i++){
-        int x=27+37*(i%6),y=121+37*(i/6);
-        int available=mask&PRESS(i);
-        badge(x-17,y,34,panelKey[i],available?ICE:PETAL);
-        row_label(x,y+15,0,SMALL,available?next[i]:"-",available?MILK:SHADOW);
+static const uint8_t page_button[]={B_HOME,B_HOME,B_SEQ,B_EDIT,B_ENV,B_FX,B_FX,
+    B_GLO,B_GLO,B_SAVE,B_LFO,B_ENV,B_ENV,B_ARP,B_LFO};
+// Reuse the strip labels, even on drum layers, locks and the beat preview.
+// Film and Files are the only pages without a strip.
+static const char *help_dial(int k){
+    static const char *const macro[]={"haze","glide","bloom","burn"};
+    if(desk.page==FILM)return macro[k];
+    if(desk.page==ARCHIVE)return !k?"action":k==1?(desk.action==DEMO_ACTION?"demo":"slot"):"-";
+    if(deck.rec&&desk.page==PADS&&k==2)return "-";
+    const char *s=mapLabels[k];
+    if(!s||!*s)return "-";
+    if(desk.page==MIX&&k)return k==1?"send":k==2?"USB":"mix";
+    if(desk.page==ARPEGGIO&&k==3)return "span";
+    return s;
+}
+#include "hints.h"
+static const char *help_tip(void){
+    if(deck.countIn)return "Wait for the count";
+    if(deck.rec)return "REC ends the take";
+    if(deck.undo)return "Stop before saving";
+    switch(desk.page){
+    case BAND:return "ALGO picks the part";
+    case LIVE:return "SELECT picks a scene";
+    case MIX:return "K2 sends this part to FX";
+    case GRID:return desk.stagedBeat?"SEQ replaces the beat":desk.lock?"K4 zero clears motion":deck.track==DRUMS?"K2 sets hit strength":"K1 edits pitch";
+    case RACK:return "GLO for part sends";
+    case SPACE:return "FX returns to pedals";
+    case VOICE:return deck.track==DRUMS?"ENV cycles layers":"SELECT swaps layers";
+    case SLEEVES:return "HOME for voice only";
+    case CRATES:return "PRESET picks a sound";
+    case SONG:return "K2 zero holds the cue";
+    case ARPEGGIO:return "Hold notes to play";
+    case PADS:return "K4 sets drum reverb";
+    case ARCHIVE:return desk.confirm?"HOME cancels":"K1 picks the action";
+    case SETUP:return "K2 reduces motion";
+    default:return "SELECT changes ink";
     }
-    cv_rect(EDGE,187,220,1,SHADOW);
-    encoders(200,"SEL",*sel_job()?sel_job():"-","BOTH OCT","panic");
-    row_label(CENTER,224,0,SMALL,p==RACK?(tape.savedSends?"ALGO right + SEL restores sends":"ALGO right + SEL for one part"):p==MIX?"K2 sends this part to the rack":"Release HOME to return",PETAL);
+}
+static void tip_text(int y,const char *s,int colour){
+    row_label(163,y,0,SMALL,s,colour);
+}
+static void help_action(void){
+    cv_rect(94,76,138,75,RGB(38,14,37));
+    for(unsigned i=0;i<HELP_CARDS;i++)cv_rect(96+34*i,76,32,2,i==desk.tip?ICE:SHADOW);
+    cv_rect(94,131,138,20,RGB(64,20,49));
+    static const char *const pager[]={"TURN SELECT   1/4","TURN SELECT   2/4","TURN SELECT   3/4","TURN SELECT   4/4"};
+    tip_text(140,pager[desk.tip],ICE);
+    for(int i=-1;i<=1;i+=2){
+        int x=163+i*54;
+        cv_line(x,140,x-4*i,136,ICE);cv_line(x,140,x-4*i,144,ICE);
+    }
+    if(desk.tip){
+        const char *title=tip_card(),*a=next_line(title);
+        tip_text(87,title,ROSE);tip_text(103,a,MILK);tip_text(118,next_line(a),MILK);
+        return;
+    }
+    int p=desk.page,j=deck.track;
+    const char *job=sel_job(),*item=0;
+    if(!deck.rec&&!deck.undo&&!desk.confirm){
+        if(p==MIX||p==VOICE||p==PADS||(p==LIVE&&desk.command==1))item=parts[j];
+        if(p==RACK&&!desk.command){int sc=deck.scene;item=pedal_label(pedal_type(sc,board_at(sc)->path[desk.fx]));}
+        if(p==LIVE&&!desk.command)item=letter(desk.scenePick);
+        if(p==ARCHIVE){job=((const char*[]){"save","load","factory","blank","demo"})[desk.action];
+            item=desk.action==DEMO_ACTION?decimal(1+desk.demo):letter(desk.file);}
+    }
+    tip_text(87,*job?"SEL ACTION":"THIS PAGE",ROSE);
+    if(!*job)job=p==SPACE?"FX timing":"System settings";
+    if(item){
+        Bounds a=ink_bounds(BOLD,job),b=ink_bounds(BOLD,item);
+        int x=163-(a.right-a.left+4+b.right-b.left)/2;
+        row_label(x,102,-1,BOLD,job,MILK);row_label(x+a.right-a.left+4,102,-1,BOLD,item,MILK);
+    }else row_label(163,102,0,BOLD,job,MILK);
+    tip_text(118,help_tip(),PETAL);
+}
+// Short physical labels for the device and the optional web faceplate.
+static const char *control_job(int i){
+    int p=desk.page,drums=deck.track==DRUMS;
+    if(i<NB&&!(panel_available()&PRESS(i)))return "-";
+    switch(i){
+    case B_FX:return p==RACK?"time":"rack";
+    case B_SEL:return "action";
+    case B_ENV:return p==VOICE?(drums?"next":"bands"):p==SLEEVES?"sounds":"voice";
+    case B_LFO:return p==PADS?"film":"pads";
+    case B_EDIT:return p==SONG?(desk.cueEdit?"cues":"scenes"):"song";
+    case B_GLO:return p==MIX?"setup":"mixer";
+    case B_HOME:return deck.rec?"help":p==BAND?"live":"home";
+    case B_SAVE:return p==ARCHIVE?"apply":"files";
+    case B_ARP:return p==ARPEGGIO?"exit":"arp";
+    case B_SEQ:return p==GRID?(desk.stagedBeat?"apply":desk.detail?"grid":"zoom"):"steps";
+    case B_PLAY:return deck.playing?"stop":"play";
+    case B_REC:return deck.countIn?"cancel":deck.rec?"finish":"record";
+    case B_OCTDN:case B_OCTUP:
+        if(p==MIX||p==LIVE)return i==B_OCTUP?(deck.solo?"unsolo":"solo"):(deck.fill?"stop":"fill");
+        if(p==VOICE)return i==B_OCTUP?(drums?"reverb":"sounds"):(drums?"tune":"bands");
+        return p==GRID?"bar":p==SONG?"8 cues":p==RACK?"split":"octave";
+    case NB:return "volume";
+    case NB+1:return desk.stagedBeat?"-":p==GRID?"step":p==SONG?"cue":p==LIVE?"scene":p==RACK?"slot":p==ARCHIVE?"browse":p==VOICE?"layer":p==CRATES?"type":p==SLEEVES?"family":p==FILM?"ink":"tempo";
+    case NB+2:return desk.stagedBeat||(!drums&&desk.lock)?"-":p==GRID?(desk.detail&&drums?"lane":"action"):p==RACK?"type":p==SPACE?"room":p==SONG||p==LIVE?"action":p==ARCHIVE?"browse":p==SLEEVES?"voice":drums?"kit":"sound";
+    case NB+3:return desk.stagedBeat||p==ARCHIVE||deck.rec?"-":p==RACK?"action":"part";
+    default:return help_dial(i-NB-4);
+    }
+}
+// Holding HOME shows the assignments that will be active on release.
+static void control_map(void){
+    uint32_t mask=panel_available();int p=desk.page;
+    cv_rect(0,0,240,240,INK);
+    row_label(8,12,-1,BOLD,p==BAND?"home":p==ARCHIVE?"files":pages[p],ROSE);
+    row_label(232,12,1,SMALL,"HOLD HOME FOR HELP ON ANY PAGE",PETAL);
+    cv_rect(8,23,224,1,ROSE);
+    static const char *const names[]={"MASTER","SELECT","PRESET","ALGO","K1","K2","K3","K4"};
+    for(int i=0;i<8;i++){
+        int x=i<4?25+44*(i%2):111+35*(i-4),y=i==2||i==3?79:36;
+        const char *job=control_job(NB+i);
+        int colour=job[0]=='-'?SHADOW:ICE;
+        disc(x,y,7,colour);disc(x,y,6,SHADOW);cv_line(x,y,x+3,y-5,colour);
+        row_label(x,y+15,0,SMALL,names[i],colour);row_label(x,y+28,0,SMALL,job,MILK);
+    }
+    for(int i=0;i<2;i++){
+        int x=25+44*i;
+        const char *job=control_job(B_OCTDN+i);
+        cv_rect(x-17,118,34,16,SHADOW);row_label(x,126,0,SMALL,panelKey[B_OCTDN+i],ICE);
+        row_label(x,143,0,SMALL,job,MILK);
+    }
+    help_action();cv_rect(8,155,224,1,ROSE);
+    for(int i=0;i<12;i++){
+        int x=25+38*(i%6),y=171+38*(i/6);
+        int available=mask&PRESS(i);
+        int hot=available&&(i==B_SEL||i==page_button[p]);
+        cv_rect(x-17,y-8,34,16,hot?(i==B_SEL?ROSE:ICE):SHADOW);
+        row_label(x,y,0,SMALL,panelKey[i],hot?INK:available?MILK:PETAL);
+        row_label(x,y+16,0,SMALL,control_job(i),available?MILK:SHADOW);
+    }
 }
 // Lights are a readout of the current page. No key is a panel command.
 static void panel_lights(uint32_t impacts,uint32_t now){
-    static const uint8_t mode[]={B_HOME,B_HOME,B_SEQ,B_EDIT,B_ENV,B_FX,B_FX,
-        B_GLO,B_GLO,B_SAVE,B_LFO,B_ENV,B_ENV,B_ARP,B_LFO};
     int page=desk.page,j=deck.track;
-    uint32_t guide=panel_available(),bright=guide&PRESS(mode[page]),keys=desk.keys,steps=0;
+    uint32_t guide=panel_available(),bright=guide&PRESS(page_button[page]),keys=desk.keys,steps=0;
     if(deck.playing)bright|=deck.rec?PRESS(B_PLAY):LED_PLAY_GREEN;
     if(deck.playing)guide&=~PRESS(B_PLAY); // green and red share one cap
     if(deck.rec)bright|=PRESS(B_REC);

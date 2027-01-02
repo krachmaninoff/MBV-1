@@ -1,6 +1,6 @@
 # MBV-1 · hands-on workflow review
 
-**Hold HOME** for a map of the current page. Release to return. In the web player hold 7 or hold the HOME button. Tap HOME from an editor to get back to the band. Tap it on Home to enter Live. Keys play music everywhere.
+**Hold HOME** for a map of the current page. While holding it, turn SELECT either way to cycle through the current action and three tips. Release HOME to edit. In the browser, hold 7 and use the left and right arrows. Tap HOME from an editor to get back to the band. Tap it on Home to enter Live. Keys play music everywhere.
 
 The home artwork, chord change and cue position take priority. Each editor keeps its shortcut legend in the bottom 42 pixels, below the K1–4 row. Cyan button names sit on uniform dark keycaps. Unboxed labels identify knobs. Hold HOME to see the complete layout:
 

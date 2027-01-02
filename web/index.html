@@ -38,6 +38,12 @@ main [title=PLAY].recording rect,main [title=REC].on rect{fill:#ae1746}
 main [title=PLAY].on .led,main [title=REC].on .led{fill:var(--ink);stroke:var(--ink);filter:none}
 .mapped.suggested strong{color:var(--pink)}
 .mapped.suggested strong::after{content:' •'}
+#overlay{padding:4px 11px;font-size:12px;border-color:#804562}
+#overlay[aria-pressed=true]{color:var(--ice);border-color:var(--ice)}
+#map h2{gap:6px;flex-wrap:wrap}
+main .assignment{display:none;pointer-events:none;fill:var(--ice);font:600 15px system-ui;paint-order:stroke;stroke:#150419;stroke-width:4;stroke-linejoin:round}
+main.labels .assignment{display:block}main.labels .dial .assignment{font-size:16px}
+footer nav{display:flex;flex-wrap:wrap;gap:12px}
 </style>
 <header><h1>mbv-1</h1><span id="status">ready</span><button id="zoom">Display</button><button id="start">Power on</button></header>
 <div class="studio">
@@ -47,7 +53,7 @@ main [title=PLAY].on .led,main [title=REC].on .led{fill:var(--ink);stroke:var(--
 <rect x="18" y="18" width="1024" height="601" rx="29"/><path d="M35 35l6 6M1019 35l6 6M35 596l6 6M1019 596l6 6"/>
 <rect class="tray" x="52" y="373" width="956" height="209" rx="14"/><text x="438" y="342">M-VAVE FM-1</text><text x="530" y="605">M B V - 1</text></svg>
 <canvas width="240" height="240" aria-label="FM-1 screen"></canvas></main>
-<footer><span><b>Space</b> play / stop &nbsp; <b>A W S E D …</b> keys &nbsp; <b>Drag ↑↓</b> or scroll dials</span><nav><a href="MBV-1.mp4" target="_blank" rel="noopener">Watch · 0:58</a> &nbsp; <a href="MBV-1.pdf" target="_blank" rel="noopener">Controls PDF</a></nav></footer>
+<footer><span><b>Space</b> play / stop &nbsp; <b>Hold 7</b> help &nbsp; <b>Drag ↑↓</b> or scroll dials</span><nav><a href="MBV-1.mp4" target="_blank" rel="noopener">Watch · 0:58</a><a href="MBV-1-controls.pdf" target="_blank" rel="noopener">Panel map</a><a href="MBV-1-quick-start.pdf" target="_blank" rel="noopener">Quick start</a><a href="MBV-1.pdf" target="_blank" rel="noopener">Manual</a></nav></footer>
 <section id="listening" aria-label="Listening room">
   <select id="kind" aria-label="Demo bank" disabled><option>32 songs</option><option>256 patches</option><option>36 kits</option></select>
   <select id="item" aria-label="Choose a demonstration" disabled><option>Listening room</option></select>
@@ -56,7 +62,7 @@ main [title=PLAY].on .led,main [title=REC].on .led{fill:var(--ink);stroke:var(--
 </section>
 </div>
 <aside id="map" aria-label="Live key map">
-  <h2>Live key map <span id="mode" aria-live="polite">Band</span></h2>
+  <h2>Panel <span id="mode" aria-live="polite">Band</span><button id="overlay" aria-pressed="true">Live labels</button></h2>
   <p id="hint"></p><b id="liveState" role="status"></b>
   <div id="legend"><div id="encoders"><h3>Encoders</h3></div><div id="controls"><h3>Panel</h3></div><div id="performance"><h3>Performance</h3></div></div>
 </aside>
@@ -80,7 +86,7 @@ main [title=PLAY].on .led,main [title=REC].on .led{fill:var(--ink);stroke:var(--
 <script id="processor" type="text/plain">@@WORKLET@@</script>
 <script>
 const $=s=>document.querySelector(s),panel=$('main'),canvas=$('canvas'),ctx=canvas.getContext('2d'),image=ctx.createImageData(240,240),statusLine=$('#status');
-if(location.protocol==='file:')for(const a of document.querySelectorAll('footer a'))a.href=new URL(a.getAttribute('href'),'https://krachmaninoff.github.io/MBV-1/');
+if(location.protocol==='file:'&&location.pathname.endsWith('/MBV-1.html'))for(const a of document.querySelectorAll('footer a'))a.href=new URL(a.getAttribute('href'),'https://krachmaninoff.github.io/MBV-1/');
 const keys='awsedftgyhujkolp;zxcvbnm,./', pads=[],buttons=[];
 let port,audio,volume=1300;
 let catalog,previewing=false,playlist=0;
@@ -135,6 +141,14 @@ function hold(b,op,n){
   buttons.push(b);hold(b,'btn',i);
 });
 let whites=0;
+const faceplate=[...buttons,...panel.querySelectorAll('.dial')].map((button,i)=>{
+  const svg=button.querySelector('svg'),area=svg.viewBox.baseVal;
+  const job=document.createElementNS(svg.namespaceURI,'text');job.setAttribute('class','assignment');
+  job.setAttribute('x',area.width/2);job.setAttribute('y',area.height+(i<14?17:10));
+  svg.append(job);return {job,button};
+});
+const overlay=$('#overlay');panel.classList.add('labels');
+overlay.onclick=()=>overlay.setAttribute('aria-pressed',String(panel.classList.toggle('labels')));
 Array.from(keys,(c,i)=>{
   const black=[1,3,5,8,10].includes(i%12),h=black?55:114,n=['F','F♯','G','G♯','A','A♯','B','C','C♯','D','D♯','E'][i%12];
   const b=control(n+' · '+c,69+56.9*(black?whites-.5:whites++),black?388:454,44,h,`<rect x="1" y="1" width="42" height="${h-2}" rx="21"/><text x="22" y="${h-25}">${n}</text><text class="cap" x="22" y="${h-10}">${c.toUpperCase()}</text>`);
@@ -172,11 +186,19 @@ function showMap(state,preview=false){
   const [mode,part]=state;
   const reverb=mode==='voice'&&part==='drums'&&state[3]==='4';
   $('#mode').textContent=preview?'Preview':state[28]?'Help':reverb?'Reverb':mode;
-  $('#hint').textContent=preview?'Listening room active. Stop the preview to return to the panel.':state[28]?'Release HOME to return to your current page.':state[18]==='Finish take'?'Record one pass. REC finishes early. SEL cancels or undoes.':reverb?'K1 Plate / Hall, K2 decay, K3 tone, K4 mix. ENV returns to Tune.':mode==='voice'&&part==='drums'?'K1 on Tune picks a lane. SELECT changes layer. OCT+ opens reverb.':hints[mode];
+  $('#hint').textContent=preview?'Listening room active. Stop the preview to return to the panel.':state[28]?`${state[54]}/4 · ${state[55]||'Turn SELECT or use ← →'} — ${state[56]} ${state[57]}`:state[18]==='Finish take'?'Record one pass. REC finishes early. SEL cancels or undoes.':reverb?'K1 Plate / Hall, K2 decay, K3 tone, K4 mix. ENV returns to Tune.':mode==='voice'&&part==='drums'?'K1 on Tune picks a lane. SELECT changes layer. OCT+ opens reverb.':hints[mode];
   if(mode==='rack'&&!preview&&!state[28])$('#hint').textContent=hints.rack+' ALGO far right → SEL: '+state[30]+'.';
+  faceplate.forEach(({job,button},i)=>{
+    let label=state[32+i]||'';
+    if(state[28]&&i===15)label='tips';
+    if(i===1&&state[16]&&state[16].length<=6)label=state[16];
+    job.textContent=label==='-'?'':label;
+    button.setAttribute('aria-label',button.title+(job.textContent?' · '+job.textContent:''));
+  });
   $('#liveState').textContent=[mode==='rack'&&`${part} send: ${state[29]}%`,state[26]&&'Solo: '+state[26],state[27]].filter(Boolean).join(' · ');
   row('encoders','MASTER','Output volume',Math.round(volume/40.96)+'%');
   ['SELECT','PRESET','ALGO','K1','K2','K3','K4'].forEach((n,i)=>row('encoders',n,state[2+i*2],state[3+i*2]));
+  if(state[28])row('encoders','SELECT','Browse tips',state[54]+'/4');
   const labels=[mode==='rack'?'Space':'Pedalboard',state[16],state[23],mode==='drums'?'Film':'Drums',state[19],mode==='mixer'?'System':'Mixer',mode==='band'?'Live / hold: help':'Back / hold: help','Projects',mode==='arp'?'Exit arp':'Arpeggiator',state[20],state[17],state[18],state[24]||state[21]+' −',state[25]||state[21]+' +'];
   if(mode==='rack'||mode==='space')labels[5]='Part sends';
   if(mode==='rack')labels[0]='Timing / room';
@@ -188,6 +210,11 @@ function showMap(state,preview=false){
   row('performance','PANIC','Stop all sound','Esc');
 }
 showMap(['band','lead','Tempo','110','Patch','only air','Part','lead','Haze','66','Glide','62','Bloom','68','Burn','54','Next cue','Play','Record pass','Song cues','Sequencer','Octave',0,'Voice']);
+// Capture before a focused dial can consume the arrow or change MASTER.
+addEventListener('keydown',e=>{
+  if($('#mode').textContent!=='Help'||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();e.stopImmediatePropagation();send('dial',0,e.key==='ArrowRight'?1:-1);
+},true);
 onkeydown=e=>{
   if(e.key==='Escape'){playlist=0;send('panic');return}
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('#listening'))return;

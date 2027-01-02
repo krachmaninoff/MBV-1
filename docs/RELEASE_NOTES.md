@@ -1,4 +1,10 @@
-# MBV-1 v1.0.5
+# MBV-1 v1.1.0
+
+**Hold HOME for the panel map.** Keep holding HOME and turn SELECT to browse the current action and three tips for that editor. Release HOME to edit. A short tap returns to Home or opens Live. In the browser, hold 7 and use the left and right arrows. The two-page control map pairs a full FM-1 diagram with a task reference.
+
+**Three printed guides.** [Control map](https://krachmaninoff.github.io/MBV-1/MBV-1-controls.pdf) · [Two-page quick start](https://krachmaninoff.github.io/MBV-1/MBV-1-quick-start.pdf) · [Illustrated manual](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf). The final boot exposure brings more of the guitar detail into focus. Projects still use v8.
+
+## v1.0.5 · Workflow and effects
 
 **Find the right control.** Home restores the taller animated artwork above the dials and shortcut strip. Hold HOME to see the current controls in the FM-1’s two physical rows. Release it to resume editing. Available buttons glow even when their shortcuts are not printed on the screen. The browser mirrors the lights.
 
@@ -12,7 +18,7 @@
 
 **Startup film.** Four hits cut between red double exposures. A radial burst reveals the larger centered wordmark on the crash. Grain and ripples continue behind the title until Home opens. GLO twice → K2 Still reduces motion.
 
-## From v1.0.4
+## v1.0.4 · Panel and display
 
 **Panel lights.** The current page lights brightly. Medium-bright buttons suggest useful controls, including available OCT directions. SEL lights up for confirmation, undo and cancellation. PLAY is green during playback and red with REC.
 
@@ -22,11 +28,11 @@
 
 **Single title.** The opening film replaces the old preliminary splash. [Watch the current startup](https://krachmaninoff.github.io/MBV-1/boot.mp4).
 
-**Web player and guide.** The browser mirrors the panel lights and highlights suggested controls in the live legend. Page 2 of the [controls PDF](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) shows how to split the rack into Fuzz → Reverse → Chorus and Tremolo → Tape → Soft Focus.
+**Web player and guide.** The browser mirrors the panel lights and highlights suggested controls in the live legend. Page 8 of the [manual](https://krachmaninoff.github.io/MBV-1/MBV-1.pdf) shows how to split the rack into Fuzz → Reverse → Chorus and Tremolo → Tape → Soft Focus.
 
 ![Two parallel paths with six different pedals](https://krachmaninoff.github.io/MBV-1/screens/parallel.png)
 
-## From v1.0.3
+## v1.0.3 · Reworked sound engine
 
 **A consistent song library.** All four factory songs and 32 demos have individual mixes balanced against the MBV-1 showcase. The six part levels, rack blend and drum Hall are editable. Load a fresh copy from SAVE to hear the new settings.
 

@@ -300,11 +300,16 @@ static void song_mix(Tape *t,const SongMix *m){
     t->drumSend=0;t->drumSpace=DRUM_HALL;t->drumDecay=53;t->drumTone=52;t->drumRoom=m->hall;
 }
 void factory_base(Tape *t,int song){
-    static const Tape initial={.version=EDITION,.count=12,.bpm=110,.swing=12,.song=1,.loop=1,
-        .gain={64,52,61,68,24,76},.tone={66,53,64,69,38},.attack={7,32,5,1,46},.release={42,46,34,11,52},
-        .shared={{0,1,2,3,4,5},{32,27,30,0,25,33},0,0},.room=2,.reverse=65,.rate=3,.echo=3,.regen=36,.gate=65,.drumSend=0,.drumRoom=30,.mix=85,
-        .drumSpace=DRUM_PLATE,.drumDecay=DEFAULT_DECAY,.drumTone=DEFAULT_TONE};
-    *t=initial;
+    // Clear the destination directly instead of keeping a mostly empty Tape in flash.
+    static const uint8_t gain[]={64,52,61,68,24,76},tone[]={66,53,64,69,38};
+    static const uint8_t attack[]={7,32,5,1,46},release[]={42,46,34,11,52};
+    __builtin_memset(t,0,sizeof *t);
+    t->version=EDITION;t->count=12;t->bpm=110;t->swing=12;t->song=t->loop=1;
+    __builtin_memcpy(t->gain,gain,sizeof gain);__builtin_memcpy(t->tone,tone,sizeof tone);
+    __builtin_memcpy(t->attack,attack,sizeof attack);__builtin_memcpy(t->release,release,sizeof release);
+    t->shared=(Board){{0,1,2,3,4,5},{32,27,30,0,25,33},0,0};
+    t->room=2;t->reverse=65;t->rate=t->echo=3;t->regen=36;t->gate=65;t->drumRoom=30;t->mix=85;
+    t->drumSpace=DRUM_PLATE;t->drumDecay=DEFAULT_DECAY;t->drumTone=DEFAULT_TONE;
     default_pads(t);default_sends(t);
     if(!song){
         t->room=ABYSS;t->mix=91;t->reverse=57;

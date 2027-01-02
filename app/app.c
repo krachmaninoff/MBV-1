@@ -5,6 +5,7 @@
 #include "silver.h"
 #include "storage.h"
 enum { BAND, LIVE, GRID, SONG, VOICE, RACK, SPACE, MIX, SETUP, ARCHIVE, FILM, SLEEVES, CRATES, ARPEGGIO, PADS };
+enum { HELP_CARDS=4 };
 static const char *const pages[]={"band","live","seq","song","voice","rack","space","mixer","system","tapes","film","sleeves","sounds","arp","drums"};
 static const char *const crates[]={"guitar","bass","pad","drone","noise","lead"};
 static const char *const parts[]={"lead","chords","guitar","bass","drone","drums"};
@@ -16,6 +17,7 @@ static struct {
     int page,slot,oct,bar,lane,pitch,len,vel,order,fx,file,action,confirm,copy,hasCopy,lock;
     uint32_t buttons,keys,frame,changed,until,homeStart;
     int homePending,help,showActions;
+    unsigned tip;
     const char *msg;
     float dial[4],velocity[4],cx[FXN],cy[FXN],vx[FXN],vy[FXN],heat;
     uint32_t stomp;
@@ -62,6 +64,7 @@ int app_expect(const char *what,int *got){
     else if(mb_equal(what,"fill"))*got=deck.fill;
     else if(mb_equal(what,"mute"))*got=tape.reel[deck.scene].mute;
     else if(mb_equal(what,"help"))*got=desk.help;
+    else if(mb_equal(what,"tip"))*got=desk.tip;
     else if(mb_equal(what,"pickedScene"))*got=tape.order[desk.order].scene;
     else if(mb_equal(what,"pickedBars"))*got=tape.order[desk.order].bars;
     else if(mb_equal(what,"partLevel"))*got=tape.gain[deck.track];
@@ -762,7 +765,7 @@ void app_input_only(void){
     if(down||pressed)skip_film();
     const uint32_t panic=PRESS(B_OCTDN)|PRESS(B_OCTUP);
     if((now&panic)==panic){
-        release_steps();desk.confirm=desk.homePending=desk.help=0;
+        release_steps();desk.confirm=desk.homePending=desk.help=desk.tip=0;
         if(down&panic){
             uint32_t f=plat_lock();app_panic();tape.input=0;plat_unlock(f);
             app_say("panic / USB muted",0);
@@ -786,24 +789,27 @@ void app_input_only(void){
     // Tap HOME to return. Hold for a momentary panel map, with no change
     // to the current editor, selection, transport or performance keys.
     if(down&PRESS(B_HOME)){
-        desk.homePending=1;desk.homeStart=plat_ms();down&=~PRESS(B_HOME);
+        desk.homePending=1;desk.tip=0;desk.homeStart=plat_ms();down&=~PRESS(B_HOME);
     }
+    int browsing=desk.homePending;
     if(desk.homePending){
-        if(plat_ms()-desk.homeStart>=350)desk.help=1;
+        // Consume turns in this scan, including the press and release edges.
+        // A fast HOME + turn is a help gesture, never an editor adjustment.
+        int turn=plat_enc(EN_SELECT);
+        for(int i=0;i<NE;i++)if(i!=EN_SELECT)plat_enc(i);
+        if(turn||plat_ms()-desk.homeStart>=350)desk.help=1;
+        if(desk.help)desk.tip=(desk.tip+HELP_CARDS+turn%HELP_CARDS)%HELP_CARDS;
+        down&=PRESS(B_PLAY);
         if(!(now&PRESS(B_HOME))){
             if(!desk.help)down|=PRESS(B_HOME);
-            desk.help=desk.homePending=0;
+            desk.help=desk.homePending=0;desk.tip=0;
         }
-    }
-    if(desk.help){
-        // Looking up a control must never commit a save or change a part.
-        down&=PRESS(B_PLAY);for(int i=0;i<NE;i++)plat_enc(i);
     }
     if(desk.confirm&&desk.page==SONG&&(int32_t)(desk.until-plat_ms())<=0)desk.confirm=0;
     if(desk.stagedBeat&&deck.scene!=desk.proposedScene)desk.stagedBeat=0;
     // The encoder and its push switch can arrive in the same scan. Browse
     // first so SEL targets the displayed cue and a changed slot disarms save.
-    if((desk.page==SONG||desk.page==ARCHIVE||desk.page==LIVE||desk.page==GRID||desk.page==RACK)&&(down&(PRESS(B_SEL)|PRESS(B_SAVE)))){
+    if(!browsing&&(desk.page==SONG||desk.page==ARCHIVE||desk.page==LIVE||desk.page==GRID||desk.page==RACK)&&(down&(PRESS(B_SEL)|PRESS(B_SAVE)))){
         for(int i=0;i<NE;i++){
             int d=plat_enc(i);if(!d)continue;
             uint32_t f=plat_lock();edit_value(i,clamp(d,-256,256));plat_unlock(f);
@@ -818,7 +824,7 @@ void app_input_only(void){
         if((desk.keys&~keys)&PRESS(k)){uint32_t f=plat_lock();play_key(k,0,0);plat_unlock(f);}
     }
     desk.buttons=now;desk.keys=keys;
-    for(int i=0;i<NE;i++){
+    for(int i=0;!browsing&&i<NE;i++){
         int d=plat_enc(i);if(!d||desk.switching)continue;skip_film();
         uint32_t f=plat_lock();edit_value(i,clamp(d,-256,256));plat_unlock(f);
     }
@@ -935,6 +941,14 @@ const char *panel_label(unsigned i){
     if(i==29)return decimal(*part_send(j));
     if(i==30)return send_action();
     if(i==31)return decimal(panel_available());
+    if(i>=32&&i<32+NB+8)return control_job(i-32);
+    if(i==54)return desk.help?decimal(desk.tip+1):"";
+    if(i>=55&&i<58&&desk.help){
+        if(!desk.tip)return i==56?help_tip():"";
+        const char *card=tip_card();
+        for(unsigned n=55;n<i;n++)card=next_line(card);
+        return card;
+    }
     return "";
 }
 __attribute__((export_name("audition_playing")))

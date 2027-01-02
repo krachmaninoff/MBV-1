@@ -92,7 +92,7 @@ if __name__=='__main__':
     from guide import sheet
     render()
     shutil.copyfile(proof/'layouts.png',docs/'pages.png')
-    for name in ('player','listening','phone'):
+    for name in ('player','listening','phone','live-labels'):
         shutil.copyfile('build/'+name+'.png',docs/(name+'.png'))
     sheet()
     if '--video' in sys.argv or '--boot' in sys.argv:

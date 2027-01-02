@@ -38,15 +38,20 @@ def art(name):
     return Image.open(folder/(name+'.png')).convert('RGB')
 
 def render():
+    help_shots={'home':'wait 6100','live':'tap HOME','seq':'tap SEQ','sleeves':'tap ENV;tap ENV',
+                'mixer':'tap GLO;spin ALGO 2','rack':'spin ALGO 2;tap FX'}
     os.chdir(root);folder.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root/'build') as temp:
         tmp=Path(temp);script=tmp/'photo.txt'
-        for name,commands in shots.items():
+        maps={'help-'+name:cmd+';press HOME;wait 440;expect help 1' for name,cmd in help_shots.items()}
+        for i in range(1,4):maps[f'help-rack-{i}']=maps['help-rack']+f';spin SELECT {i};wait 64;expect tip {i}'
+        for name,commands in (shots|maps).items():
             script.write_text(commands.replace(';','\n')+'\nshot screen.png\n')
             subprocess.run([host,script,tmp],executable=host,check=True,stdout=subprocess.DEVNULL)
             with Image.open(tmp/'screen.png') as frame:
                 assert frame.size==(240,240)
-                frame.save(folder/(name+'.png'),optimize=True)
+                dest=folder.parent if name in maps else folder
+                frame.save(dest/(name+'.png'),optimize=True)
     assert len({art(name).tobytes() for name in shots})==len(shots)
     # Keep every original pixel. Numbering and labels are outside the captures.
     grid=Image.new('RGB',(1060,20+294*((len(shots)+3)//4)),ink);d=ImageDraw.Draw(grid)

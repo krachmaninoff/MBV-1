@@ -2,7 +2,7 @@
 
 [![MBV-1: the shoegaze groovebox](walkthrough.jpg)](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)
 
-**[MBV-1 · 0:58](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)** · [Control sheet](MBV-1.pdf) · [All 32 demos](SOUNDS.md#32-original-demos) · [Screen gallery](contact.png)
+**[MBV-1 · 0:58](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)** · [Control map](MBV-1-controls.pdf) · [Quick start](MBV-1-quick-start.pdf) · [Manual](MBV-1.pdf) · [All 32 demos](SOUNDS.md#32-original-demos) · [Screen gallery](contact.png)
 
 | Add a snare roll | Hold a chord | Cue the next scene |
 |:---:|:---:|:---:|

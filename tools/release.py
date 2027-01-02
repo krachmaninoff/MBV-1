@@ -33,7 +33,12 @@ def metadata():
     check(plan['identity']==app['id_prefix']+'00' and re.fullmatch(r'FM-1_\d{3,8}',plan['identity']),'identity mismatch')
     check(hub['author']==fw['author']==app['author']==maker,'maker mismatch')
     check(hub['play']==fw['site']==app['site']==site and fw['name']=='MBV-1','site or name mismatch')
-    check(hub['kinds']==['groove'] and hub['devices']==['m-vave-fm-1'],'wrong device or kind')
+    # Firmware Hub currently uses the first kind for its category filter.
+    kinds=hub['kinds']
+    check(isinstance(kinds,list) and kinds and kinds[0]=='groove' and
+          all(k in ('groove','synth','drums','chords','tracker','other') for k in kinds) and
+          len(set(kinds))==len(kinds),'invalid or duplicate Hub categories')
+    check(hub['devices']==['m-vave-fm-1'],'wrong device')
     check(set(hub)<=set('what author kinds devices play cheat image color sounds verify video'.split()),'unsupported Hub keys')
     check(20<=len(hub['what'])<=300 and not re.search(r'[<>{}`]|https?://',hub['what']),'invalid description')
     sounds=hub['sounds']
@@ -53,8 +58,10 @@ def metadata():
             check(im.size==(240,240) and im.format=='PNG',f'bad screenshot: {p}')
             im.verify()
     check(digest(card)==digest(Path('docs/screens/boot.png')),'stale Hub card')
-    for key,name in [('cheat','MBV-1.pdf'),('video','MBV-1.mp4')]:
+    for key,name in [('cheat','MBV-1-controls.pdf'),('video','MBV-1.mp4')]:
         check(hub[key]==site+name and (Path('docs')/name).is_file(),f'bad {key} link')
+    for name in ('MBV-1.pdf','MBV-1-quick-start.pdf'):
+        check((Path('docs')/name).is_file(),f'missing {name}')
     for directory,rev in pins.items():
         check(git('-C',directory,'rev-parse','HEAD')==rev and not git('-C',directory,'status','--porcelain'),f'check {directory} pin and working tree')
     blocked=[p for p in git('ls-files').splitlines() if p.lower().endswith(('.mid','.midi','.fwsc','.wav','.syx','.rom','.sf2','.env','.pem')) or p.startswith(('build/','midi-classics/'))]
@@ -100,7 +107,9 @@ def package():
     check(Path('app/build/firmware.json').read_text(encoding='utf-8')==Path('firmware.json').read_text(encoding='utf-8'),'stale metadata')
     out.mkdir(parents=True,exist_ok=True)
     prefix='MBV-1-'+tag
-    names={prefix+'.fwsc':firmware,'firmware.json':Path('firmware.json'),prefix+'-controls.pdf':Path('docs/MBV-1.pdf')}
+    names={prefix+'.fwsc':firmware,'firmware.json':Path('firmware.json'),
+           prefix+'-controls.pdf':Path('docs/MBV-1-controls.pdf'),prefix+'-manual.pdf':Path('docs/MBV-1.pdf'),
+           prefix+'-quick-start.pdf':Path('docs/MBV-1-quick-start.pdf')}
     archive=prefix+'-notices.zip';gallery=prefix+'-screens.zip'
     check(not {p.name for p in out.iterdir()}-set(names)-{archive,gallery,'SHA256SUMS'},'unexpected file in build/release')
     for name,p in names.items():shutil.copyfile(p,out/name)
@@ -110,7 +119,9 @@ def package():
     with zipfile.ZipFile(out/gallery,'w') as z:
         for path in sorted(Path('docs/screens').glob('*.png')):
             z.writestr(zipfile.ZipInfo('screens/'+path.name),path.read_bytes())
-        for name in ['card.png','release.jpg','contact.png','pages.png','player.png','phone.png','listening.png','walkthrough.jpg']:
+        for path in sorted(Path('docs').glob('help-*.png')):
+            if path.stem!='help-concept':z.writestr('help/'+path.name,path.read_bytes())
+        for name in ['card.png','release.jpg','contact.png','pages.png','player.png','phone.png','listening.png','walkthrough.jpg','live-labels.png','panel.png','control-map.png','control-tasks.png']:
             z.writestr(zipfile.ZipInfo(name),(Path('docs')/name).read_bytes())
     lines=[f'{digest(out/name)}  {name}\n' for name in sorted([*names,archive,gallery])]
     (out/'SHA256SUMS').write_text(''.join(lines),encoding='ascii',newline='\n')
@@ -119,7 +130,7 @@ def package():
 def pages():
     # Deploy only the named site assets, never a general build directory.
     dest=Path('build/pages');dest.mkdir(parents=True,exist_ok=True)
-    media=('MBV-1.pdf','MBV-1.mp4','boot.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
+    media=('MBV-1.pdf','MBV-1-quick-start.pdf','MBV-1-controls.pdf','MBV-1.mp4','boot.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
     allowed={'index.html',*media,*('notices/'+p for p in notices)}
     # Keep the link in the original release and cached Hub cards playable.
     legacy=None

@@ -29,8 +29,16 @@ with sync_playwright() as p:
     tab.locator('[title=ALGO]').press('ArrowRight')
     light("document.querySelector('#liveState').textContent==='Solo: chords'")
     tab.keyboard.down('7');light("document.querySelector('#mode').textContent==='Help'")
+    light("document.querySelector('[title=K2] .assignment').textContent==='send'")
+    assert tab.locator('[title=SELECT] .assignment').text_content()=='tips'
+    tab.locator('[title=SELECT]').press('ArrowRight')
+    light("document.querySelector('#hint').textContent.includes('2/4 · SOLO')")
+    tab.locator('[title=SELECT]').press('ArrowLeft')
+    light("document.querySelector('[data-control=SELECT] kbd').textContent==='1/4'")
+    tab.screenshot(path=site.parent/'live-labels.png')
     lit('FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC','OCT-','OCT+')
     tab.keyboard.up('7');light("document.querySelector('#mode').textContent==='mixer'")
+    assert tab.locator('[data-control=SELECT] kbd').text_content()=='110'
     tab.keyboard.press('=');tab.keyboard.press('-')
     light("document.querySelector('#liveState').textContent==='fill queued'")
     tab.keyboard.press('-');tab.locator('[title=ALGO]').press('ArrowLeft')
@@ -38,6 +46,11 @@ with sync_playwright() as p:
     tab.keyboard.press('7');light("document.querySelector('#mode').textContent==='band'")
     tab.keyboard.press('1')
     tab.wait_for_function("document.querySelector('#mode').textContent==='rack'")
+    light("document.querySelector('[title=SELECT] .assignment').textContent==='slot'")
+    tab.locator('#overlay').click()
+    assert not tab.locator('[title=SELECT] .assignment').is_visible()
+    tab.locator('#overlay').click()
+    assert tab.locator('[title=SELECT] .assignment').is_visible()
     lit('FX','SEL','GLO','OCT-','OCT+')
     def legend_positions():
         return tab.evaluate('''() => Array.from(document.querySelectorAll('.mapped'), row => {

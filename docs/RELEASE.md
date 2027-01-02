@@ -1,6 +1,10 @@
 # MBV-1 / maker handoff
 
-**Candidate:** `v1.0.5` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the package. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+**Candidate:** `v1.1.0` · **product:** `FM-1_917300` · **maker:** `krachmaninoff`. The version and SHA-256 in `release.json` identify the package. `app/app.h` sets the visible version. The build uses the declared prefix plus `00`.
+
+## 1.1.0 test evidence
+
+The maker confirmed the FM-1 tests for v1.1.0 (SHA-256 `3557f51273adac7e90f1d24325084649ded41ca0b1bff8904790873f67dc07cf`): installation from stock V15 and from custom firmware, return to another firmware and project reload after a cold boot. The simulator also checked the panel map and tip navigation across 28 states. Distribution review is recorded separately in `release.json`.
 
 ## 1.0.5 test evidence
 
@@ -56,7 +60,7 @@ python tools/release.py package
 python tools/release.py pages
 ```
 
-Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages five files plus local `SHA256SUMS`. The screens ZIP has 24 native captures and eight press images. `pages` copies only the public player, words, notices, guide and selected media; unexpected files in `build/pages` stop staging. `tools/press.py --video` refreshes the gallery, guide, boot clip and alternate tour in `build/`. The [MBV-1 showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg); use it under GitHub Settings → Social preview.
+Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages seven files plus local `SHA256SUMS`. The screens ZIP includes the native captures and help overlays. `pages` stages the player, notices, manual, quick start, control map and selected media. `tools/press.py --video` refreshes the gallery, guides, boot clip and alternate tour. The [MBV-1 showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg).
 
 ## First public history and tag
 

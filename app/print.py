@@ -38,8 +38,10 @@ for i in range(1,10):
     ghost=soft.transform(soft.size,Image.Transform.AFFINE,(1,0,i*2,0,1,-i))
     trail=Image.blend(trail,ghost,1/(i+1))
 halo=soft.filter(ImageFilter.GaussianBlur(7))
-emulsion=Image.blend(Image.blend(close,soft,.76),trail,.38)
-emulsion=ImageOps.autocontrast(Image.blend(emulsion,halo,.24),cutoff=1)
+# Let the pickup edges and a little of the original print texture resolve
+# through the haze as the opening hands over to this final exposure.
+emulsion=Image.blend(Image.blend(close,soft,.47),trail,.32)
+emulsion=ImageOps.autocontrast(Image.blend(emulsion,halo,.21),cutoff=1)
 # Letter the mark by hand at 4x. The b counter echoes the arch of the m.
 mark = Image.new('L', (166*4, 48*4))
 p = ImageDraw.Draw(mark)
