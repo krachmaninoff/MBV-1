@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBV-1 • Manuals &amp; controls</title>
+<meta name="description" content="Open or download the MBV-1 control map, quick start and illustrated manual for the M-VAVE FM-1.">
+<link rel="icon" href="card.png">
+<style>
+@font-face{font-family:Barlow;src:url('data:font/ttf;base64,@@Bold@@');font-weight:700}
+@font-face{font-family:Barlow;src:url('data:font/ttf;base64,@@Medium@@');font-weight:500}
+*{box-sizing:border-box}
+:root{--ink:#0c070f;--cream:#fff4e5;--pink:#ff709b;--cyan:#92fff1;--faint:#d6bdc9;--line:#573143;color-scheme:dark}
+body{margin:0;background:var(--ink);color:var(--cream);font:500 18px/1.35 Barlow,Arial,sans-serif}
+.wrap{width:min(1120px,88%);margin:auto}a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.symbols{position:absolute;height:0;width:0}header,.nav,nav,.meta,.buttons,.tip,footer{display:flex;align-items:center}
+.nav,footer,.buttons,.meta{justify-content:space-between}.nav{height:74px}.logo{width:111px;height:auto;display:block}
+nav{gap:30px;font-size:16px}nav a,.buttons a,footer a{display:inline-flex;align-items:center;gap:7px}nav svg{width:14px;color:var(--pink)}nav a:hover,footer a:hover,.download:hover{color:var(--cyan)}
+.hero{background:linear-gradient(90deg,rgba(13,2,13,.83),rgba(17,5,14,.38) 38%,transparent 66%),url('data:image/jpeg;base64,@@hero@@') 50% 49%/cover;border-block:1px solid #6b1736}
+.hero .wrap{padding:42px 0 46px}.eyebrow,.meta,footer{font:600 12px/1.4 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.5px}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--cyan)}.eyebrow:before{content:'';height:2px;width:33px;background:var(--cyan)}
+h1{font-size:clamp(64px,7vw,98px);letter-spacing:-.043em;font-weight:700;line-height:1;margin:7px 0 0;text-shadow:3px 1px #e41856,-2px -1px #3a7776}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);padding:38px 0 32px}
+article{display:flex;flex-direction:column;min-width:0}.print{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;height:clamp(170px,17vw,224px);background:#341829;box-shadow:inset 0 0 0 1px #ffcadd20}
+.print:before{content:'';position:absolute;inset:0;background:var(--texture) center/cover;z-index:-1}
+.print img{width:94%;height:100%;object-fit:contain;position:absolute;filter:drop-shadow(3px 7px 7px #0f021999);transition:transform .18s ease-out}
+.print:hover img{transform:translateY(-3px) scale(1.02)}.print:after{content:'';inset:9px;position:absolute;--mark:linear-gradient(#fff4e5,#fff4e5);background:var(--mark) left top/9px 1px,var(--mark) left top/1px 9px,var(--mark) right top/9px 1px,var(--mark) right top/1px 9px,var(--mark) left bottom/9px 1px,var(--mark) left bottom/1px 9px,var(--mark) right bottom/9px 1px,var(--mark) right bottom/1px 9px;background-repeat:no-repeat;opacity:.72}
+.meta{margin-top:19px;color:var(--pink);letter-spacing:1.1px;font-size:11.5px}.meta span:last-child{color:var(--faint)}
+h2{font-size:36px;line-height:1.1;margin:7px 0 8px;letter-spacing:-.023em}p{margin:0}.copy{color:#e2ced7;max-width:35ch;font-size:18px;line-height:1.34}
+.buttons{border-top:1px solid var(--line);padding-top:15px;margin-top:20px;gap:12px}.description{flex:1}.buttons a{font-size:16px}.open{color:var(--cyan);font-weight:700}.open:hover{color:var(--cream)}.download{color:var(--faint)}.buttons svg{height:16px;width:16px}
+.tip{gap:14px;background:#23101d;border-left:3px solid var(--pink);padding:16px 21px;color:#ead6db;font-size:17px}.tip b{color:var(--cream)}.tip>svg{color:var(--pink);height:22px;width:22px;flex-shrink:0}.tip strong{color:var(--cyan)}kbd{font:700 .88em Barlow,sans-serif;border:1px solid #f7789c;color:var(--cream);border-radius:4px;padding:1px 6px;margin:0 2px;background:#43152a}
+footer{color:#b591a3;font-size:11px;padding:22px 0;letter-spacing:1px}footer svg{width:13px}
+@media(max-width:820px){.wrap{width:90%}.guides{display:block;padding:0}.nav{height:60px}.logo{width:85px}nav{gap:16px;font-size:15px}.hero .wrap{padding:32px 0}.hero{background-position:63% 50%}h1{font-size:clamp(48px,10vw,64px)}.eyebrow{font-size:10px;gap:8px}.eyebrow:before{width:18px}article{display:grid;grid-template-columns:32% 1fr;gap:0 20px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}.print{height:158px;grid-row:span 2}.meta{margin:0;font-size:10px;letter-spacing:.6px}h2{font-size:29px;margin:5px 0}.copy{font-size:16px}.buttons{margin-top:10px;border:none;padding:0}.buttons a{font-size:15px;gap:4px}.tip{margin-top:22px;font-size:15.5px;padding:14px;align-items:flex-start;gap:10px}.tip>svg{width:18px}footer{font-size:9px}}
+@media(max-width:540px){nav a:first-child{display:none}.nav{height:56px}.logo{width:81px}.print img{width:117%}.print{height:144px}.print:after{inset:5px}article{gap:0 15px;padding:18px 0;grid-template-columns:29% 1fr}.meta{font-size:9px}.buttons{justify-content:flex-start;gap:18px}.buttons svg{width:14px}.hero .wrap{padding:29px 0}.hero{background-position:64% center}.tip{margin-top:16px}footer{letter-spacing:.4px}}
+@media(max-width:360px){article{gap:10px;grid-template-columns:24% 1fr}.buttons{gap:11px}.buttons a{font-size:14px}nav{gap:10px}}
+@media(max-width:540px){h1{font-size:11.2vw}.buttons a{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.print img{transition:none}.print:hover img{transform:none}}
+</style>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol><symbol id="knob" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="m12 13 3-5M1 13h1m20 0h1M12 2v1M4 5l1 1m14 0 1-1"/></symbol></svg>
+<header><div class="wrap nav"><a href="index.html" aria-label="MBV-1 home"><img class="logo" alt="MBV-1" src="data:image/png;base64,@@logo@@"></a>
+<nav><a href="MBV-1.mp4">Showcase <svg><use href="#out"/></svg></a><a href="index.html">Web player <svg><use href="#out"/></svg></a><a href="https://github.com/krachmaninoff/MBV-1/releases/latest">Firmware <svg><use href="#out"/></svg></a></nav></div></header>
+<main><section class="hero"><div class="wrap"><div class="eyebrow">M-VAVE FM-1 &nbsp; / &nbsp; @@tag@@</div><h1>Manuals &amp; controls</h1></div></section>
+<div class="wrap"><div class="guides">@@guides@@</div>
+<aside class="tip"><svg><use href="#knob"/></svg><p><b>On the FM-1:</b> Hold <kbd>HOME</kbd> for the current controls. Turn <strong>SELECT</strong> for tips. Release <kbd>HOME</kbd> to edit.</p></aside>
+</div></main>
+<footer class="wrap"><span>MBV-1 &nbsp; / &nbsp; krachmaninoff</span><a href="https://github.com/krachmaninoff/MBV-1">GitHub <svg><use href="#out"/></svg></a></footer>
+</html>

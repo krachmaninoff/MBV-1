@@ -58,9 +58,9 @@ def metadata():
             check(im.size==(240,240) and im.format=='PNG',f'bad screenshot: {p}')
             im.verify()
     check(digest(card)==digest(Path('docs/screens/boot.png')),'stale Hub card')
-    for key,name in [('cheat','MBV-1-controls.pdf'),('video','MBV-1.mp4')]:
-        check(hub[key]==site+name and (Path('docs')/name).is_file(),f'bad {key} link')
-    for name in ('MBV-1.pdf','MBV-1-quick-start.pdf'):
+    check(hub['cheat']==site+'manuals.html' and Path('web/manuals.html').is_file(),'bad cheat link')
+    check(hub['video']==site+'MBV-1.mp4' and Path('docs/MBV-1.mp4').is_file(),'bad video link')
+    for name in ('MBV-1.pdf','MBV-1-quick-start.pdf','MBV-1-controls.pdf'):
         check((Path('docs')/name).is_file(),f'missing {name}')
     for directory,rev in pins.items():
         check(git('-C',directory,'rev-parse','HEAD')==rev and not git('-C',directory,'status','--porcelain'),f'check {directory} pin and working tree')
@@ -128,10 +128,14 @@ def package():
     print(''.join(lines))
 
 def pages():
+    if __package__:
+        from . import manuals
+    else:
+        import manuals
     # Deploy only the named site assets, never a general build directory.
     dest=Path('build/pages');dest.mkdir(parents=True,exist_ok=True)
     media=('MBV-1.pdf','MBV-1-quick-start.pdf','MBV-1-controls.pdf','MBV-1.mp4','boot.mp4','card.png','walkthrough.jpg','release.jpg','contact.png')
-    allowed={'index.html',*media,*('notices/'+p for p in notices)}
+    allowed={'index.html','manuals.html',*media,*('notices/'+p for p in notices)}
     # Keep the link in the original release and cached Hub cards playable.
     legacy=None
     if git('tag','--list','v1.0.0'):
@@ -146,6 +150,7 @@ def pages():
     shutil.copyfile('build/site/index.html',dest/'index.html')
     for name in media:
         shutil.copyfile(Path('docs')/name,dest/name)
+    manuals.render(dest,tag)
     if legacy:shutil.copyfile('docs/MBV-1.mp4',dest/legacy)
     (dest/'screens').mkdir(exist_ok=True)
     for src in Path('docs/screens').glob('*.png'):shutil.copyfile(src,dest/'screens'/src.name)

@@ -57,10 +57,10 @@ Use the [README](../README.md) commands in order, from a recursive checkout. On 
 node tests/package.mjs build/m-flasher
 python tools/release.py check
 python tools/release.py package
-python tools/release.py pages
+uv run --no-project --python 3.14 --with pillow==13.0.0 --with pymupdf==2.3 python tools/release.py pages
 ```
 
-Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages seven files plus local `SHA256SUMS`. The screens ZIP includes the native captures and help overlays. `pages` stages the player, notices, manual, quick start, control map and selected media. `tools/press.py --video` refreshes the gallery, guides, boot clip and alternate tour. The [MBV-1 showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg).
+Use Python 3.12+ with Pillow for these checks. `package` compares the binary to the pinned hash and stages seven files plus local `SHA256SUMS`. The screens ZIP includes the native captures and help overlays. `pages` uses PyMuPDF to render previews from the three staged PDFs into `build/pages/manuals.html`, the Firmware Hub documentation link. Check the page and its downloads alongside the player before deployment. `tools/press.py --video` refreshes the gallery, guides, boot clip and alternate tour. The [MBV-1 showcase](WALKTHROUGH.md#render-locally) is a separate export. The share image is [release.jpg](release.jpg).
 
 ## First public history and tag
 

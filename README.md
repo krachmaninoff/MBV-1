@@ -6,7 +6,7 @@ Write a backing track, push a reverse swell through fuzz, then hold a section wh
 
 [![Watch MBV-1](docs/release.jpg)](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4)
 
-[Play in the browser](https://krachmaninoff.github.io/MBV-1/) · [Watch MBV-1 · 0:58](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4) · [Download firmware](https://github.com/krachmaninoff/MBV-1/releases) · [Installation](#installation-and-return)
+[Play in the browser](https://krachmaninoff.github.io/MBV-1/) · [Manuals & controls](https://krachmaninoff.github.io/MBV-1/manuals.html) · [Watch MBV-1 · 0:58](https://krachmaninoff.github.io/MBV-1/MBV-1.mp4) · [Download firmware](https://github.com/krachmaninoff/MBV-1/releases) · [Installation](#installation-and-return)
 
 ## What changed
 

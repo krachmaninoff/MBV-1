@@ -5,7 +5,7 @@
   "kinds": ["groove", "synth", "drums", "chords"],
   "devices": ["m-vave-fm-1"],
   "play": "https://krachmaninoff.github.io/MBV-1/",
-  "cheat": "https://krachmaninoff.github.io/MBV-1/MBV-1-controls.pdf",
+  "cheat": "https://krachmaninoff.github.io/MBV-1/manuals.html",
   "video": "https://krachmaninoff.github.io/MBV-1/MBV-1.mp4",
   "image": "docs/card.png",
   "sounds": "CC0: Virtuosity Drums by Versilian Studios and Karoryfer Samples, 14 isolated drum hits. MBV-1 synthesis and original demo songs by krachmaninoff. Startup percussion timing from a supplied MIDI arrangement of Only Shallow.",
